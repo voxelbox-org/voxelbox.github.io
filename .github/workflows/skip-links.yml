@@ -1,0 +1,36 @@
+name: Keyboard navigation
+on:
+  pull_request:
+    paths: ['about.html', 'business-launch.html', 'contact.html', 'privacy.html', 'services.html', 'tools/keyboard-checks/**', '.github/workflows/skip-links.yml']
+  push:
+    branches: [main]
+    paths: ['about.html', 'business-launch.html', 'contact.html', 'privacy.html', 'services.html', 'tools/keyboard-checks/**', '.github/workflows/skip-links.yml']
+permissions:
+  contents: read
+jobs:
+  keyboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --prefix tools/keyboard-checks
+      - run: tools/keyboard-checks/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify skipped navigation on the original, candidate and deployed pages
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PUBLIC_CHECK: ${{ github.event_name == 'push' }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          python3 tools/preview.py --quiet > "$RUNNER_TEMP/keyboard-preview.log" 2>&1 &
+          preview=$!
+          trap 'kill "$preview" 2>/dev/null || true' EXIT
+          node tools/keyboard-checks/skip-links.mjs
