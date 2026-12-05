@@ -1,0 +1,10 @@
+{
+  "name": "voxelbox-keyboard-checks",
+  "private": true,
+  "scripts": {
+    "test": "node skip-links.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
