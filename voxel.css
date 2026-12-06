@@ -228,8 +228,7 @@ h3{font-size:1.28rem;font-weight:500}
 .world-label .ld{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 9px var(--ok)}
 .world-label.off{opacity:.55}
 .world-label.off .ld{background:var(--dim);box-shadow:none}
-.world-label.hot{transform:translate(-50%,-50%) scale(1.12);border-color:var(--accent);color:#fff;
-  background:rgba(13,17,26,.9);box-shadow:0 0 0 1px var(--glow),0 10px 30px rgba(0,0,0,.7)}
+.world-label.hot{transform:translate(-50%,-50%) scale(1.12);border-color:var(--accent);color:#fff;gap:8px;  background:rgba(13,17,26,.9);box-shadow:0 0 0 1px var(--glow),0 10px 30px rgba(0,0,0,.7)}
 .hero-overlay{position:absolute;inset:0;display:flex;align-items:flex-end;pointer-events:none;
   background:linear-gradient(180deg,rgba(6,7,10,.55) 0%,transparent 30%,transparent 52%,rgba(6,7,10,.72) 86%,var(--bg-0) 100%)}
 .hero-panel{pointer-events:auto;padding-bottom:clamp(32px,5vw,60px);max-width:680px}
