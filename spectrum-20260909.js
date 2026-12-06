@@ -30,7 +30,7 @@
       closeMenu(); toggle.focus();
     }
   });
-  matchMedia('(min-width:901px)').addEventListener('change', closeMenu);
+  matchMedia('(min-width:901px)').addEventListener('change', () => closeMenu());
 
   // Each window stays independently movable. The shuffle button also works with a keyboard.
   const playground = $('.window-playground');
