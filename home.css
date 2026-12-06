@@ -398,8 +398,8 @@ body.nav-open .nav-toggle span:nth-child(3){transform:translateY(-7px) rotate(-4
 /* value/detail cards reuse .mods/.mod; small kv list for facts */
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:8px}
 .fact{padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,rgba(23,27,35,.55),rgba(11,13,17,.6))}
-.fact .k{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-2)}
-.fact p{color:var(--muted);font-size:.95rem;margin-top:8px}
+.fact .k{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-2)}
+.fact p{color:var(--muted);font-size:.9rem;margin-top:8px}
 
 /* guarantee reveals always win — no content can stay hidden */
 [data-reveal].vis{opacity:1 !important;transform:none !important;filter:none !important}
