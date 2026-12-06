@@ -4,7 +4,8 @@
   const content = document.querySelector("[data-cs-content]");
   const id = new URLSearchParams(location.search).get("id");
   const project = window.VOXELBOX_DATA?.PROJECTS.find(entry => entry.id === id);
-  const study = project && window.VOXELBOX_DATA.CASE_STUDIES[id];
+  const studies = (window.VOXELBOX_DATA && window.VOXELBOX_DATA.CASE_STUDIES) || {};
+  const study = project && Object.prototype.hasOwnProperty.call(studies, id) ? studies[id] : null;
 
   if (!content) return;
   if (!project || !study) {
