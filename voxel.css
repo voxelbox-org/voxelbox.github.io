@@ -309,7 +309,7 @@ h3{font-size:1.28rem;font-weight:500}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .form-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .form-status{font-family:var(--f-mono);font-weight:500;font-size:.88rem;min-height:1.3em}
-.form-status.ok{color:var(--ok)}.form-status.err{color:var(--down)}.form-status.pending{color:var(--accent)}
+.form-status.ok{color:var(--ok)}.form-status.err{color:var(--red)}.form-status.pending{color:var(--accent)}
 .btn[disabled]{opacity:.5;pointer-events:none}
 
 /* ---------- notice ---------- */
