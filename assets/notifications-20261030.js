@@ -39,7 +39,7 @@ function initPush(){
         if(!j.key) throw new Error("no key");
         const s2=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:urlB64(j.key)});
         const r=await fetch("/api/push/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify(s2)});
+          body:s2.toJSON()});
         if(!r.ok){ await s2.unsubscribe().catch(()=>{}); throw new Error("subscribe failed"); }
       }
     }catch(e){ say(Notification.permission==="denied"
