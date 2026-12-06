@@ -254,11 +254,11 @@ function boot(mount){
   }));
 
   // ============ ambient life (rAF when visible) ============
-  let running=!document.hidden, t=0;
-  document.addEventListener("visibilitychange",()=>{ running=!document.hidden; if(running&&!reduced) loop(); });
+  let running=!document.hidden, t=0, loopGen=0;
+  document.addEventListener("visibilitychange",()=>{ running=!document.hidden; if(running&&!reduced){ loopGen++; loop(loopGen); } });
   const tmp=new THREE.Vector3();
-  function loop(){
-    if(!running || reduced) return; t+=0.016;
+  function loop(gen=loopGen){
+    if(!running || reduced || gen!==loopGen) return; t+=0.016;
     mx+=(tx-mx)*0.05; my+=(ty-my)*0.05;
     capstone.rotation.y += 0.01; capstone.rotation.x += 0.006;
     capstone.position.y = 18.4 + Math.sin(t*1.1)*0.25;
@@ -277,7 +277,7 @@ function boot(mount){
     });
     readScroll(); applyCamera(); applyChapters(); placeLabels();
     renderer.render(scene, cam); snap();
-    requestAnimationFrame(loop);
+    requestAnimationFrame(()=>loop(gen));
   }
   update();               // first paint (works even hidden)
   if(!reduced) loop();
