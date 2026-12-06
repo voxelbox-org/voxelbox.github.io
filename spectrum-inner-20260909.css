@@ -206,7 +206,7 @@ body:not([data-page="home"]) .cookie .btn--ghost { color:var(--s-ink); border-co
   body:not([data-page="home"]) .top-nav { gap:1px; }
   body:not([data-page="home"]) .top-nav>a,
   body:not([data-page="home"]) .top-nav .nav-group>a { padding-inline:8px; font-size:11px; }
-  body:not([data-page="home"]) .site-header .nav-link { padding-inline:7px; font-size:11px; }
+  body:not([data-page="home"]) .site-header .nav-link { padding-inline:8px; font-size:11px; }
 }
 @media (max-width:900px) {
   body:not([data-page="home"]) .top-in { height:72px; }
