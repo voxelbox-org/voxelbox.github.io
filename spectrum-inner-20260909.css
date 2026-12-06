@@ -172,7 +172,7 @@ body:not([data-page="home"]) table { color:var(--s-ink); border-collapse:collaps
 body:not([data-page="home"]) :is(th,td) { border-color:var(--line); }
 body:not([data-page="home"]) th { color:var(--s-ink); background:var(--s-butter); }
 body:not([data-page="home"]) tbody tr:nth-child(even) { background:#f0ede4; }
-body:not([data-page="home"]) :is(code,pre) { color:var(--s-ink); background:#eae6d9; border-color:var(--line); }
+body:not([data-page="home"]) :is(code,pre) { color:var(--s-ink); background:#eae6d9; border-style:solid; }
 
 /* A bold full-width closing card and a restrained directory below it. */
 body:not([data-page="home"]) :is(.final,.cta) { --ink:var(--s-ink); --muted:#3f271e; color:var(--s-ink); background:var(--s-coral); border-radius:0; border-color:var(--s-ink); }
