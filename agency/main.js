@@ -200,11 +200,11 @@
       if (!validate(form)) { return; }
 
       var data = {
-        name: form.name.value.trim(),
-        email: form.email.value.trim(),
-        business: form.business.value.trim(),
-        budget: form.budget.value,
-        message: form.message.value.trim()
+        name: fieldVal(form, "name").trim(),
+        email: fieldVal(form, "email").trim(),
+        business: fieldVal(form, "business").trim(),
+        budget: fieldVal(form, "budget"),
+        message: fieldVal(form, "message").trim()
       };
 
       var composed =
@@ -271,6 +271,23 @@
     window.location.href = href;
   }
 
+  // HTMLFormElement exposes its own IDL properties (name, action, method, ...),
+  // so form.name is a DOMString, not the <input name="name"> control. Named
+  // controls must be read through the elements collection instead of form[name].
+  function fieldEl(form, name) {
+    var coll = form && form.elements;
+    if (coll && typeof coll.namedItem === "function") {
+      var node = coll.namedItem(name);
+      if (node) return node;
+    }
+    return form.querySelector('[name="' + name + '"]');
+  }
+
+  function fieldVal(form, name) {
+    var node = fieldEl(form, name);
+    return node && typeof node.value === "string" ? node.value : "";
+  }
+
   function validate(form) {
     var ok = true;
     var checks = [
@@ -279,7 +296,8 @@
       { name: "message", test: function (v) { return v.trim().length >= 10; }, msg: "Please add a little more detail (10+ characters)." }
     ];
     checks.forEach(function (c) {
-      var input = form[c.name];
+      var input = fieldEl(form, c.name);
+      if (!input) return;
       var field = input.closest(".field");
       var valid = c.test(input.value);
       if (!valid) {
