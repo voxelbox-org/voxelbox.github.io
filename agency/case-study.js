@@ -9,7 +9,14 @@
 
   if (!content) return;
   if (!project || !study) {
-    if (id) content.querySelector("h1").textContent = "Case study not found";
+    if (id) {
+      const heading = content.querySelector("h1");
+      if (heading) {
+        heading.textContent = "Case study not found";
+      } else {
+        content.innerHTML = '<div class="modal-body"><h1>Case study not found</h1></div>';
+      }
+    }
     return;
   }
 
