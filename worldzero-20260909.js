@@ -40,7 +40,7 @@
  import('./worldzero-scene-20260909.js').then(async({createWorld})=>{
   world=await createWorld($('#world-canvas'));world.setProgress(progress);updateMotion();
   document.body.dataset.world='ready';$('[data-render-label]').textContent='LIVE WORLD / EXPLORE';motion.hidden=false;explode.hidden=false;
- }).catch(()=>{document.body.dataset.world='fallback';$('[data-render-label]').textContent='WORLD ZERO';});
+ }).catch(()=>{document.body.dataset.world='fallback';document.querySelector('[data-render-label]').textContent='WORLD ZERO';});
  update();
  window.addEventListener('load',queue,{once:true});
  // Legacy chapter anchors remain useful from older links and supporting pages.
