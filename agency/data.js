@@ -138,7 +138,7 @@ const CASE_STUDIES = {
       "Illustrative: adopted across multiple teams for drafting and research",
       "No external API dependency or vendor lock-in"
     ],
-    tools: ["Ollama", "Node.js", "PostgreSQL", "Docker", "Reverse proxy", "SSO"]
+    tools: ["Ollama", "Node.js", "PostgreSQL", "Docker", "Reverse Proxy", "SSO"]
   },
   "lead-intake": {
     problem: "Inbound leads arrived from web forms, email, and ads in inconsistent formats. Manual sorting was slow, leads went cold, and promising prospects sometimes slipped through the cracks entirely.",
