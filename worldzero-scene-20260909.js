@@ -78,7 +78,7 @@ export async function createWorld(container) {
     const dummy = new THREE.Object3D();
     data.forEach((v, index) => {
       dummy.position.set(v[0], v[1], v[2]); dummy.scale.set(v[3], v[4], v[5]);
-      dummy.rotation.set(v[6] || 0, v[7] || 0, v[8] || 0); dummy.updateMatrix(); mesh.setMatrixAt(index, dummy.matrix);
+      dummy.rotation.set(v[6] || 0, v[7] || 0, v[8] || 0); dummy.updateMatrixWorld(); mesh.setMatrixAt(index, dummy.matrix);
     }); mesh.instanceMatrix.needsUpdate = true; parent.add(mesh); return mesh;
   }
   function line(parent, points, color, opacity = 1) {
