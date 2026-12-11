@@ -95,6 +95,9 @@ body[data-flagship^="case-"] .cs-tag--live {
 }
 
 [data-flagship="case-study"] main [data-cs-hero="plate"] .cs-hero-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   position: relative;
   padding-top: clamp(1.1rem, 3vw, 2.45rem);
 }
