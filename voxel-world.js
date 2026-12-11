@@ -122,6 +122,7 @@ function boot(mount){
   }
 
   // ============ floor grid + dust ============
+  const FORGE = { x: 0, z: 0 };
   const grid = new THREE.GridHelper(140, 46, 0x2b3550, 0x141a28);
   grid.material.transparent = true; grid.material.opacity = .26; grid.position.y = 0.02; world.add(grid);
   const P = 160, pgeo = new THREE.BufferGeometry();
