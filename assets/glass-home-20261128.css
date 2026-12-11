@@ -661,9 +661,9 @@
   .gh-intro-copy, .gh-prism img, .gh-aurora, .gh-project, .gh-image img,
   .gh-button, .gh-index a, .gh-arrow
 ) {
-  animation: none;
-  transition: none;
-  transform: none;
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
 }
 
 @media (prefers-reduced-motion: no-preference) {
