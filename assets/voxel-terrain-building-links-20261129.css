@@ -754,7 +754,8 @@ body[data-world-buildings] .landscape-home [data-world-building].official-showca
   }
 
   body[data-world-buildings][data-route="case-studies"][data-flagship] main #studies .cs-list > a.cs[data-world-building] p {
-    line-height: 1.52;
+    display: inline; /* Ensure paragraphs are displayed correctly */
+  }    line-height: 1.52;
   }
 
   body[data-world-buildings][data-route="case-studies"][data-flagship] main #studies .cs-list > a.cs[data-world-building] :is(.cs-num, .cs-read) {
