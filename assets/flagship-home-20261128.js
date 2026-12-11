@@ -112,7 +112,7 @@ if (sculpture && canvas && replay) {
           rest.forEach(corner => context.lineTo(...corner));
           context.closePath();
           const light = (base + frame.hash * 23 - 11) * lighting[index];
-          context.fillStyle = `hsl(${hue + frame.hash * 7} ${saturation}% ${Math.min(88, light)}%)`;
+          context.fillStyle = `hsl(${hue + frame.hash * 7} ${saturation}% ${Math.min(light, 88)}%)`;
           context.fill();
           context.lineWidth = .59;
           context.strokeStyle = `hsl(${hue + 12} ${saturation}% 85% / .58)`;
