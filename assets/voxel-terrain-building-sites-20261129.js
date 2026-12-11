@@ -58,8 +58,7 @@ function buildingKind(kind, item, link) {
   if (/odyssey|signal-lost|nadir/.test(destination)) return "lab";
   if (/commonground|studio-beta/.test(destination)) return "services";
   if (/cretaceous|survivors|riftbound/.test(destination)) return "community";
-  return item.closest('[data-route="games"]') ? "play" : "work";
-}
+  return item.closest('[data-route=}
 
 function drawTrails(ctx, buildings, offset) {
   const rows = [];
