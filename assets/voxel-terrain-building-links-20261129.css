@@ -818,7 +818,7 @@ body[data-world-buildings] .landscape-home [data-world-building].official-showca
   body[data-world-buildings][data-flagship][data-route] main .server-grid > .server-card[data-world-building] > .gpl-game-label { grid-area: 1 / 2; }
   body[data-world-buildings][data-flagship][data-route] main .server-grid > .server-card[data-world-building] > h3 { grid-area: 2 / 2; }
   body[data-world-buildings][data-flagship][data-route] main .server-grid > .server-card[data-world-building] > .gpl-access-label { grid-area: 3 / 2; }
-  body[data-world-buildings][data-flagship][data-route] main .server-grid > .server-card[data-world-building] > p:last-child { grid-area: 4 / 2; }
+  body[data-world-buildings][data-flagship][data-route] main .server-grid > .server-card[data-world-building] > p:last-child { grid-area: 4 / 2; min-height: 44px; }
 
   body[data-world-buildings][data-flagship][data-route] main .server-grid > .server-card[data-world-building] h3 a { display: inline-flex; align-items: center; min-height: 44px; }
 
