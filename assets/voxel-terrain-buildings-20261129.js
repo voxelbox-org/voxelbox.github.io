@@ -115,9 +115,9 @@ function face(ctx, points, color, texture, seed, density = .58) {
   ctx.clip();
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);
-  ctx.fillStyle = texture;
-  for (let y = Math.min(...ys); y < Math.max(...ys) + 8; y += 9) {
-    for (let x = Math.min(...xs); x < Math.max(...xs) + 8; x += 9) {
+    ctx.fillRect(x, y, 9, 9);
+  for (let y = Math.min(...ys); y < Math.max(...ys); y += 9) {
+    for (let x = Math.min(...xs); x < Math.max(...xs); x += 9) {
       const value = noise(x, y, seed);
       if (value < density) ctx.fillText(grain[Math.floor(value * 113) % grain.length], x, y);
     }
