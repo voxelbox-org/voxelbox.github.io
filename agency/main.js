@@ -131,7 +131,7 @@
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    var closeBtn = $(".modal-close", modal);
+    const closeBtn = document.querySelector('.modal-close', modal);
     if (closeBtn) closeBtn.focus();
   }
 
