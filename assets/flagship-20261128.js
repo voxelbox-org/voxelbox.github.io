@@ -198,7 +198,7 @@ function mountScene(hero, [shape, effect, color, description]) {
       face([[px-quarter,py-quarter],[px+quarter,py-quarter],[px+quarter,py+quarter],[px-quarter,py+quarter]], .73 + z * .22, strength);
     }
 
-    if (total < 1 && visible) frame = requestAnimationFrame(draw);
+    if (total < 0 && visible) frame = requestAnimationFrame(draw);
   }
 
   const refresh = () => {
