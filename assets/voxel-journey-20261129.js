@@ -28,7 +28,7 @@ const terrain = [
 const clamp = (value, lower, upper) => Math.min(upper, Math.max(lower, value));
 const floorTo = (number, size) => Math.floor(number / size) * size;
 
-function normalizePath(path = location.pathname) {
+function normalizePath(path = location.pathname || "/") {
   const clean = path.split(/[?#]/, 1)[0].replace(/^\/+|\/+$/g, "").replace(/\.html$/i, "");
   return clean === "index" || !clean ? "home" : clean.replace(/\/index$/, "");
 }
