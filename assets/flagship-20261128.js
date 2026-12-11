@@ -221,7 +221,7 @@ function clamp(value) {
 
 function choreography(effect, { x, y, z, noise }) {
   const r = Math.hypot(x, y);
-  const s = Math.sign(x) || 1;
+  const s = Math.sign(x) === 0 ? 1 : Math.sign(x);
   const motions = {
     hinge: [x * .8, y * -.6 + s * 1.5, Math.abs(x) / 14, .2],
     trace: [-3, 0, (x + y + 8) / 28, .27],
