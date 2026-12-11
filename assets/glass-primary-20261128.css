@@ -465,7 +465,7 @@ body[data-flagship] main[data-glass-primary="servers"] .server-card h3 svg { col
 .gpl-access-label span { display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid #cadbff38; border-radius: 6px; background: #a3caff17; font-size: .83rem; }
 
 @media (max-width: 820px) {
-  .gpl-portfolio { grid-template-columns: minmax(0,1fr); }
+  .gpl-portfolio { grid-template-columns: repeat(1,minmax(0,1fr)); }
   body[data-flagship] main[data-glass-primary="work"] .gp-work-index { position: relative; top: auto; min-height: 0; padding-block: 8px 57px; }
   body[data-flagship] main[data-glass-primary="work"] .gp-work-index .gp-lead h1 { max-width: 13ch; }
   .gpl-services { grid-template-columns: minmax(0,1fr); padding-top: 16px; }
