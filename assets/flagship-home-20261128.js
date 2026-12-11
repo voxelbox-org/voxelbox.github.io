@@ -84,7 +84,7 @@ if (sculpture && canvas && replay) {
         const [x, y, z] = frame.point;
         const t = Math.max(0, Math.min(1, (progress - frame.hash * .29) / .71));
         const drift = (1 - t) ** 3;
-        const point = rotate(
+        const point = rotate(frame.normal)[0] * x + rotate(frame.normal)[1] * y + rotate(frame.normal)[2] * z,
           x + (x * .64 + Math.sin(frame.hash * 41) * 2.4) * drift,
           y + (y * .53 + Math.cos(frame.hash * 38) * 2.6) * drift,
           z * (1 + drift * .56)
