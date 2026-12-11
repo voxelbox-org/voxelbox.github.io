@@ -496,7 +496,7 @@ body[data-flagship] main[data-glass-primary="servers"] .server-card h3 svg { col
   body[data-flagship] main[data-glass-primary="about"] .gpl-photo-essay { min-height: 490px; }
   body[data-flagship] main[data-glass-primary="about"] .gpl-photo-essay .gp-lead h1 { font-size: clamp(2.55rem, 10vw, 4.1rem); }
   body[data-flagship] main[data-glass-primary="contact"] .gp-intro .inner-hero-bottom { gap: 3px 16px; }
-  body[data-flagship] main[data-glass-primary="contact"] .gp-intro > .glass-motion-button:not([hidden]) { top: 2px; }
+  body[data-flagship] main[data-glass-primary="contact"] .gp-intro > .glass-motion-button:not([hidden]) { top: 2px; right: 2px; bottom: auto; }
   body[data-flagship] main[data-glass-primary="business-launch"] .gp-intro { padding-bottom: 62px; }
   body[data-flagship] main[data-glass-primary="business-launch"] .gp-intro > .glass-motion-button:not([hidden]) { top: auto; }
   .gpl-launch-timeline li:nth-child(even) { margin-left: 0; }
