@@ -15,7 +15,7 @@ let selectedProject = -1;
 function restorePreference() {
   try {
     paused = localStorage.getItem(storageKey) === "paused";
-  } catch {
+  } catch (error) {
     /* The controls also work when storage is unavailable. */
   }
 }
