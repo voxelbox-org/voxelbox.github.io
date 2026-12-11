@@ -186,7 +186,7 @@ body[data-flagship^="case-"]:has(> .route-landscape) main .cs-hero-details {
   background: transparent;
 }
 body[data-flagship^="case-"]:has(> .route-landscape) main .cs-hero-details .cs-tag { color: var(--terrain-green); }
-body.ql-page[data-flagship="article"]:has(> .route-landscape) .ql-article {
+body.ql-page[data-flagship^="article"]:has(> .route-landscape) .ql-article {
   width: min(88%, 64rem);
   margin: var(--route-gap) auto var(--route-open) var(--route-gutter);
   box-shadow: var(--route-shadow);
