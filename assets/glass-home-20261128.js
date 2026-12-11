@@ -57,6 +57,9 @@ function showProject(index, animate = false) {
     panel.hidden = !active;
     prismTabs[position].setAttribute("aria-selected", String(active));
     prismTabs[position].tabIndex = active ? 0 : -1;
+    if (active) {
+      prismTabs[position].focus();
+    }
   });
 }
 
