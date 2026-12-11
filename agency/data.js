@@ -174,7 +174,7 @@ const CASE_STUDIES = {
     tools: ["discord.js", "Node.js", "Redis", "Cron scheduling"]
   },
   "kb-rag": {
-    problem: "Company knowledge was scattered across wikis, PDFs, and old chat threads. New hires took weeks to get up to speed, and even veterans wasted time hunting for the one document that had the answer.",
+    problem: "Company knowledge was scattered across wikis, PDFs, and old chat threads. New hires took months to get up to speed, and even veterans wasted time hunting for the one document that had the answer.",
     solution: "We built an internal knowledge-base assistant using retrieval-augmented generation. Staff ask questions in plain language and get concise answers grounded strictly in the company's own documents — each answer links back to the exact source page so people can verify and dig deeper.",
     results: [
       "Illustrative: answers in seconds instead of long document hunts",
