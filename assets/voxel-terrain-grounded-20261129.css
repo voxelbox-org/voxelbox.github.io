@@ -61,11 +61,11 @@ body[data-world-buildings][data-flagship="case-index"] main [data-world-story] [
 }
 
 body[data-world-buildings][data-flagship="case-index"] main [data-world-story] [data-world-story-step] .page-hero .btn--ghost:hover {
-  background: var(--terrain-mint);
+  background: var(--terrain-mint) !important;
 }
 
 body[data-world-buildings] .landscape-home [data-world-story] [data-world-story-step] .gh-lab-chart {
-  border: 0;
+  border: 0 !important;
 }
 
 /* The featured building and its neighboring projects share one terrain stop. */
