@@ -299,7 +299,7 @@ body[data-flagship="agency"] {
 [data-flagship] main [data-world-status][data-state="online"] { animation: flagship-status 1s ease-out; }
 @keyframes flagship-status {
   0% { outline: 3px solid currentColor; outline-offset: 7px; }
-  100% { outline: 0 solid transparent; outline-offset: 0; }
+  100% { outline: none; outline-offset: 0; }
 }
 
 @media (max-width: 760px) {
