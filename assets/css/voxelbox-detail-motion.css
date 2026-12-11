@@ -165,7 +165,7 @@ body[data-route="case-studies/voxelburg"] {
     }
 
     body[data-flagship="case-study"]:not([data-glass-paused]) main[data-glass-motion] .facts .fact:nth-child(even)::after {
-      animation-range: entry 9% cover 51%;
+      animation-range: entry 9% 51%;
     }
 
     body[data-flagship="case-study"]:not([data-glass-paused]) main[data-glass-motion] .cs-chapters .sec-head h2,
