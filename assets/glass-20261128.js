@@ -91,15 +91,20 @@ function init() {
   setupScene(hero, style, seed);
   addReadingLine();
   addLuster(main);
-  if (Element.prototype.animate) animateContent(main, selector, style[0], seed);
+  if (Element.prototype.animate) {
+    animateContent(main, selector, style[0], seed);
+  }
 }
 
-if (document.readyState === "loading") addEventListener("DOMContentLoaded", init, { once: true });
-else init();
+if (document.readyState === "loading") {
+  addEventListener("DOMContentLoaded", init, { once: true });
+} else {
+  init();
+}
 
 function storedPause() {
   try { return localStorage.getItem(storageKey) === "paused"; }
-  catch { return null; }
+}  catch { return null; }
 }
 
 function motionAllowed() {
