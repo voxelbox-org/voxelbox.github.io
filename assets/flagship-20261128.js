@@ -152,7 +152,7 @@ function mountScene(hero, [shape, effect, color, description]) {
     ctx.closePath();
     ctx.fillStyle = "rgba(" + rgb.map(n => Math.round(n * light)).join(",") + "," + alpha + ")";
     ctx.fill();
-    ctx.strokeStyle = "rgba(" + rgb.join(",") + "," + Math.min(.85, alpha * .55) + ")";
+    ctx.strokeStyle = "rgba(" + rgb.map(n => Math.round(n * light)).join(",") + "," + Math.min(.85, alpha * .55) + ")";
     ctx.lineWidth = .7;
     ctx.stroke();
   }
