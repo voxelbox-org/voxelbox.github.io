@@ -58,7 +58,7 @@ function mountMotionControl(hero) {
   }
 
   function refreshPreference() {
-    paused = storedPause() ?? paused;
+    paused = storedPause() !== null ? storedPause() : paused;
     applyPreference();
   }
 
