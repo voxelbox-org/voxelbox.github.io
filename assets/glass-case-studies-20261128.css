@@ -64,6 +64,7 @@ body[data-flagship^="case-"] .cs-tag--live {
 }
 
 [data-flagship="case-study"] main [data-cs-hero="console"] .cs-hero-content {
+  --cs-center: 86% 45%;
   width: min(63%, 65rem);
   margin-left: 0;
   padding: clamp(1.6rem, 4vw, 4rem);
