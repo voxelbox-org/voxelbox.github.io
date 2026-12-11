@@ -316,6 +316,7 @@ body[data-flagship] main :is(.contact-band, .final, #inquiry-form) :is(.button, 
 }
 body[data-flagship] main :is(.contact-band, .final, #inquiry-form) :is(.button, .btn--primary, .inquiry-submit):hover { background: var(--terrain-mint); color: var(--terrain-ink); }
 body[data-flagship] main .btn--ghost:hover { background: var(--terrain-mint); border-color: var(--terrain-mint); color: var(--terrain-ink); }
+body[data-flagship] main .btn--ghost { background: var(--terrain-ink); border-color: var(--terrain-ink); color: var(--terrain-mint); }
 body[data-flagship] main :is(.btn, .text-link) .ar,
 body[data-flagship] main .button > svg,
 body[data-flagship="agency"] main .btn > svg { display: none; }
