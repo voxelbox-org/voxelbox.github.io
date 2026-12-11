@@ -46,7 +46,7 @@ function connectTrack(track, items, invalidate) {
     control.type = "button";
     control.className = `world-track-${name}`;
     control.textContent = text;
-    control.setAttribute("aria-label", `${text} in ${label}`);
+    control.setAttribute("aria-label", `${text} in ${name}`);
     control.setAttribute("aria-controls", track.id);
     control.addEventListener("click", () => {
       if (control.getAttribute("aria-disabled") !== "true") advance(step);
