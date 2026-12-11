@@ -54,7 +54,7 @@ if (sculpture && canvas && replay) {
     };
     function hashCell(x, y, z) {
       const value = Math.sin(x * 18.17 + y * 43.679 + z * 63.71) * 8217.8619;
-      return value - Math.floor(value);
+      return value % 1;
     }
 
     function render(progress) {
@@ -62,7 +62,7 @@ if (sculpture && canvas && replay) {
       const pitch = -.53 + (1 - progress) * .10;
       const cy = Math.cos(yaw);
       const sy = Math.sin(yaw);
-      const cp = Math.cos(pitch);
+    }      const cp = Math.cos(pitch);
       const sp = Math.sin(pitch);
 
       function rotate(x, y, z) {
