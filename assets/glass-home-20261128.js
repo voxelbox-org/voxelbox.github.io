@@ -27,7 +27,7 @@ function stopGameplay(restoreFocus = false) {
   const hadFocus = gameplay === document.activeElement;
   gameplay.pause();
   gameplay.hidden = true;
-  watchGameplay.hidden = false;
+  if (watchGameplay) watchGameplay.hidden = false;
   if (restoreFocus && hadFocus) watchGameplay.focus({preventScroll: true});
 }
 
