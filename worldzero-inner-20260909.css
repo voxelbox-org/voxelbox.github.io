@@ -116,7 +116,7 @@ body:not([data-page="home"]) tbody tr:nth-child(even) { background:#e8eadf; }
 body:not([data-page="home"]) :is(code,pre) { background:#e0e7dc; color:var(--w-text); }
 
 /* The last room returns to the dark landscape. */
-body:not([data-page="home"]) :is(.final,.cta) {
+body:not([data-page="home"]) :is(.final, .cta) {
   --ink:var(--w-paper); --muted:#b9cdc1;
   color:var(--w-paper); background:radial-gradient(ellipse at 85% 120%,#255946 0%,transparent 60%),var(--w-deep)!important;
   border-color:#a2ffe03d; border-radius:0;
