@@ -121,7 +121,7 @@
       '<div class="modal-body">' +
         block("Problem", "<p>" + esc(cs.problem) + "</p>") +
         block("Solution", "<p>" + esc(cs.solution) + "</p>") +
-        block("Results", '<ul class="cs-results">' + results + "</ul>" +
+        block("Results", '<ul class="cs-results">' + results + "</ul>") +
           '<p class="cs-note">Results shown are illustrative demo figures to show the shape of an engagement — not measured outcomes from a real client.</p>') +
         block("Tools Used", '<div class="tags">' + tools + "</div>") +
         '<a class="btn btn--ghost btn--sm" href="case-study.html?id=' + encodeURIComponent(id) + '">Open full case-study page' +
