@@ -105,7 +105,7 @@ export async function createWorld(container) {
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -33, right: 33, top: 31, bottom: -29, near: 1, far: 100 });
   key.shadow.bias = -.0003; key.shadow.normalBias = .06; key.shadow.camera.updateProjectionMatrix();
-  const rim = new THREE.DirectionalLight(0x61cbd1, 3.8); rim.position.set(12, 9, -24); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0x61cbd1, 3.8); rim.position.set(12, 9, -24); rim.castShadow = true; rim.shadow.mapSize.set(2048, 2048); scene.add(rim);
   const side = new THREE.DirectionalLight(0xff7942, .9); side.position.set(-20, 5, -7); scene.add(side);
 
   // The land is a fabricated object: sliced geology, machining marks, and hanging service conduits.
