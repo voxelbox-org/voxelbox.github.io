@@ -49,7 +49,7 @@
  const fetchJSON=async url=>{const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Feed unavailable');return r.json()};
  const safeURL=value=>{try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}};
  fetchJSON('https://demos.voxelbox.org/portfolio.json').then(d=>{
-  if(!Array.isArray(d.sites))return;$('[data-stat="sites"]').textContent=String(d.sites.length);
+  if(!Array.isArray(d.sites))return;$('[data-stat="sites"]').textContent = String(d.sites.length);
   const sites=d.sites.filter(s=>s&&!/game/i.test(String(s.kind||''))&&safeURL(s.url)).sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||''))).slice(0,8);
   if(!sites.length)return;
   const rows=sites.map((s,i)=>{const a=document.createElement('a'),n=document.createElement('span'),t=document.createElement('b'),l=document.createElement('span');a.href=safeURL(s.url);a.target='_blank';a.rel='noopener noreferrer';n.textContent=String(i+1).padStart(2,'0');t.textContent=String(s.title||s.slug||'Live project').split(/\s[–—-]\s/)[0];l.textContent='Explore ↗';a.append(n,t,l);return a});
