@@ -427,7 +427,7 @@ body[data-flagship="home"] .gh-intro h1 em { color: var(--home-green); font-styl
 .gh-lab-track { height: 12px; background: #d4dcd0; margin-block: 7px 15px; }
 .gh-lab-track span { display: block; height: 100%; background: repeating-linear-gradient(to right, var(--home-green) 0 6px, transparent 6px 8px); }
 .gh-lab-track:last-child { margin-bottom: 0; }
-.gh-lab-track:last-child span { background: repeating-linear-gradient(to right, #a16446 0 6px, transparent 6px 8px); }
+.gh-lab-track:last-child span { background: repeating-linear-gradient(to right, var(--home-red) 0 6px, transparent 6px 8px); }
 
 .gh-next {
   max-width: 43rem;
