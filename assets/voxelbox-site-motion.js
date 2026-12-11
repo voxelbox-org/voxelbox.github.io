@@ -69,7 +69,7 @@ function mountMotionControl(hero) {
     applyPreference();
   });
   addEventListener("storage", event => {
-    if (event.key === null || event.key === preferenceKey) refreshPreference();
+    if (event.key === preferenceKey) refreshPreference();
   });
   addEventListener("pageshow", event => {
     if (event.persisted) refreshPreference();
