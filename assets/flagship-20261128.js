@@ -209,7 +209,7 @@ function mountScene(hero, [shape, effect, color, description]) {
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) refresh();
-    else cancelAnimationFrame(frame);
+    else if (!frame) frame = requestAnimationFrame(() => { cancelAnimationFrame(frame); frame = null; });
   }).observe(canvas);
   motion.addEventListener("change", refresh);
   refresh();
