@@ -58,7 +58,7 @@ function initRift(THREE){
  function tick(now){frame=0;if(paused||!visible||document.hidden)return;const dt=Math.min((now-previous)/1000,.05);previous=now;draw(dt);frame=requestAnimationFrame(tick);}
  function start(){if(!frame&&!paused&&visible&&!document.hidden){previous=performance.now();frame=requestAnimationFrame(tick);}}
  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)start();else{cancelAnimationFrame(frame);frame=0;}},{threshold:0}).observe(hero);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else start();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else if(frame){start();}});
  window.addEventListener('scroll',()=>{if(!reduce)scrollTurn=Math.min(1,Math.max(0,-hero.getBoundingClientRect().top/hero.clientHeight));},{passive:true});
  window.addEventListener('resize',resize,{passive:true});resize();start();
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);frame=0;stage.classList.remove('rendered');button.hidden=true;motion.hidden=true;});
