@@ -448,7 +448,7 @@ a.card:hover,.card.holo:hover{transform:translateY(-4px);border-color:rgba(255,1
   background:rgba(9,11,16,.6);border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;width:100%;outline:none;transition:.15s}
 .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,122,26,.15)}
 .field textarea{resize:vertical;min-height:140px}
-.field select{appearance:none;cursor:pointer}
+.field select{appearance:none;appearance:unset;cursor:pointer}
 .field input::placeholder,.field textarea::placeholder{color:var(--dim)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .form-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
