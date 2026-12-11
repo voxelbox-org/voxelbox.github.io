@@ -42,14 +42,13 @@ function setupGameplay() {
     if (gameplay.readyState) gameplay.currentTime = 0;
     gameplay.focus({preventScroll: true});
     gameplay.play().catch(() => stopGameplay(true));
-  });
   gameplay.addEventListener("ended", () => stopGameplay(true));
 }
 
 function showProject(index, animate = false) {
   if (!prismPanels[index] || selectedProject === index) return;
-  stopGameplay();
-  selectedProject = index;
+  stopGameplay(true);
+}  selectedProject = index;
   prism.toggleAttribute("data-prism-engaged", animate);
   prism.dataset.prismProject = prismPanels[index].id;
   prismPanels.forEach((panel, position) => {
