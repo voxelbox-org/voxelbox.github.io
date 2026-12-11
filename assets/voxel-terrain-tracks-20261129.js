@@ -66,8 +66,8 @@ function connectTrack(track, items, invalidate) {
     if (controls.hidden !== hidden) controls.hidden = hidden;
     const tabIndex = hidden ? -1 : 0;
     if (track.tabIndex !== tabIndex) track.tabIndex = tabIndex;
-    previous.setAttribute("aria-disabled", String(position <= 1));
-    next.setAttribute("aria-disabled", String(position >= end - 1));
+    previous.setAttribute("aria-disabled", String(position <= 0));
+    next.setAttribute("aria-disabled", String(position >= end - 2));
   }
 
   track.addEventListener("scroll", () => {
