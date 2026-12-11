@@ -358,7 +358,7 @@ h1, h2, h3 { line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; }
 .form-status { font-size: 0.9rem; }
 .form-status.ok { color: #7ee0a2; }
 .form-status.err { color: #ff8f8f; }
-.form-status.pending { color: var(--blue-soft); }
+.form-status.pending { color: #4d90fe; }
 .form-note { font-size: 0.78rem; color: var(--text-mute); }
 
 /* ---- Footer -------------------------------------------------------------- */
