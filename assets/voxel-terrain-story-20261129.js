@@ -41,8 +41,7 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
   const historyNavigation = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
   const initialTarget = hashTarget();
   let initialHash = !historyNavigation && initialTarget && sections.some(section => section.contains(initialTarget))
-    ? location.hash : "";
-  let focusingTarget = false;
+    ? location.hash : "#";  let focusingTarget = false;
   const sizes = "ResizeObserver" in window ? new ResizeObserver(queueLayout) : null;
   root.append(pin);
   pin.append(track);
