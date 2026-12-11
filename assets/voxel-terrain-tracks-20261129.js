@@ -49,7 +49,9 @@ function connectTrack(track, items, invalidate) {
     control.setAttribute("aria-label", `${text} in ${label}`);
     control.setAttribute("aria-controls", track.id);
     control.addEventListener("click", () => {
-      if (control.getAttribute("aria-disabled") !== "true") advance(step);
+      if (control.getAttribute("aria-disabled") !== "true") {
+        advance(step);
+      }
     });
     return control;
   }
