@@ -91,7 +91,7 @@
     document.addEventListener("click", function (e) {
       var trigger = e.target.closest ? e.target.closest("[data-case]") : null;
       if (trigger) { e.preventDefault(); openCase(trigger.getAttribute("data-case"), trigger); return; }
-      if (e.target.closest && e.target.closest("[data-modal-close]")) { closeModal(); return; }
+      if (e.target.closest("[data-modal-close]") === e.target) { closeModal(); return; }
       if (e.target === modal) { closeModal(); }
     });
     document.addEventListener("keydown", function (e) {
