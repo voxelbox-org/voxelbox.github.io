@@ -117,7 +117,7 @@ function setupScene(hero, [shape, a, b], seed) {
 
   const toggle = document.createElement("button");
   toggle.className = "glass-motion-button";
-  toggle.type = "button";
+  toggle.setAttribute("aria-label", "Toggle motion");  toggle.type = "button";
   hero.append(toggle);
 
   const pointer = { x: 0, y: 0, toX: 0, toY: 0 };
