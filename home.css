@@ -461,7 +461,7 @@ a.card:hover,.card.holo:hover{transform:translateY(-4px);border-color:rgba(255,1
 .faq-item{border-bottom:1px solid var(--line)}
 .faq-q{width:100%;text-align:left;background:none;border:0;color:var(--ink);cursor:pointer;
   font-family:var(--f-display);font-weight:500;font-size:1.05rem;padding:18px 4px;display:flex;justify-content:space-between;align-items:center;gap:14px}
-.faq-q::after{content:"+";font-family:var(--f-mono);color:var(--orange);font-size:1.2rem;flex:none;transition:transform .2s}
+.faq-q::after{content:"+";font-family:var(--f-mono);color:var(--orange);font-size:1.2rem;transform:rotate(0);flex:none;transition:transform .2s}
 .faq-item.open .faq-q::after{content:"−"}
 .faq-a{display:none;color:var(--muted);padding:0 4px 18px;max-width:70ch}
 .faq-item.open .faq-a{display:block}
