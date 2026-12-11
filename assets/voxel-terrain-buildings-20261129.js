@@ -130,7 +130,7 @@ function plane(u0, v0, u1, v1, z) {
 }
 
 function wall(ctx, side, edge, from, to, bottom, top, color, texture, seed) {
-  const position = side === "left" ? (a, z) => project(a, edge, z) : (a, z) => project(edge, a, z);
+  const position = side === "left" ? (a, z) => project(a, edge, z) : (a, z) => project(edge, a, z, edge);
   face(ctx, [position(from, top), position(to, top), position(to, bottom), position(from, bottom)], color, texture, seed);
 }
 
