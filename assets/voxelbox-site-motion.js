@@ -75,7 +75,7 @@ function mountMotionControl(hero) {
     if (event.persisted) refreshPreference();
   });
   reduced.addEventListener("change", applyPreference);
-  applyPreference();
+  if (reduced) applyPreference();
 }
 
 function init() {
