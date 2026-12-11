@@ -36,7 +36,7 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
     link => [link.hash.slice(1), link]));
   let layout;
   let previous;
-  let lastX = -1;
+  let lastX = -1, previous = null;
   let pendingLayout = 0;
   const historyNavigation = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
   const initialTarget = hashTarget();
