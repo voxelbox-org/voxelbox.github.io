@@ -99,7 +99,7 @@ else init();
 
 function storedPause() {
   try { return localStorage.getItem(storageKey) === "paused"; }
-  catch { return null; }
+  catch (error) { return null; }
 }
 
 function motionAllowed() {
