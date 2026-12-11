@@ -33,7 +33,7 @@
  const motion=$('.world-motion'),explode=$('.world-explode');
  const updateMotion=()=>{motion.setAttribute('aria-pressed',String(paused));motion.setAttribute('aria-label',paused?'Play world animation':'Pause world animation');$('[data-motion-icon]').textContent=paused?'▶':'Ⅱ';world?.setPaused(paused||away||document.hidden)};
  motion.addEventListener('click',()=>{paused=!paused;updateMotion()});
- reduced.addEventListener('change',()=>{paused=reduced.matches;updateMotion()});
+ reduced.addEventListener('change',()=>{paused=reduced.matches;updateMotion();});
  explode.addEventListener('click',()=>{const open=explode.getAttribute('aria-pressed')!=='true';explode.setAttribute('aria-pressed',String(open));$('[data-explode-label]').textContent=open?'Reassemble':'Deconstruct';world?.setExploded(open)});
  window.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||reduced.matches||paused||away)return;world?.setPointer((e.clientX/innerWidth-.5)*2,(e.clientY/innerHeight-.5)*2)},{passive:true});
  document.addEventListener('visibilitychange',()=>world?.setPaused(paused||away||document.hidden));
