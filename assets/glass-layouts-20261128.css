@@ -358,7 +358,7 @@
   [data-case-project="llm-portal"] .cs-block:nth-child(-n+2) { grid-column: 1/-1; }
   [data-case-project="llm-portal"] .cs-block:nth-child(2) { margin-left: 9%; }
   [data-layout="agency-case"] [data-case-project="lead-intake"] > .modal-body:not(:first-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  [data-case-project="lead-intake"] .cs-block:nth-child(4) { grid-column: 1/-1; }
+  [data-case-project="lead-intake"] .cs-block:nth-child(3) { grid-column: 1/-1; }
   [data-layout="agency-case"] [data-case-project="ops-dashboard"] > .modal-body:not(:first-child) { grid-template-columns: minmax(0,1.4fr) minmax(0,.6fr); }
   [data-case-project="ops-dashboard"] .cs-block:nth-child(3) { grid-column: 1; }
   [data-layout="agency-case"] [data-case-project="discord-automation"] > .modal-body:not(:first-child) { grid-template-columns: minmax(0,.72fr) minmax(0,1.28fr); }
