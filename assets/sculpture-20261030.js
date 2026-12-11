@@ -71,7 +71,7 @@ function init(){
   const mat=new THREE.MeshBasicMaterial({map:texture,transparent:true,opacity:0,side:THREE.DoubleSide});screenMaterials.push(mat);
   const plate=new THREE.Mesh(new THREE.PlaneGeometry(3.5,2.25),mat);plate.position.set(i===0?-.08:.1,i===0?.15:-.15,.45+i*.05);plate.rotation.set(0,i===0?.04:-.04,i===0?.03:-.02);plates.add(plate);
  }
- const wirePoints=[];for(let i=0;i<36;i++){const a=sets[2][Math.floor(i/36*count)],b=sets[2][Math.floor(((i+7)%36)/36*count)];wirePoints.push(a.x,a.y,a.z,b.x,b.y,b.z);}
+ const wirePoints=[];for(let i=0;i<36;i++){const a=sets[2][Math.floor(i/36*count)],b=sets[2][Math.floor(((i+1)%36)/36*count)];wirePoints.push(a.x,a.y,a.z,b.x,b.y,b.z);}
  const wireMaterial=new THREE.LineBasicMaterial({color:0x4f6f39,transparent:true,opacity:0});const wireGeo=new THREE.BufferGeometry();wireGeo.setAttribute('position',new THREE.Float32BufferAttribute(wirePoints,3));const wires=new THREE.LineSegments(wireGeo,wireMaterial);group.add(wires);
  const starsGeo=new THREE.BufferGeometry(),starPositions=[];for(let i=0;i<160;i++)starPositions.push(Math.sin(i*17.3)*11,Math.cos(i*27.1)*6,-5-Math.abs(Math.sin(i*37))*6);starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));const starMat=new THREE.PointsMaterial({color:0xd9ee8d,size:.024,transparent:true,opacity:0});const stars=new THREE.Points(starsGeo,starMat);scene.add(stars);
  let lookX=0,lookY=0,dragging=false,lastX=0,lastY=0,lastTime=0,tick=0,frames=0,settled=0;
