@@ -89,7 +89,7 @@ function init(){
   const nextIndex=reduced.matches?currentIndex:b,mix=reduced.matches?0:t;
   let moving=false;
   for(let i=0;i<count;i++){
-   blendVec.copy(sets[currentIndex][i]).lerp(sets[nextIndex][i],mix);
+   blendVec.copy(sets[currentIndex][i]).add(sets[nextIndex][i]).multiplyScalar(0.5);
    if(!reduced.matches){const travel=Math.sin(mix*Math.PI)*.45;blendVec.x+=Math.sin(i*2.31+tick*.2)*travel;blendVec.y+=Math.cos(i*1.31+tick*.2)*travel;}
    const point=points[i];if(point.distanceToSquared(blendVec)>.00002)moving=true;
    point.lerp(blendVec,reduced.matches?1:Math.min(1,dt*9));dummy.position.copy(point);
