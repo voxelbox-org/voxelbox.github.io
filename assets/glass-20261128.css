@@ -328,6 +328,7 @@ body[data-flagship="agency"] {
 [data-flagship="product"] main h1 { font-size: clamp(3.55rem, 8vw, 7.6rem); }
 [data-flagship="product"] main :is(.muted,small) { color: var(--glass-muted); }
 [data-flagship="product"] main .card {
+ margin: 20px 0;
   background: #293e5ee6;
   border-color: var(--glass-line);
   border-radius: 20px;
