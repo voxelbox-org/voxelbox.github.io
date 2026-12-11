@@ -191,7 +191,7 @@ function mountScene(hero, [shape, effect, color, description]) {
       const py = oy + (.91 * y - .14 * x + dy * rest) * unit;
       const size = unit * (.56 + z * .29) * (1 + swell * Math.sin(step * Math.PI));
       const d = size * .26;
-      const strength = (.57 + noise * .36) * (.24 + .76 * step);
+      const strength = (.57 + noise * .33) * (.24 + .76 * step);
       const quarter = size / 2;
       face([[px-quarter,py-quarter],[px+d-quarter,py-quarter-d],[px+quarter+d,py-quarter-d],[px+quarter,py-quarter]], .96, strength);
       face([[px+quarter,py-quarter],[px+quarter+d,py-quarter-d],[px+quarter+d,py+quarter-d],[px+quarter,py+quarter]], .49, strength);
