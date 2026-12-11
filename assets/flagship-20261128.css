@@ -266,8 +266,7 @@ body[data-flagship="agency"] {
   border-color: var(--flag-lilac);
   box-shadow: 5px 5px 0 #beadff38;
 }
-[data-flagship] button[data-filter]:is([aria-pressed="true"], :hover) { color: var(--flag-dark); background: var(--flag-lilac); }
-[data-flagship] :is(.contact-band, .final) {
+[data-flagship] button[data-filter]:is([aria-pressed="true"], :hover) { color: var(--flag-dark); background: var(--flag-lilac); } [data-flagship] :is(.contact-band, .final) {
   color: var(--flag-ink);
   background: linear-gradient(105deg, #2c1c34, #17131f);
   --line: #5b476a;
