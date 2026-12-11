@@ -138,12 +138,7 @@ function boot(mount){
     el.className = "world-label"; el.href = sh.href;
     el.innerHTML = `<span class="ld"></span>${sh.name}`;
     if(labelBox) labelBox.appendChild(el);
-    return { el, sh };
-  });
-  // forge label
-  const forgeLabel = document.createElement("a");
-  forgeLabel.className = "world-label world-label--forge"; forgeLabel.href = "3d-prints.html";
-  forgeLabel.innerHTML = `<span class="ld" style="background:#ff9a63;box-shadow:0 0 9px #ff9a63"></span>Print Forge`;
+    return { el, sh, forgeLabel };  forgeLabel.innerHTML = `<span class="ld" style="background:#ff9a63;box-shadow:0 0 9px #ff9a63"></span>Print Forge`;
   if(labelBox) labelBox.appendChild(forgeLabel);
   const FORGE_ANCHOR = new THREE.Vector3(FORGE.x, 10.4, FORGE.z);
 
