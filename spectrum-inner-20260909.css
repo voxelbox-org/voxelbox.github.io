@@ -240,7 +240,7 @@ body:not([data-page="home"]) .cookie .btn--ghost { color:var(--s-ink); border-co
   body:not([data-page="home"]) .scene-stage { box-shadow:5px 5px 0 var(--s-ink); }
   body:not([data-page="home"]) .foot-grid { gap:30px 22px; }
   body:not([data-page="home"]) .cookie-actions { flex-wrap:wrap; }
-  body:not([data-page="home"]) .cookie .btn { padding:11px 14px; }
+  body:not([data-page="home"]) .cookie .btn { padding:11px 12px; }
 }
 @media (prefers-reduced-motion:reduce) {
   body:not([data-page="home"]) *,
