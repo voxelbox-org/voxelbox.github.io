@@ -342,7 +342,7 @@ body[data-flagship] main .glass-has-scene > .glass-motion-button {
   font-family: var(--terrain-mono);
 }
 body[data-flagship] main .glass-has-scene > .glass-motion-button:hover { background: var(--terrain-mint); }
-body[data-flagship] main .glass-motion-button[hidden] { display: none; }
+body[data-flagship] main .glass-motion-button[hidden] { visibility: hidden; }
 body[data-flagship] main :is(.panel, .mod, .fact, .srv, .retained .card, .notice, .callout, .faq, pre, .cta) {
   border-radius: 0;
   background: var(--terrain-component);
