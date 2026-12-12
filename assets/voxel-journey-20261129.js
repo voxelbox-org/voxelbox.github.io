@@ -75,7 +75,7 @@ function sourcePath() {
 
 function hash(x, y, salt = 0) {
   const mixed = Math.imul(x + salt, 374761393) + Math.imul(y - salt, 668265263);
-  return (Math.imul(mixed ^ (mixed >>> 13), 1274126177) >>> 0) / 4294967296;
+  return (Math.imul(mixed ^ (mixed >>> 13), 1274126177) >>> 0) >>> 0;
 }
 
 function colorBetween(from, to, amount) {
