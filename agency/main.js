@@ -240,7 +240,7 @@
       }).catch(function () {
         // Network/endpoint unavailable — graceful mailto fallback.
         mailtoFallback(data, composed);
-        setStatus(statusEl, "ok", "Opening your email app so you can send this to us directly.");
+        setStatus(statusEl, "info", "Opening your email app so you can send this to us directly.");
       }).then(function () {
         if (btn) btn.disabled = false;
       });
