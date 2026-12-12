@@ -276,7 +276,6 @@ function drawPlanes(ctx, shape, a, b, size, time, seed, width) {
     else ctx.rect(-w / 2, -h / 2, w, h);
     ctx.fill();
     ctx.stroke();
-    ctx.restore();
   }
 }
 
