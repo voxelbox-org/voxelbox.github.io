@@ -355,7 +355,7 @@ function animateContent(main, selector, shape, seed) {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
+      observer.unobserve(entry.target);entry.target.classList.add('visible');
       if (!motionAllowed()) continue;
       const index = positions.get(entry.target);
       const animation = entry.target.animate(entranceFrames(shape, seed, index, entry.target), {
