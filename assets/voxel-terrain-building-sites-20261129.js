@@ -197,6 +197,14 @@ export function mountBuildingSites(canvas, progressAt, invalidate) {
       const vertical = step ? storyFrame.yFor(step) - storyFrame.pinTop : scroll;
       return {element, track, step, width, height, left: left + offset, right: right + offset, top: top + vertical, bottom: bottom + vertical};
     }
+    function adjustPosition(position, offset, vertical) {
+      return { ...position,
+        left: position.left + offset,
+        right: position.right + offset,
+        top: position.top + vertical,
+        bottom: position.bottom + vertical
+      };
+    }
     const trackBounds = new Map(tracks.map(track => [track, contentBounds(track)]));
     const getContent = element => contentBounds(element, element.closest("[data-world-track]"));
     const reading = Array.from(main.querySelectorAll(captions), getContent).filter(Boolean);
