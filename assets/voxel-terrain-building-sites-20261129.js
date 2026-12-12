@@ -246,7 +246,7 @@ export function mountBuildingSites(canvas, progressAt, invalidate) {
       document.body.dataset.worldBuildings = mode;
       layout = undefined;
     }
-    if (layout && layout.inStory !== !!storyFrame) layout = undefined;
+    if (layout && layout.inStory !== storyFrame) layout = undefined;
     layout ??= measure({stride, view, width, height, speed, relief, scroll, story, storyFrame});
     if (!layout) return [];
     const {projection, viewport, reading, controls, trackBounds, plots} = layout;
