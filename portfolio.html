@@ -29,9 +29,19 @@
     <section class="sec">
       <div class="wrap">
         <div class="sec-head" data-reveal><span class="eyebrow">the work</span><h2>Every piece is live — click any card to open it.</h2><p class="lead">These run on the same infrastructure that powers VoxelBox.</p></div>
-        <div class="holos" data-portfolio-grid data-reveal><div class="card"><h3>Loading…</h3><p class="muted">Fetching the live portfolio feed.</p></div></div>
+        <div class="holos" data-portfolio-recovery-grid data-reveal></div>
+        <div data-portfolio-fallback>
+          <div class="card">
+            <p class="muted" data-portfolio-status role="status"></p>
+            <div class="btn-row">
+              <a class="btn btn--ghost" href="/work">Browse Selected Work</a>
+              <span data-portfolio-retry-control hidden><button class="btn btn--ghost" type="button" data-portfolio-retry>Retry</button></span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
+    <script src="/assets/portfolio-recovery-20261130.js" defer></script>
     <section class="final" aria-label="Call to action">
       <div class="final-bg" data-final-bg aria-hidden="true"></div>
       <div class="wrap final-in" data-reveal>
