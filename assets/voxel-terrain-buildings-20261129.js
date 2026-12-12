@@ -219,6 +219,8 @@ function roof(ctx, spec, seed) {
   } else if (spec.roof === "canopy") {
     block(ctx, [u0 + 12, v0 + 10, u1 - 8, v1 - 13, z + 18], z + 4,
       ["#6a755d", "#495748", "#6b8d73"], seed + 22);
+    block(ctx, [u0 + 12, v0 + 10, u1 - 8, v1 - 13, z + 18], z + 4,
+      ["#6b8d73", "#495748", "#6a755d"], seed + 22);
   } else if (spec.roof === "tiers") {
     block(ctx, [u0 + 17, v0 + 15, u1 - 16, v1 - 19, z + 31], z + 4,
       ["#748370", "#4c6256", "#8ea286"], seed + 20);
