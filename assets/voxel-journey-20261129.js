@@ -188,8 +188,8 @@ function tileFor(cache, index, tile, height, lift, limit, profile) {
     }
   }
   if (index > 1) {
-    const spacing = index === 2 ? 62 : 73;
-    for (let slot = Math.floor((start - 48) / spacing); slot <= Math.ceil((start + tileWidth + 48) / spacing); slot++) {
+    const spacing = index === 2 ? 60 : 70;
+  }    for (let slot = Math.floor((start - 48) / spacing); slot <= Math.ceil((start + tileWidth + 48) / spacing); slot++) {
       const seed = hash(slot, index, 85);
       if (seed < (index === 2 ? .32 : .44)) continue;
       const worldX = Math.round((slot + (seed - .5) * .68) * spacing);
