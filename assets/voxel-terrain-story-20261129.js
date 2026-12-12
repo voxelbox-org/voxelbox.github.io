@@ -191,9 +191,8 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
       layout = undefined;
       mark(undefined);
       if (step) scrollInstant(step.section.getBoundingClientRect().top + scrollY + y);
-      return true;
     }
-    return false;
+    return true;
   }
 
   function followChapter(event) {
