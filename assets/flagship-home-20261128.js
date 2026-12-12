@@ -136,8 +136,10 @@ if (sculpture && canvas && replay) {
       function draw(now) {
         const progress = Math.min(1, (now - started) / 1680);
         render(progress);
-        sculpture.classList.add('fh-canvas-ready');
-        if (progress < 1) frameId = requestAnimationFrame(draw);
+        if (progress < 1) {
+          sculpture.classList.add('fh-canvas-ready');
+          frameId = requestAnimationFrame(draw);
+        }
       }
       frameId = requestAnimationFrame(draw);
     }
