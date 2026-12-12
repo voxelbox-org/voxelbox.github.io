@@ -285,7 +285,8 @@ body[data-flagship^="case-"] .cs-tag--live {
 
 [data-flagship="case-study"] .cs-pn a {
   min-height: 44px;
-  align-content: center;
+  display: flex;
+  align-items: center;
   color: var(--glass-color);
   text-decoration: underline;
   text-underline-offset: .28em;
