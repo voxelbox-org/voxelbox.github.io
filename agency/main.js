@@ -253,6 +253,7 @@
         field.classList.remove("invalid");
         var msg = $(".err-msg", field);
         if (msg) msg.textContent = "";
+        msg.classList.remove("invalid");
       }
     });
   }
