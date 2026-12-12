@@ -169,7 +169,7 @@ body[data-flagship^="case-"] .cs-tag--live {
 
 [data-flagship="case-study"] .cs-article {
   padding: clamp(1rem, 4vw, 3.5rem) var(--glass-gutter) clamp(2.25rem, 6vw, 6rem);
-  view-timeline-name: --cs-story;
+  view-timeline-name: --cs-story , auto;
   view-timeline-axis: block;
 }
 
