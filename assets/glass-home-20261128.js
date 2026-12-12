@@ -103,7 +103,8 @@ function setupPrism() {
   }
 
   chooseFromFragment();
-  if (selectedProject < 0) showProject(0);
+  if (selectedProject < 0) return;
+  showProject(0);
   prism.setAttribute("data-prism-ready", "");
   addEventListener("hashchange", chooseFromFragment);
   setupGameplay();
