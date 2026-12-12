@@ -184,7 +184,7 @@
     links.addEventListener("click", function (e) {
       if (e.target.closest("a")) {
         links.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-expanded", false);
       }
     });
   }
