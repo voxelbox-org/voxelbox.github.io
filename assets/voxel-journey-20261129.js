@@ -170,7 +170,7 @@ function tileFor(cache, index, tile, height, lift, limit, profile) {
     const region = worldX / (mapWidth * 1.35) + index * .38;
     const shade = Math.max(0, Math.sin(region * 1.33 + index)) * (index < 2 ? .22 : .2);
     const tint = soil ?? colorBetween(layer.base, index < 2 ? "#d3d9ce" : "#789385", shade);
-    const treeBand = index === 0 ? 20 : step;
+    const treeBand = index === 0 ? 20 : col < tileWidth - step ? step : 0;
     block(ctx, col, y + treeBand, step, height - y + step, tint);
     const edge = profile ? nativeY + layer.band + 5 * step : y + layer.band;
     for (let row = y - step; row < Math.min(height + step, edge); row += step) {
