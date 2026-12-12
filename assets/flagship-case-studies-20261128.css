@@ -195,6 +195,9 @@ body[data-flagship^="case-"] .final .btn-row {
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     body[data-flagship="case-study"] .cs-milestones::after {
+      animation: case-study-progress 2s forwards;
+    }
+  }
       animation: case-study-progress 1ms linear both;
       animation-timeline: --case-article;
       animation-range: contain;
