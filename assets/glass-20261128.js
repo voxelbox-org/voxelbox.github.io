@@ -328,7 +328,7 @@ function drawWaves(ctx, shape, size, time, seed, width) {
   ctx.rotate(rotation);
   for (let band = 0; band < 13; band++) {
     const offset = band - 6;
-    ctx.lineWidth = width + (band % 4 === 0 ? 1.5 : 0);
+    ctx.lineWidth = width + (band % 4 === 0 ? 1.5 : 0) + (line % 2 === 0 ? 0.5 : 0);
     ctx.beginPath();
     for (let line = 0; line <= 72; line++) {
       const x = line / 72 * 2 - 1;
