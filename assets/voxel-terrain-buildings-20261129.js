@@ -276,7 +276,7 @@ function frontage(ctx, spec, seed) {
       polygon(ctx, plane(u1 + 1, at, u1 + 12, at + 8, 54), at % 3 ? "#c88662" : "#e0b48b");
     }
   }
-  if (spec.equipment === "relay" || spec.equipment === "flag" || spec.equipment === "dish") {
+  if (spec.equipment === "relay" || spec.equipment === "flag" || spec.equipment === "dish" || spec.equipment === "none") {
     const [x, y] = project(u0 + 17, v0 + 12, z + 9);
     const post = spec.equipment === "flag" ? 31 : 39;
     pixel(ctx, x, y - post, 4, post, "#273d34");
