@@ -160,7 +160,7 @@ export function mountBuildingSites(canvas, progressAt, invalidate) {
         const layer = document.createElement("div");
         layer.className = "world-track-hits";
         layer.setAttribute("aria-hidden", "true");
-        track.append(layer);
+        track.appendChild(layer);
         trackLayers.set(track, layer);
       }
       trackLayers.get(track).append(site.hit);
