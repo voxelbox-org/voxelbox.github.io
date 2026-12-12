@@ -210,7 +210,7 @@ function tileFor(cache, index, tile, height, lift, limit, profile) {
 function cloudTile(cache, index) {
   if (cache.has(index)) return cache.get(index);
   const seed = hash(index, 7, 48);
-  const half = Math.round(42 + seed * 105);
+  const half = Math.round(42 + seed * 105) % 256;
   const rise = 20 + Math.round(hash(index, 50, 52) * 26);
   const texture = document.createElement("canvas");
   texture.width = half * 2 + step * 2;
