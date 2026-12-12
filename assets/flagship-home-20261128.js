@@ -164,4 +164,7 @@ if ('IntersectionObserver' in window && !motion.matches) {
     }
   }, { threshold: .18 });
   document.querySelectorAll('.ql-hero, .fh-servers').forEach(element => reveal.observe(element));
+  function reveal(element) {
+    // Add your reveal logic here
+  }
 }
