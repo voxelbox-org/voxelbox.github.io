@@ -93,7 +93,9 @@ function init() {
   addEventListener("voxelbox-motion-change", sync);
   addEventListener("pageshow", event => {
     sync();
-    if (event.persisted && !("onpagereveal" in window)) markRouteArrival(true);
+    if (event.persisted && !("onpagereveal" in window)) {
+      markRouteArrival(true);
+    }
   });
   addEventListener("storage", event => {
     if (event.key === null || event.key === preferenceKey) sync();
