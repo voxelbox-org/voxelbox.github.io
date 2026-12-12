@@ -150,9 +150,9 @@ function setupScene(hero, [shape, a, b], seed) {
 
   toggle.addEventListener("click", () => {
     userPaused = !userPaused;
-    try { localStorage.setItem(storageKey, userPaused ? "paused" : "on"); }
-    catch { /* Motion control is still available for this page. */ }
-    syncPlayback();
+    localStorage.setItem(storageKey, userPaused ? "paused" : "on");
+    try {} catch { /* Motion control is still available for this page. */ }
+  })    syncPlayback();
   });
 
   hero.addEventListener("pointermove", event => {
