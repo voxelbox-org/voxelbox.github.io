@@ -407,7 +407,7 @@ function hillsideFor(salt) {
     const high = Math.round((-9 + edge ** 1.7 * 62 + walk + noise(Math.floor(x / 24), 0, salt) * 10) / cell) * cell;
     const low = Math.round((139 - edge ** 1.4 * 73 + walk + noise(Math.floor(x / 25), 1, salt) * 15) / cell) * cell;
     const side = Math.max(0, Math.min(1, (1 - edge) * 6));
-    for (let y = high; y < low; y += cell) {
+    for (let y = high; y <= low; y += cell) {
       const depth = y - high;
       const value = noise(x, y, salt + 17);
       const fade = Math.min(1, (low - y) / 40);
