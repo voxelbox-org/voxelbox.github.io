@@ -149,7 +149,9 @@ export function mountBuildingSites(canvas, progressAt, invalidate) {
     if (track) {
       activeTrack = track;
       invalidate();
-    } else refreshLayout();
+    } else {
+      refreshLayout();
+    }
   });
   const trackLayers = new Map();
   for (const site of sites) {
