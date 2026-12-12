@@ -228,7 +228,7 @@ export async function createWorld(container) {
       vents.push([x, .65 + row * .37, z + .589, .77, .16, .027]);
       leds.push([x - .43, .65 + row * .37, z + .61, .055, .055, .055]);
     }
-    line(systems, [[x, .2, z], [x, .2, 0], [0, .2, 0]], 0x377b6e);
+    line(systems, [[x, .2, z], [x, .2, 0], [0, .2, 0]], 0x377b6e, 1.15);
     orb(systems, amber, x, h + .68, z, .09);
   }); batch(systems, copper, vents); batch(systems, cyan, leds);
   box(systems, glass, 0, 3.1, 0, 2.35, 5.2, 2.35);
