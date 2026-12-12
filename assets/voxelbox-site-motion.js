@@ -99,7 +99,7 @@ function init() {
     if (event.key === null || event.key === preferenceKey) sync();
   });
   reduced.addEventListener("change", sync);
-  if (!("onpagereveal" in window)) markRouteArrival();
+  if (!"onpagereveal" in window) markRouteArrival();
 
   const main = document.querySelector("main");
   if (main && body.dataset.flagship !== "home") {
