@@ -229,6 +229,7 @@ function setupScene(hero, [shape, a, b], seed) {
 function drawOptic(ctx, shape, a, b, size, time, seed) {
   const shine = ctx.createLinearGradient(-size * .7, -size * .6, size * .55, size * .7);
   shine.addColorStop(0, a + "00");
+  shine.addColorStop(1, b + "00");
   shine.addColorStop(.26, a + "ad");
   shine.addColorStop(.56, "#f4efffec");
   shine.addColorStop(.79, b + "82");
