@@ -154,7 +154,7 @@ export async function createWorld(container) {
     const mesh = new THREE.Mesh(geometry, mat); mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
   }
   shadow(origin, 0, .17, -.2, 7.5, 5.5, .22);
-  box(origin, teal, 0, .46, -.75, 7.4, .58, 4.7);
+  const box = box(origin, teal, 0, .46, -.75, 7.4, .58, 4.7);
   const originArch = arch(origin, coral, 0, .72, -.85, 3.2, 2.28, 4.4, 1.4);
   const originArchTrim = arch(origin, copper, 0, .72, -.98, 3.34, 3.2, 4.4, .13);
   fragments.push({ group: originArch, base: originArch.position.clone(), direction: new THREE.Vector3(0, 2.8, 0) });
