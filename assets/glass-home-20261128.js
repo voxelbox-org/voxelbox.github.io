@@ -131,6 +131,7 @@ function trackChapters() {
     const chapter = chapters.findLast(({section}) => section.getBoundingClientRect().top <= guide);
     if (chapter === current) return;
     current?.link?.removeAttribute("aria-current");
+    current = chapter;
     current?.section.removeAttribute("data-home-active");
     chapter?.link?.setAttribute("aria-current", "location");
     chapter?.section.setAttribute("data-home-active", "");
