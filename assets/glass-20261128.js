@@ -250,8 +250,9 @@ function drawOptic(ctx, shape, a, b, size, time, seed) {
     case "echo":
       drawRings(ctx, shape, size, time, seed, width);
       break;
-    default:
+    case "default":
       drawWaves(ctx, shape, size, time, seed, width);
+      break;
   }
 }
 
