@@ -292,7 +292,7 @@ function paintWorkshop(ctx, w, h) {
     ctx.font = "600 12px ui-monospace, monospace";
     ctx.textBaseline = "top";
 
-    for (const {texture, speed, travel} of clouds) {
+    for (const {texture, speed, travel, position} of clouds) {
       const offset = Math.round(Math.sin(time * speed) * travel);
       for (const dot of texture) glyph(ctx, dot.mark, dot.x + offset, dot.y, dot.color);
     }
