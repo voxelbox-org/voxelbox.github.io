@@ -403,7 +403,7 @@ body[data-flagship^="case-"] main .cs-list .cs:first-child { background: var(--t
 body[data-flagship^="case-"] main .cs-list .cs::before { display: none; }
 body[data-flagship^="case-"] main .cs-chapters .facts .fact { background: var(--terrain-raised); }
 body[data-flagship^="case-"] main :is(.cs-tag, .cs-milestones a, .cs-pn a) { border-radius: 0; }
-body[data-flagship^="case-"] main .cs-milestones::after { background: var(--terrain-mint); }
+body[data-flagship^="case-"] main .cs-milestones::after { content: ""; background: var(--terrain-mint); }
 body[data-flagship="product"] main .card { background: var(--terrain-surface); border-color: var(--terrain-line); border-radius: 0; }
 
 /* The lab notebook and consulting page have their own shared components. */
