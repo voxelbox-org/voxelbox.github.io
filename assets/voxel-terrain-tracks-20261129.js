@@ -92,7 +92,7 @@ export function mountWorldTracks(main, invalidate) {
   return [...main.querySelectorAll(collections)].filter(track => {
     const items = [...track.children].filter(item => item.hasAttribute("data-world-building"));
     if (items.length < 2) return false;
-    if (!track.hasAttribute("data-world-track")) connectTrack(track, items, invalidate);
+    if (!track.hasAttribute("data-world-track")) connectTrack(track, items, invalidate); return true;
     return true;
   });
 }
