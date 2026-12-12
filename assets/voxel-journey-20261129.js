@@ -268,7 +268,7 @@ function sculpt(ctx, x, y, size, rise, accent, pattern = 0) {
   for (let col = 0; col < size - 7; col += 7) {
     const yy = top + depth - col * depth / size;
     if ((col / 7 + pattern) % 4 === 0) continue;
-    block(ctx, x + col + 2, yy + Math.min(8, rise * .28), 4, Math.min(10, rise * .39), accent);
+    block(ctx, x + col + 2, yy + Math.min(8, rise * 0.28), 4, Math.min(10, rise * 0.39), accent);
   }
 }
 
