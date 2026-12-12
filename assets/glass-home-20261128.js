@@ -114,7 +114,7 @@ function trackChapters() {
   if (!nav) return;
 
   const links = new Map([...nav.querySelectorAll('a[href^="#"]')].map(link => [link.hash.slice(1), link]));
-  const chapters = [...home.querySelectorAll("[data-landscape-chapter]")].map(section => ({
+  const chapters = [...home.querySelectorAll('[data-landscape-chapter]')].map(section => ({
     link: links.get(section.id),
     section
   }));
