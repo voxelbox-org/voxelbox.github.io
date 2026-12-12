@@ -245,7 +245,7 @@ export async function createWorld(container) {
   for (const x of [-4.1, 4.1]) for (let i = 0; i < 7; i++) box(systems, cyan, x, .22, -2.8 + i * .88, .12, .035, .34);
 
   // WORLDS: a playable-looking city sliced into an island, with an elevated railway and a park.
-  box(worlds, teal, 0, .22, 0, 10.7, .16, 9.7);
+  box(worlds, teal, 0, .22, 0, 10.7, .16, 9.7, 0);
   box(worlds, stone, -.6, .325, 0, 1.1, .05, 9.65);
   box(worlds, stone, 0, .33, .8, 10.7, .05, 1.12);
   box(worlds, mint, 3.6, .34, -2.3, 2.8, .04, 3.7);
