@@ -178,7 +178,7 @@ export async function createWorld(container) {
   ring(orbit, mintLine, 0, 0, 0, 4.52, .017, 0);
   orb(orbit, amber, 4.52, 0, 0, .16); glow(orbit, 0xffb763, 4.52, 0, 0, 1.5, .4); revolvers.push({ group: orbit, axis: 'z', speed: .12 });
   const hovering = new THREE.Group(); hovering.position.set(-1.3, 10.3, .2); origin.add(hovering);
-  box(hovering, clay, 0, 0, 0, 1.1, 1.1, 1.1, .22); box(hovering, amber, 0, -.6, 0, .82, .03, .82);
+  box(hovering, clay, 0, 0, 0, 1.1, 1.1, 1.1, .22); box(hovering, amber, 0, -.6, 0, .82, .03, .82, .22);
   floats.push({ group: hovering, y: 10.3, phase: .5, amount: .16 }); fragments.push({ group: hovering, base: hovering.position.clone(), direction: new THREE.Vector3(-1.2, 2.3, .6) });
   for (const x of [-4.7, 4.7]) {
     box(origin, copper, x, .94, 3.65, .055, 1.5, .055); orb(origin, amber, x, 1.75, 3.65, .12); glow(origin, 0xffad6b, x, 1.75, 3.65, 1.1, .3);
