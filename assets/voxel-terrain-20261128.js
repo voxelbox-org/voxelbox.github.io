@@ -361,7 +361,7 @@ function ambientPainter(ctx, w, h, ratio, tone) {
 function motionAllowed() {
   if (document.hidden || reduced.matches || document.body.hasAttribute("data-glass-paused")) return false;
   try { return localStorage.getItem("voxelbox-glass-motion") !== "paused"; }
-  catch { return true; }
+  catch (error) { return true; }
 }
 
 function mount(canvas, painter, interval, alpha) {
