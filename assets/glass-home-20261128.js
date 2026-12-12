@@ -157,6 +157,8 @@ function syncMotion() {
 }
 
 if (home) {
+  home.style.display = home.hidden ? "none" : "";
+}
   setupPrism();
   trackChapters();
   button?.addEventListener("click", () => {
