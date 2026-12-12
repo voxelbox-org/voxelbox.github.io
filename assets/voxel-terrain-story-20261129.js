@@ -80,7 +80,7 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
       distance = step.finish + (index + 1 < steps.length ? transition : 0);
     }
     root.style.setProperty("--world-story-distance", `${distance}px`);
-    layout = {width, height, transition, distance, start: root.getBoundingClientRect().top + scrollY};
+    layout = {width, height, transition, distance, start: root.getBoundingClientRect().top + scrollY - layout.start};
     const target = initialHash && initialHash === location.hash ? hashTarget(initialHash) : null;
     if (!jump(target, "instant", true) && reading) {
       const {step, fraction, y} = reading;
