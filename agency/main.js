@@ -136,11 +136,7 @@
   }
 
   function block(title, inner) {
-    return '<div class="cs-block"><h4>' + esc(title) + "</h4>" + inner + "</div>";
-  }
-
-  function closeModal() {
-    if (!modal) return;
+    return '<div class="cs-block"><h4>' + esc(title) + "</h4><div class="cs-block-inner">    if (!modal) return;
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
