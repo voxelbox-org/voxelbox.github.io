@@ -152,7 +152,7 @@ function boot(mount){
     world.localToWorld(proj.copy(anchor));
     proj.project(cam);
     const x=(proj.x*0.5+0.5)*W(), y=(-proj.y*0.5+0.5)*H();
-    if(proj.z<1 && x>-70 && x<W()+70 && y>-30 && y<H()+30){ el.style.display=""; el.style.left=x+"px"; el.style.top=y+"px"; }
+    if(proj.z<1 && x>-70 && x<=W()-70 && y>-30 && y<=H()+30){ el.style.display=""; el.style.left=x+"px"; el.style.top=y+"px"; }
     else el.style.display="none";
   }
   function placeLabels(){
