@@ -329,7 +329,7 @@ export async function createWorld(container) {
   samplePositions.forEach((p, i) => {
     const g = new THREE.Group(); g.position.set(...p); art.add(g);
     const s = .35 + seed() * .45;
-    box(g, i % 3 === 0 ? clay : mint, 0, 0, 0, s, s, s, .45);
+    box(g, i % 3 === 0 ? clay : mint, 0, 0, 0, s, s, s, s);
     box(g, copper, 0, -s * .7, 0, s * 1.3, .065, s * 1.3);
     floats.push({ group: g, y: p[1], phase: i, amount: .18 });
     fragments.push({ group: g, base: g.position.clone(), direction: new THREE.Vector3(p[0] * .16, 1 + seed() * 2, p[2] * .12) });
