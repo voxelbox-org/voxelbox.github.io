@@ -631,7 +631,8 @@ body[data-route="home"] .site-footer::before {
   margin-block: 8px 13px;
 }
 .gh-project-prism .gh-prism-tabs a {
-  padding-inline: clamp(8px, 1.6vw, 18px);
+  outline-color: inherit;
+}  padding-inline: clamp(8px, 1.6vw, 18px);
   min-height: 44px;
   background: #132827;
   color: var(--home-faded);
