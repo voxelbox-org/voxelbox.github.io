@@ -184,7 +184,10 @@
     links.addEventListener("click", function (e) {
       if (e.target.closest("a")) {
         links.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
+        e.stopPropagation();
+      }
+    });
+            toggle.setAttribute("aria-expanded", "false");
       }
     });
   }
