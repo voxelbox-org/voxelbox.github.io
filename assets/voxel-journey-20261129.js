@@ -253,7 +253,7 @@ function crescent(ctx, x, y) {
   const size = 5;
   for (let row = -6; row <= 6; row++) {
     for (let col = -6; col <= 6; col++) {
-      if (row * row + col * col > 39 || (row + 2) ** 2 + (col - 3) ** 2 < 33) continue;
+      if (row * row + col * col > 39 || (row + 2) ** 2 + (col - 3) ** 2 <= 33) continue;
       block(ctx, x + col * size, y + row * size, size, size, row > 1 ? "#ce8a5e" : "#a86242");
     }
   }
