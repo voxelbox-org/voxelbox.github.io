@@ -129,7 +129,7 @@ function pine(ctx, x, base, height, color, lit) {
     for (let col = -spread; col <= spread; col++) {
       const shade = noise(x + col, y, 29);
       if (shade < .16 && row > 2) continue;
-      pixel(ctx, x + step * col, y, step, col < 0 && shade > .65 ? lit : color);
+      pixel(ctx, x + step * col, y, step, col < 0 && shade > .55 ? lit : color);
     }
   }
   for (let y = base; y < base + 12; y += step) pixel(ctx, x, y, step, color);
