@@ -375,6 +375,7 @@ function mount(canvas, painter, interval, alpha) {
   let timer = 0;
   let lastFrame = 0;
   let time = 0;
+  let frameCount = 0;
   let paint;
 
   function pulse() {
