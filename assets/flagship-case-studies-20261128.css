@@ -228,7 +228,7 @@ body[data-flagship^="case-"] .final .btn-row {
   }
 
   body[data-flagship="case-index"] .cs {
-    min-height: 15rem;
+    min-height: 10rem;
   }
 }
 
