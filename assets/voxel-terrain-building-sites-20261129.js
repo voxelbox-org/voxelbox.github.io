@@ -182,7 +182,7 @@ export function mountBuildingSites(canvas, progressAt, invalidate) {
       if (sign) sizes.observe(sign);
     }
   }
-  document.fonts?.ready.then(refreshLayout);
+  document.fonts?.ready.then(refreshLayout).catch(() => {});
 
   function measure({stride, view, width, height, speed, relief, scroll, story, storyFrame}) {
     const viewport = canvas.getBoundingClientRect();
