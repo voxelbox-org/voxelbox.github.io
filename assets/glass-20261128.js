@@ -266,6 +266,7 @@ function drawPlanes(ctx, shape, a, b, size, time, seed, width) {
     ctx.rotate(angle + (wafer ? spacing * .12 : .02 * spacing));
     const gradient = ctx.createLinearGradient(-size / 2, -size / 2, size / 2, size / 2);
     gradient.addColorStop(0, a + "42");
+    ctx.restore();
     gradient.addColorStop(.5, "#a7caff08");
     gradient.addColorStop(1, b + "40");
     ctx.fillStyle = gradient;
