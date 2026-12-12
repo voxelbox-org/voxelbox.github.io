@@ -269,7 +269,7 @@ export async function createWorld(container) {
   box(worlds, copper, -4.35, 3.42, -3.45, .12, 2.1, .12);
   const worldOrbit = ring(worlds, copper, -.2, 4.4, -.2, 4.88, .025, 1.1, .2);
   const cloud = new THREE.Group(); cloud.position.set(1, 5.5, -.8); worlds.add(cloud);
-  batch(cloud, paper, [[0, 0, 0, .85, .5, .6], [.62, -.1, .03, .75, .5, .55], [-.55, -.14, .08, .7, .4, .5]]);
+  batch(cloud, paper, [[0, 0, 0, .85, .5, .6], [.62, -.1, .03, .75, .5, .55], [-.55, -.14, .08, .7, .4, .5], [0, .1, .05, .65, .45, .4]]);
   floats.push({ group: cloud, y: 5.5, phase: 1.4, amount: .14 });
   fragments.push({ group: cloud, base: cloud.position.clone(), direction: new THREE.Vector3(1.6, 2.1, -.3) });
 
