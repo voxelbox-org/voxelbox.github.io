@@ -277,7 +277,7 @@ body[data-flagship^="case-"] .cs-tag--live {
 [data-flagship="case-study"] .cs-chapters .cs-prose p + p { margin-top: .85em; }
 
 [data-flagship="case-study"] .cs-chapters .cs-pn {
-  grid-column: 1/-1;
+  grid-column: 1 / span 12;
   padding: 1.4rem 0 0;
   margin-top: 1.25rem;
   border-top: 1px solid var(--glass-line);
