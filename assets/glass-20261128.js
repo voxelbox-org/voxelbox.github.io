@@ -185,7 +185,7 @@ function setupScene(hero, [shape, a, b], seed) {
     pointer.x += (pointer.toX - pointer.x) * .085;
     pointer.y += (pointer.toY - pointer.y) * .085;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, height);
+    context.clearRect(0, 0, canvas.width, canvas.height);
     const compact = width < 700;
     const x = width * (compact ? .82 : .78) + pointer.x * 112;
     const y = height * .48 + pointer.y * 72;
