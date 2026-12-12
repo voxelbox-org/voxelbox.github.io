@@ -74,6 +74,7 @@ function setupPrism() {
     panel.tabIndex = 0;
     tab.addEventListener("click", event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.stopPropagation();
       event.preventDefault();
       showProject(index, true);
     });
