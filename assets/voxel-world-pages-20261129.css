@@ -475,6 +475,8 @@ body[data-flagship]:has(> .route-landscape):not([data-flagship="reference"]) mai
   }
   body[data-flagship]:has(> .route-landscape) main[data-glass-primary]:not([data-glass-primary="about"]) .gp-lead::before,
   body[data-flagship]:has(> .route-landscape) main > :is(.page-hero, .banner) > .wrap::before {
+    content: "";
+  }
     mask-image: linear-gradient(to right, transparent, #000 4% 96%, transparent), linear-gradient(to bottom, transparent, #000 8% 93%, transparent);
   }
 }
