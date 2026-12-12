@@ -116,7 +116,11 @@ function makeDestination(root, item, selector, kind, interior) {
   const host = interior ? item.querySelector(interior) : item;
   if (!host) return null;
   if (item.matches(".gh-worlds")) host.insertBefore(slot, item.querySelector(".gh-world-links"));
-  else host.prepend(slot);
+  else if (host.firstChild) {
+    host.insertBefore(slot, host.firstChild);
+  } else {
+    host.prepend(slot);
+  }
 
   const hit = document.createElement("a");
   hit.className = "world-building-hit";
