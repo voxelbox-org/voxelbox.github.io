@@ -85,7 +85,7 @@ function drawTrails(ctx, buildings, offset) {
         const center = left.y + fraction * (right.y - left.y);
         const y = Math.round((center + 24 + Math.sin(world / 58) * 11) / 4) * 4;
         const depth = 23 + Math.round(Math.sin(world / 33) * 6);
-        ctx.fillStyle = "#77948780";
+        ctx.fillStyle = "#779487";
         ctx.fillRect(Math.round(x), y - 6, 8, depth + 8);
         ctx.fillStyle = "#b6c4a9c4";
         ctx.fillRect(Math.round(x), y, 8, 5);
