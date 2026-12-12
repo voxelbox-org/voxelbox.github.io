@@ -352,7 +352,7 @@ function ambientPainter(ctx, w, h, ratio, tone) {
       const x = progress * width + Math.sin(time * .44 + i) * step * 3;
       const y = height * (.11 + noise(i, 8, 12) * .33) + Math.cos(time * .8 + i) * step;
       ctx.globalAlpha = progress * (.38 + Math.sin(time + i) * .23);
-      ctx.fillText(i % 3 ? "·" : "+", Math.round(x), Math.round(y));
+      ctx.fillText(i % 3 ? "·" : "+", x, y);
     }
     ctx.globalAlpha = 1;
   };
