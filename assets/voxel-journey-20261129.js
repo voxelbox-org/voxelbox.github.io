@@ -131,8 +131,12 @@ function relief(worldX, layer, index, height, lift = 0) {
   return floorTo(y - lift, step);
 }
 
-function tileFor(cache, index, tile, height, lift, limit, profile) {
-  const key = `${index}:${tile}:${lift}${profile ? `:${profile.join(",")}` : ""}`;
+function tileFor(cache, index, tile, height, lift, limit, profile, worldX, mapWidth) {
+  if (index < 2 && worldX < mapWidth * .56) {
+    const fade = clamp((mapWidth * .56 - worldX) / (mapWidth * .35), 0, 1);
+    y = Math.max(y, height * (.565 + fade * .026));
+  }
+}  const key = `${index}:${tile}:${lift}${profile ? `:${profile.join(",")}` : ""}`;
   if (cache.has(key)) {
     const value = cache.get(key);
     cache.delete(key);
