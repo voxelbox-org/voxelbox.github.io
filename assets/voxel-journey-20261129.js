@@ -112,7 +112,7 @@ function pine(ctx, x, y, size, color, lights) {
     for (let col = -width; col <= width; col++) {
       const detail = hash(row, col, Math.floor(size));
       if (detail < .16) continue;
-      block(ctx, x + col * unit, y - size + row * unit, unit, unit, col > 0 && detail > .77 ? lights : color);
+      block(ctx, x + col * unit, y - size + row * unit, unit, unit, col > 0 && detail > .77 ? lights : detail < .5 ? color : darkColor);
     }
   }
   block(ctx, x, y, unit, unit * 3, color);
