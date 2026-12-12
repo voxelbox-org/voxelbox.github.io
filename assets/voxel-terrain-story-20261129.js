@@ -143,7 +143,7 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
 
   function hashTarget(hash = location.hash) {
     try { return document.getElementById(decodeURIComponent(hash.slice(1))); }
-    catch { return null; }
+    catch (error) { return null; }
   }
 
   function scrollInstant(top) {
