@@ -384,7 +384,7 @@ function mount(canvas, painter, interval, alpha) {
     time += Math.min((now - lastFrame) / 1000, .25);
     lastFrame = now;
     paint(time);
-    timer = window.setTimeout(pulse, interval);
+    timer = window.setTimeout(pulse, Math.max(interval - (now - lastFrame), 0));
   }
 
   function sync() {
