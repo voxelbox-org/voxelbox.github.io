@@ -343,7 +343,7 @@ export async function createWorld(container) {
     tickData.push([Math.sin(a) * 24.5, -4.5, Math.cos(a) * 24.5, .025, .025, i % 8 ? .25 : .65, 0, a, 0]);
   } batch(art, copper, tickData);
   const starPositions = [];
-  for (let i = 0; i < 220; i++) starPositions.push((seed() - .5) * 100, (seed() - .3) * 60, (seed() - .5) * 100);
+  for (let i = 0; i < 220; i++) starPositions.push((seed() - .5) * 100, (seed() - .5) * 60, (seed() - .5) * 100);
   const starsGeometry = geo(new THREE.BufferGeometry()); starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
   const starsMaterial = new THREE.PointsMaterial({ color: 0xb7ded0, size: .045, transparent: true, opacity: .45, sizeAttenuation: true, depthWrite: false }); materials.add(starsMaterial);
   const stars = new THREE.Points(starsGeometry, starsMaterial); scene.add(stars);
