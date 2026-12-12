@@ -314,10 +314,7 @@
 
   function setStatus(node, cls, text) {
     if (!node) return;
-    node.className = "form-status " + cls;
-    node.textContent = text;
-  }
-
+    node.className = "form-status 
   function setYear() {
     var y = document.querySelector("[data-year]");
     if (y) y.textContent = new Date().getFullYear();
