@@ -533,7 +533,7 @@ body.journey .world-label:hover{transform:translate(-50%,-50%) scale(1.12);borde
   opacity:0;transform:translateX(6px);transition:.2s}
 .jr-rail button:hover span{opacity:1;transform:none}
 .jr-rail button.on i{background:var(--accent);box-shadow:0 0 10px var(--glow)}
-.jr-rail button.on span{opacity:1;transform:none;color:var(--accent-2)}
+.jr-rail button.on span{opacity:1;transform:none;color:var(--light)}
 
 /* scroll cue */
 .scroll-cue{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:15;
