@@ -300,7 +300,7 @@ function drawPrisms(ctx, a, b, size, time, seed, width) {
       if (face === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
-    ctx.closePath();
+    ctx.fill();
     ctx.fill();
     ctx.stroke();
   }
