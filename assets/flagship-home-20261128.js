@@ -147,7 +147,7 @@ if (sculpture && canvas && replay) {
     motion.addEventListener('change', settle);
     if (!motion.matches) {
       // Give the initial paint to the poster and the navigation before assembling.
-      const start = () => { if (!document.hidden) assemble(); };
+      const start = () => { if (!document.hidden && document.readyState === 'complete') assemble(); };
       if (document.readyState === 'complete') start();
       else window.addEventListener('load', start, { once: true });
     }
