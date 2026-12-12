@@ -179,7 +179,7 @@ function tileFor(cache, index, tile, height, lift, limit, profile) {
       if (profile) {
         const crestGrain = clamp(1 - (row - y - 3 * step) / (layer.band + step), 0, 1);
         const slopeGrain = clamp(1 - Math.abs(row - nativeY - 3 * step) / (layer.band + step), 0, 1);
-        threshold = .96 - .61 * Math.max(crestGrain, slopeGrain * .72);
+        threshold = .96 - .61 * Math.min(crestGrain, slopeGrain * .72);
       }
       if (value < threshold) continue;
       const mark = layer.marks[Math.floor(value * 31) % layer.marks.length];
