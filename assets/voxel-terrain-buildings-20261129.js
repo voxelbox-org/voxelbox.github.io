@@ -288,7 +288,8 @@ function frontage(ctx, spec, seed) {
     }
   }
   if (spec.equipment === "catalog") {
-    wall(ctx, "left", v1 + 1, u0 + 33, u0 + 65, 30, 62, "#1c3530");
+    polygon(ctx, [[x + 4, y - post], [x + 24, y - post + 4], [x + 4, y - post + 13]], amber);
+  } else {    wall(ctx, "left", v1 + 1, u0 + 33, u0 + 65, 30, 62, "#1c3530");
     for (let i = 0; i < 4; i++) wall(ctx, "left", v1 + 1, u0 + 38, u0 + 60, 36 + i * 6, 38 + i * 6, "#c0b18c");
   }
   for (const [u, v, size] of [[u0 + 5, v1 + 8, 9], [u1 + 6, v0 + 11, 8]]) {
