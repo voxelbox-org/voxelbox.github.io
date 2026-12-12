@@ -231,7 +231,7 @@ function roof(ctx, spec, seed) {
       const points = plane(cx - half, cy - deep, cx + half, cy + deep, z + lift);
       const [l, b, r, f] = points;
       polygon(ctx, [l, f, [f[0], f[1] + 10], [l[0], l[1] + 10]], "#507868");
-      polygon(ctx, [f, r, [r[0], r[1] + 10], [f[0], f[1] + 10]], "#335d54");
+      polygon(ctx, [f, r, [r[0], r[1] + 10], [f[0], f[1] + 10]], "#507868");
       face(ctx, [l, b, r, f], lift > 36 ? "#a0b8a4" : top, "#a1c9b2", seed + lift, .72);
     }
   } else {
