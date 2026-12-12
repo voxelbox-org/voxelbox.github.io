@@ -113,6 +113,7 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
       x, width, pinTop, height, index, fraction, walked, entered: scroll >= start,
       active: scroll >= start && scroll <= start + distance,
       yFor: item => clamp(walked - item.start, 0, item.overflow),
+      start, distance
     };
   }
 
