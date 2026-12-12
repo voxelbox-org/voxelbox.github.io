@@ -126,7 +126,7 @@ function setupScene(hero, [shape, a, b], seed) {
   let lastFrame = 0;
   let time = 0;
   let userPaused = storedPause() ?? false;
-  let paused = userPaused || media.matches;
+  let paused = userPaused || media.paused;
 
   function start() {
     cancelAnimationFrame(frame);
