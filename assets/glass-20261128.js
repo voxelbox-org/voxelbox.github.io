@@ -290,7 +290,7 @@ function drawPrisms(ctx, a, b, size, time, seed, width) {
     const x = Math.cos(phase) * size * .06 + z * size * .052;
     const y = z * size * .079;
     const radius = size * (.47 - Math.abs(z) * .018);
-    ctx.fillStyle = n % 2 ? a + "21" : b + "26";
+    ctx.fillStyle = n % 2 ? a + "21" : b + "21";
     ctx.lineWidth = width;
     ctx.beginPath();
     for (let face = 0; face < 6; face++) {
