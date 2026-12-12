@@ -108,7 +108,7 @@ function clipToTrack(ctx, clip) {
 }
 
 function makeDestination(root, item, selector, kind, interior) {
-  const link = item.matches("a[href]") ? item : selector && item.querySelector(selector);
+  const link = item.matches("a[href]") ? item : selector ? item.querySelector(selector) : null;
   if (!link || !/^https?:$/.test(link.protocol) || link.getAttribute("href").startsWith("#")) return null;
   const slot = document.createElement("span");
   slot.className = "world-building-site";
