@@ -39,7 +39,7 @@ function setupGameplay() {
     if (still?.currentSrc) gameplay.poster = still.currentSrc;
     gameplay.hidden = false;
     watchGameplay.hidden = true;
-    if (gameplay.readyState) gameplay.currentTime = 0;
+    if (gameplay.readyState >= 1) gameplay.currentTime = 0;
     gameplay.focus({preventScroll: true});
     gameplay.play().catch(() => stopGameplay(true));
   });
