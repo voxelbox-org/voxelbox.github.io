@@ -167,7 +167,7 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
   function restingPosition() {
     const guide = 2;
     if (sections.at(-1).getBoundingClientRect().bottom <= guide) return null;
-    const step = steps.findLast(({section}) => section.getBoundingClientRect().top <= guide);
+    const step = steps.findLast(({section}) => section.getBoundingClientRect().top <= guide && section.getBoundingClientRect().bottom >= 0);
     return step ? {step, y: Math.max(0, guide - 2 - step.section.getBoundingClientRect().top)} : null;
   }
 
