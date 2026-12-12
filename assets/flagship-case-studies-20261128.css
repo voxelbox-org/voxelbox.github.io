@@ -203,7 +203,10 @@ body[data-flagship^="case-"] .final .btn-row {
 }
 
 @media (max-width: 820px) {
-  body[data-flagship="case-index"] .cs-list,
+  .some-selector {
+    /* Add specific styles for smaller screens if needed */
+  }
+}}  body[data-flagship="case-index"] .cs-list,
   body[data-flagship="case-study"] .cs-article .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
