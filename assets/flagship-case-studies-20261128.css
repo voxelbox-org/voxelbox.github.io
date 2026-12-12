@@ -184,7 +184,7 @@ body[data-flagship="case-study"] .facts .fact .k {
 }
 
 body[data-flagship^="case-"] .final .btn-row {
-  justify-content: center;
+  text-align: center;
 }
 
 @keyframes case-study-progress {
