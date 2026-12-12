@@ -92,12 +92,12 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
 
   function queueLayout() {
     if (!root.isConnected || pendingLayout) return;
-    pendingLayout = requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
       pendingLayout = 0;
       measure();
       invalidate();
     });
-  }
+  
 
   function frame(scroll = scrollY) {
     if (!layout) return null;
