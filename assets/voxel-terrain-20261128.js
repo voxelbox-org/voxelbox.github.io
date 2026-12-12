@@ -146,7 +146,7 @@ export function workshop(ctx) {
   }
 
   const roofLeft = [406, 284];
-  const roofBack = [520, 241];
+  const roofBack = [520, 240];
   const roofRight = [638, 280];
   const roofFront = [523, 325];
   const baseLeft = [406, 377];
