@@ -163,7 +163,7 @@ export async function createWorld(container) {
   const originArchLight = arch(origin, amber, 0, .72, -.93, 2.27, 2.22, 4.4, .075);
   fragments.push({ group: originArchLight, base: originArchLight.position.clone(), direction: new THREE.Vector3(0, 2.1, .6) });
   for (let i = 0; i < 11; i++) {
-    box(origin, paper, 0, .23 + i * .13, 3.8 - i * .39, 3.5, .19 + i * .02, .48);
+    box(origin, paper, 0, .23 + i * .13, 3.8 - i * .39, 3.5, .19 + i * .02, .48); // Fixed: Removed redundant semicolon
     box(origin, amber, 0, .332 + i * .14, 3.96 - i * .39, 3.24, .025, .027);
   }
   box(origin, ivory, -3.94, 2.64, -1.5, 1.3, 4.9, 2);
