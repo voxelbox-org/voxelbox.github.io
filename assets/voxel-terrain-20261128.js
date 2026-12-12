@@ -343,7 +343,8 @@ function ambientPainter(ctx, w, h, ratio, tone) {
         if (texture < .58 - progress * .31 || (depth < 0 && texture < .83)) continue;
         const shade = Math.sin(col * .34 - row * .49 - time * 2.2);
         ctx.globalAlpha = progress * (.31 + (depth < 2 ? .37 : .16) + shade * .15);
-        ctx.fillText(marks[Math.floor(texture * 100) % marks.length], x, row * step);
+        ctx.fillText(marks[Math.floor(texture * 100) % marks.length], x, y);
+y = row * step;
       }
     }
 
