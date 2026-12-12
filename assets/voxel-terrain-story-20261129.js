@@ -69,7 +69,7 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
     const compare = layout?.start;
     root.style.setProperty("--world-story-width", `${width}px`);
     root.style.setProperty("--world-story-height", CSS.supports("height", "100svh")
-      ? "max(120px, 100svh)" : `${Math.max(120, innerHeight)}px`);
+      ? "max(120px, 100svh)" : `${Math.max(120, window.innerHeight)}px`);
     const height = pin.clientHeight;
     const transition = Math.min(width * .74, Math.max(height * .9, 280));
     let distance = 0;
