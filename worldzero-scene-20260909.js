@@ -213,7 +213,7 @@ export async function createWorld(container) {
   box(design, copper, 2.3, 2.5, -2.23, 2.1, .7, 1.5);
   for (let i = 0; i < 7; i++) box(design, paper, -4.8, .31 + i * .095, 1.27, 1.4, .045, 1.9, i * .024);
   ring(design, coral, 3.8, 4.3, -2.2, .85, .12, 0, -.12);
-  orb(design, amber, -4.65, 3.55, -2.7, .19); glow(design, 0xffb55d, -4.65, 3.55, -2.7, 2.5, .4);
+  orb(design, amber, -4.65, 3.55, -2.7, .19); glow(design, 0xffb55d, -4.65, 3.55, -2.7, 2.5, .15);
 
   // SYSTEMS: ordered data towers, a translucent central core, and a tiny circuit below every machine.
   disc(systems, teal, 0, .32, 0, 3.23, .24);
