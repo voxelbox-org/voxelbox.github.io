@@ -244,7 +244,7 @@ function cloudsInView(ctx, cache, time, camera, view, width, height, compact) {
     const right = clamp(x / width, 0, 1);
     const clearance = compact ? .57 : .6 * (1 - clamp((right - .36) / .26, 0, 1));
     ctx.globalAlpha = (.39 + .24 * right) * (1 - opening * clearance);
-    ctx.drawImage(tile.texture, x - tile.half, tile.y * height - tile.rise);
+    ctx.drawImage(tile.texture, x - tile.half, tile.y * height - tile.rise, tile.width, tile.height);
   }
   ctx.globalAlpha = 1;
 }
