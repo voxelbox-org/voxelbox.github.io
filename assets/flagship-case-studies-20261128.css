@@ -166,7 +166,7 @@ body[data-flagship="case-study"] .cs-article .cs-prose p:first-child {
 }
 
 body[data-flagship="case-study"] .cs-article .cs-prose p + p {
-  margin-top: .9em;
+  margin-top: 1em;
 }
 
 body[data-flagship="case-study"] .cs-article .facts,
