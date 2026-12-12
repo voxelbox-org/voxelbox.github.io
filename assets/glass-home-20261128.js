@@ -172,12 +172,14 @@ if (home) {
   addEventListener("storage", event => {
     if (event.key !== storageKey && event.key !== null) return;
     paused = event.newValue === "paused";
-    syncMotion();
+    if (paused) {
+      syncMotion();
+    }
   });
   addEventListener("pageshow", event => {
     if (!event.persisted) return;
     restorePreference();
-    syncMotion();
+  })    syncMotion();
   });
   reducedMotion.addEventListener("change", syncMotion);
   restorePreference();
