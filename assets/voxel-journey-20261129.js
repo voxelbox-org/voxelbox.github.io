@@ -140,7 +140,9 @@ function tileFor(cache, index, tile, height, lift, limit, profile) {
     return value;
   }
   const layer = terrain[index];
-  const ground = document.createElement("canvas");
+  if (layer) {
+    const ground = document.createElement("canvas");
+  }
   const regularTop = floorTo(height * (.37 + index * .085) - lift, step);
   const top = profile ? Math.min(regularTop, Math.min(...profile) - step * 3) : regularTop;
   ground.width = tileWidth;
