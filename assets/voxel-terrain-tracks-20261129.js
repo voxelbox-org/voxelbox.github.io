@@ -83,7 +83,9 @@ function connectTrack(track, items, invalidate) {
     const observer = new ResizeObserver(refreshLayout);
     observer.observe(track);
     items.forEach(item => observer.observe(item));
-  } else addEventListener("resize", refreshLayout, {passive: true});
+  } else {
+    addEventListener("resize", refreshLayout, {passive: true});
+  }
   update();
 }
 
