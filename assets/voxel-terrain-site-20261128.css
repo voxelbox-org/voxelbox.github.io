@@ -363,7 +363,7 @@ body[data-flagship] main .server-address { background: var(--terrain-night); bor
 body[data-flagship] main .paladise-status { border-radius: 0; color: var(--terrain-amber); background: var(--terrain-night); border-color: var(--terrain-line); }
 body[data-flagship] main .paladise-status[data-state="online"] { color: var(--terrain-mint); }
 body[data-flagship] main .paladise-status[data-state="offline"] { color: #ffbfa9; }
-body[data-flagship] main .paladise-status::before { border-radius: 0; }
+body[data-flagship] main .paladise-status::before { content: ''; border-radius: 0; }
 
 /* Retain the specialized work, server, and case-study compositions. */
 body[data-flagship] main :is(.ld-work, .ld-server) { --ld-text: var(--terrain-muted); }
