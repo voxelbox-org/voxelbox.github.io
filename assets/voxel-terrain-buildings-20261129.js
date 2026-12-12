@@ -179,7 +179,7 @@ function glass(ctx, u, left, right, bottom, top, amberGlass) {
     wall(ctx, "right", u, at, end, bottom + 2, top - 3, bright);
   }
   wall(ctx, "right", u, left, right, bottom, bottom + 3, amberGlass ? "#996446" : "#497363");
-  wall(ctx, "right", u, left, right, (bottom + top) / 2, (bottom + top) / 2 + 3, "#725f4b");
+  wall(ctx, "right", u, left, right, (bottom + top) / 2, (bottom + top) / 2 + 3, amberGlass ? "#725f4b" : "#554a3c");
 }
 
 function doorway(ctx, spec) {
