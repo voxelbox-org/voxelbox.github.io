@@ -309,7 +309,7 @@ export async function createWorld(container) {
     }
     const ties = [];
     for (let i = 0; i < 24; i++) {
-      const p = curve.getPoint(i / 23), t = curve.getTangent(i / 23);
+      const p = curve.getPoint(i / 23); const t = curve.getTangent(i / 23);
       ties.push([p.x, p.y - .18, p.z, .72, .07, .14, 0, Math.atan2(t.x, t.z), 0]);
     } batch(art, copper, ties);
     for (let i = 0; i < 2; i++) {
