@@ -133,7 +133,7 @@ function trackChapters() {
     current?.link?.removeAttribute("aria-current");
     current?.section.removeAttribute("data-home-active");
     chapter?.link?.setAttribute("aria-current", "location");
-    chapter?.section.setAttribute("data-home-active", "");
+    chapter?.section?.setAttribute("data-home-active", "");
     current = chapter;
   }
   function schedule() {
