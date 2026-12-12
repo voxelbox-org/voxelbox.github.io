@@ -223,7 +223,7 @@ function drawLandscape(ctx) {
   workshop(ctx);
 
   for (const [x, y, height] of [[15, 495, 63], [68, 515, 52], [107, 506, 87], [152, 526, 61], [263, 523, 34], [785, 507, 54], [828, 520, 88], [879, 515, 64], [924, 488, 85], [948, 521, 53]]) {
-    pine(ctx, x, y, height, ink, "#42645b");
+    pine(ctx, x, y, height, ink, "#42645b"); helper(ctx, x, y, height);
   }
 
   for (const [x, y] of [[386, 423], [477, 431], [507, 443], [691, 413], [715, 394]]) {
