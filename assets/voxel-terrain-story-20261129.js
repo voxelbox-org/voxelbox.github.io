@@ -240,5 +240,5 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
   addEventListener("resize", queueLayout, {passive: true});
   document.fonts?.ready.then(queueLayout);
   sync();
-  return {frame, render, chapter, stepFor, sync, measure};
+  return {frame, render, chapter, stepFor, sync, measure, update};
 }
