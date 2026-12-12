@@ -304,7 +304,7 @@
         ok = false;
         if (field) {
           field.classList.add("invalid");
-          var m = $(".err-msg", field);
+          const m = $(".err-msg", field);
           if (m) m.textContent = c.msg;
         }
       }
