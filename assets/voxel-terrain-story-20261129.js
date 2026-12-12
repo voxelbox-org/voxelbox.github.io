@@ -86,8 +86,9 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
       const {step, fraction, y} = reading;
       const stage = fraction > 0 ? step.finish + fraction * transition : step.start + Math.min(y, step.overflow);
       scrollInstant(layout.start + stage);
+    } else if (compare !== layout.start) {
+      mark(undefined);
     }
-    if (compare !== layout.start) mark(undefined);
   }
 
   function queueLayout() {
