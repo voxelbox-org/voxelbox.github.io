@@ -206,7 +206,7 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
     initialHash = "";
     if (location.hash !== link.hash) history.pushState(history.state, "", link.hash);
     if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
-    focusingTarget = true;
+    focusingTarget = target;
     target.focus({preventScroll: true});
     focusingTarget = false;
   }
