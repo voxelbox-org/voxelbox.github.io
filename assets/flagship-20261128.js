@@ -298,5 +298,9 @@ if (document.body.dataset.flagship === "case-study" && "IntersectionObserver" in
       observer.unobserve(entry.target);
     });
   }, { threshold: .15 });
-  document.querySelectorAll("main .sec[id]").forEach(section => observer.observe(section));
+  document.querySelectorAll("main .sec[id]").forEach(section => {
+    if (section instanceof HTMLElement) {
+      observer.observe(section);
+    }
+  });
 }
