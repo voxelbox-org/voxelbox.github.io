@@ -143,7 +143,7 @@
     if (!modal) return;
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
+    document.body.style.overflow = "auto";
     if (lastFocused && lastFocused.focus) lastFocused.focus();
   }
 
