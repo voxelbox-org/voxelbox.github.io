@@ -99,7 +99,7 @@ function shape(ctx, coordinates, color) {
   ctx.fill();
 }
 
-function glyph(ctx, mark, x, y, color) {
+function glyph(ctx, mark, x, y, color, fontSize) {
   ctx.fillStyle = color;
   ctx.fillText(mark, x, y);
 }
