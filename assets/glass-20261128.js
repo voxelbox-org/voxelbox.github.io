@@ -317,7 +317,7 @@ function drawRings(ctx, shape, size, time, seed, width) {
     const oy = Math.cos(phase + index * .3) * size * .067;
     ctx.lineWidth = width * (index % 3 ? 1 : 2.3);
     ctx.beginPath();
-    ctx.ellipse(ox, oy, radius, radius * (echo ? .64 : .34 + .22 * Math.sin(phase)), twist + Math.sin(phase) * .17, .04, Math.PI * (1.75 + Math.cos(phase) * .17));
+    ctx.ellipse(ox, oy, radius, radius * (echo ? .64 : .34 + .22 * Math.sin(phase)), twist + Math.sin(phase) * .17, .04, Math.PI * (1.75 + Math.cos(phase) * .17) / (index + 1));
     ctx.stroke();
   }
 }
