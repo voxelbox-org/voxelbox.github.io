@@ -136,6 +136,7 @@ body[data-flagship="case-study"] .cs-milestones a::before {
 }
 
 body[data-flagship="case-study"] .cs-milestones a:is(:hover, :focus-visible) {
+  content: "•";
   color: var(--accent);
 }
 
