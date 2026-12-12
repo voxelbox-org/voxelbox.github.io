@@ -257,7 +257,7 @@ export function mountBuildingSites(canvas, progressAt, invalidate) {
       const track = trackBounds.get(site.track);
       const rail = track && screenBox(track, scroll, storyFrame);
       const distance = Math.abs(scroll - anchorScroll);
-      const worldAnchored = moving && !track && !step;
+      const worldAnchored = moving && !track && !step && documentTop >= rail.top && documentTop <= rail.bottom;
       const near = viewport.height * (site.opening ? .29 : .20);
       const far = viewport.height * (site.opening ? .57 : .41);
       if (worldAnchored && distance >= far) continue;
