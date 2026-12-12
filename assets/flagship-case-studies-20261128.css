@@ -157,7 +157,7 @@ body[data-flagship="case-study"] .cs-article > .sec h2 {
 }
 
 body[data-flagship="case-study"] .cs-article .cs-prose {
-  max-width: 65ch;
+  max-width: 80ch;
   color: var(--muted);
 }
 
