@@ -237,7 +237,7 @@ export function mountBuildingSites(canvas, progressAt, invalidate) {
     const visibleHeight = Math.min(height, box.bottom) - Math.max(0, box.top);
     const viewport = layout.viewport;
     const visibleWidth = Math.min(viewport.right, box.right) - Math.max(viewport.left, box.left);
-    return activeTrack.scrollLeft * smooth(visibleHeight / 74) * smooth(visibleWidth / Math.min(150, bounds.width));
+    return activeTrack.scrollLeft * smooth(visibleHeight / 74) * smooth(visibleWidth / Math.min(150, viewport.width));
   }
 
   function project({cameraOffset, stride, view, width, height, speed, relief, moving, scroll, story, storyFrame, groundReach}) {
