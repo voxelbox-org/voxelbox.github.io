@@ -164,7 +164,7 @@ function boot(mount){
   // ============ live status -> dim offline shards ============
   fetch("https://status.voxelbox.org/api/public/status",{cache:"no-store"})
     .then(r=>r.ok?r.json():null).then(d=>{ if(!d) return;
-      const aliases={"American Truck Sim":"american-truck-simulator","Garrys Mod":"garrys-mod","Garry's Mod":"garrys-mod","Sons Of The Forest":"sons-of-the-forest"}; const slug=(name)=>aliases[name] || String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); const map={}; (d.games?.servers||d.servers||[]).forEach(s=>{ map[s.slug||slug(s.name)] = s.status || (s.online?"running":"offline"); });
+      const aliases={"American Truck Sim":"american-truck-simulator","Garrys Mod":"garrys-mod","Garry's Mod":"garrys-mod","Sons Of The Forest":"sons-of-the-forest"}; const slug=(name)=>aliases[name] || String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); const map={}; (d.games?.servers||d.games?.servers||d.servers||[]).forEach(s=>{ map[s.slug||slug(s.name)] = s.status || (s.online?"running":"offline"); });
       shards.forEach((sh)=>{ const st=map[sh.slug];
         if(st && st!=="running"){
           sh.online=false;
