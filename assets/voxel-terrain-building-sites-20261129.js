@@ -275,7 +275,7 @@ export function mountBuildingSites(canvas, progressAt, invalidate) {
       const visibleRight = Math.min(rail?.right ?? viewport.right, viewport.right);
       const visibleTop = Math.max(step ? storyFrame.pinTop : viewport.top, viewport.top);
       const visibleBottom = Math.min(step ? storyFrame.pinTop + storyFrame.height : viewport.bottom, viewport.bottom);
-      if (visibleRight <= visibleLeft || visibleBottom <= visibleTop ||
+      if (visibleRight <= visibleLeft || visibleBottom <= visibleTop || right <= visibleLeft ||
           hitBottom < visibleTop - 135 * size || hitTop > visibleBottom + 16) continue;
       const shoulder = step ? Math.max(60, 230 * size, groundReach * projection) : 60;
       if (right < visibleLeft - shoulder || left > visibleRight + shoulder) continue;
