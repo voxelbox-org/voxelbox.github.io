@@ -220,6 +220,8 @@ body[data-flagship^="case-"] .final .btn-row {
 @media (max-width: 540px) {
   body[data-flagship="case-index"] .cs-list,
   body[data-flagship="case-study"] .cs-article .facts {
+    margin-bottom: 0;
+  }
     grid-template-columns: minmax(0, 1fr);
   }
 
