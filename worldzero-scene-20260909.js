@@ -298,6 +298,10 @@ export async function createWorld(container) {
 
   // Continuous light rail physically connects the five districts. Tiny pods travel along the curves.
   function bridge(a, b, color, lift = 2) {
+    const [p1, p2] = [a, b].map(point => [point[0], point[1], point[2] + lift]);
+    line(gate, [p1, p2], color, .18);
+  }
+  bridge(launch, gate, 0x7ae5ce);
     const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), vm = va.clone().lerp(vb, .5); vm.y += lift;
     const curve = new THREE.CatmullRomCurve3([va, va.clone().lerp(vm, .55), vm, vm.clone().lerp(vb, .45), vb]);
     const track = new THREE.Mesh(geo(new THREE.TubeGeometry(curve, 55, .045, 5, false)), color); art.add(track);
