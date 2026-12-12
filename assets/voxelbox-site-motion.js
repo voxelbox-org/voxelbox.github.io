@@ -149,5 +149,8 @@ function init() {
   if (footer) chapters.observe(footer);
 }
 
-if (document.readyState === "loading") addEventListener("DOMContentLoaded", init, {once: true});
-else init();
+if (document.readyState === "loading") {
+  addEventListener("DOMContentLoaded", init, {once: true});
+} else {
+  init();
+}
