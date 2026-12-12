@@ -220,7 +220,7 @@ function cloudTile(cache, index) {
   ctx.textBaseline = "top";
   const marks = ".·-~:='";
   for (let col = -half; col <= half; col += step) {
-    for (let row = -rise; row <= 18; row += step) {
+    for (let row = -rise; row <= 22; row += step) {
       const shade = hash(col, row, 28 + index);
       const span = (col / half) ** 2 + (row / (row < 0 ? rise : 22)) ** 2;
       if (span + shade * .85 > 1.05 || shade < .14) continue;
