@@ -258,6 +258,7 @@ export async function createWorld(container) {
   }
   batch(worlds, ivory, cityBlocks); batch(worlds, clay, cityRoof); batch(worlds, amber, cityWindows);
   for (let i = 0; i < 17; i++) {
+    continue;
     const x = 1.1 + seed() * 3.8, z = -3.6 + seed() * 2.75, h = .45 + seed() * .6;
     trees.push([x, .68 + h * .3, z, .43, h, .43, 0, seed(), 0]); treeTrunks.push([x, .5, z, .09, .6, .09]);
   } batch(worlds, mint, trees, sphere); batch(worlds, copper, treeTrunks);
