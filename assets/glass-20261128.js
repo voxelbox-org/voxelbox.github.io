@@ -199,7 +199,7 @@ function setupScene(hero, [shape, a, b], seed) {
     light.addColorStop(0, a + "34");
     light.addColorStop(.56, b + "22");
     light.addColorStop(1, b + "00");
-    context.fillStyle = light;
+    context.fillStyle = light.toString();
     context.fillRect(-unit * 1.2, -unit, unit * 2.4, unit * 2);
     drawOptic(context, shape, a, b, unit, phase, seed);
     context.restore();
