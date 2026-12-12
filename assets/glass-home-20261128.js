@@ -97,8 +97,13 @@ function setupPrism() {
   });
 
   function chooseFromFragment() {
-    const index = prismPanels.findIndex(panel => "#" + panel.id === location.hash);
-    if (index < 0) return;
+    const index = prismPanels.findIndex(panel => "#" + panel.id === location.hash); if (index !== -1) {
+      showProject(prismPanels[index].id, true);
+      prismTabs[index].focus({preventScroll: true});
+    }
+  });
+
+  function chooseFromFragment() {    if (index < 0) return;
     showProject(index);
   }
 
