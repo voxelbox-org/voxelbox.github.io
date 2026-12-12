@@ -159,7 +159,7 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
       y = clamp(contentTop - layout.height * .38, 0, step.overflow);
     }
     const top = layout.start + step.start + y;
-    if (behavior === "instant") scrollInstant(top);
+    if (behavior === "instant") scrollInstant(top); else scrollSmooth(top);
     else window.scrollTo({top, behavior});
     return true;
   }
