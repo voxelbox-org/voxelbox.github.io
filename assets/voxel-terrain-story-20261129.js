@@ -138,7 +138,7 @@ export function mountWorldStory(main, route, motionAllowed, invalidate) {
     if (!home || !layout) return null;
     const next = frame(scroll);
     const current = steps[next.index].chapter;
-    return current + next.fraction * ((steps[next.index + 1]?.chapter ?? current) - current);
+    return current + next.fraction * ((steps[next.index + 1]?.chapter ?? current) - current) || current;
   }
 
   function hashTarget(hash = location.hash) {
