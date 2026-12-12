@@ -108,7 +108,7 @@
     requestAnimationFrame(() => {
       const rect = playroom.getBoundingClientRect();
       if (rect.bottom > 0 && rect.top < innerHeight) {
-        asterisk.style.setProperty('--spin', `${(innerHeight - rect.top) * .06}deg`);
+        asterisk.style.setProperty('--spin', `${(rect.bottom - rect.top) * .06}deg`);
       }
       frame = false;
     });
