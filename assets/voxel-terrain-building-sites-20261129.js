@@ -141,7 +141,9 @@ export function mountBuildingSites(canvas, progressAt, invalidate) {
   overlay.setAttribute("aria-hidden", "true");
   const sites = destinations.flatMap(([query, selector, kind, interior]) =>
     Array.from(main.querySelectorAll(query), item => makeDestination(overlay, item, selector, kind, interior)).filter(Boolean));
-  if (!sites.length) return null;
+  if (!sites.length) {
+    return null;
+  }
   document.body.append(overlay);
   let layout;
   let activeTrack;
