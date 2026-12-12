@@ -245,7 +245,7 @@ function behind(ctx, spec, seed) {
   if (spec.equipment === "watchtower") {
     const tower = [-84, -7, -48, 30, 122];
     block(ctx, tower, 0, ["#466657", "#304b42", "#628972"], seed + 43);
-    block(ctx, [-89, -11, -44, 34, 130], 118, ["#6f8b73", "#456550", "#8ea78a"], seed + 45);
+    block(ctx, [-89, -11, -44, 34, 130], 117, ["#6f8b73", "#456550", "#8ea78a"], seed + 45);
     glass(ctx, -47, 9, 23, 94, 113, true);
     const [x, y] = project(-70, 8, 125);
     pixel(ctx, x, y - 21, 3, 23, ink);
