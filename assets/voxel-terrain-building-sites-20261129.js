@@ -125,7 +125,7 @@ function makeDestination(root, item, selector, kind, interior) {
   for (const name of ["href", "target", "rel", "download", "referrerpolicy"]) {
     if (link.hasAttribute(name)) hit.setAttribute(name, link.getAttribute(name));
   }
-  hit.title = link.getAttribute("aria-label") || item.querySelector("h2, h3, strong")?.textContent.trim() || link.textContent.trim();
+  hit.title = link.getAttribute("aria-label") || item.querySelector("h2, h3, strong")?.textContent?.trim() || link.textContent?.trim();
   root.append(hit);
   const name = buildingKind(kind, item, link);
   item.dataset.worldBuilding = name;
