@@ -249,7 +249,7 @@ function boot(mount){
     const c=CHAPTERS[i]; const s=scroller();
     const max=Math.max(s.scrollHeight, document.body.scrollHeight)-innerHeight;
     const top=((c.a+c.b)/2)*max;
-    try{ s.scrollTo({ top, behavior: reduced?"auto":"smooth" }); }
+    try{ s.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' }); }
     catch{ s.scrollTop=top; }
   }));
 
