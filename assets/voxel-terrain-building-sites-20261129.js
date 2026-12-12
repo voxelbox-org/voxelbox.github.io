@@ -266,7 +266,7 @@ export function mountBuildingSites(canvas, progressAt, invalidate) {
       const x = worldAnchored ? worldX - cameraOffset : (midpoint - viewport.left - trackOffset - stageX) / projection;
       const screenFoot = step ? foot + storyFrame.pinTop - storyFrame.yFor(step) : worldAnchored ? foot : foot + anchorScroll - scroll;
       const y = (screenFoot - viewport.top) / projection;
-      const hitTop = screenFoot + bounds.y * size;
+      const hitTop = screenFoot + bounds.top * size;
       const hitBottom = hitTop + bounds.height * size;
       if (hitBottom + 105 * size < viewport.top || hitTop > viewport.bottom + 14) continue;
       const left = viewport.left + x * projection + bounds.x * size;
