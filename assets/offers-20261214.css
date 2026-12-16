@@ -1,0 +1,24 @@
+/* Price cards for /pricing and the homepage offer strip. Uses the site's own tokens. */
+.offer-group{position:relative;z-index:2;padding:clamp(48px,7vw,110px) clamp(20px,5vw,80px);border-top:1px solid var(--line);background:color-mix(in srgb,var(--paper) 92%,transparent)}
+.offer-head{max-width:720px;margin-bottom:clamp(28px,4vw,56px)}
+.offer-head h2{font-size:clamp(34px,4.6vw,72px);line-height:.98;letter-spacing:-.03em;margin:0 0 18px}
+.offer-head p{color:var(--muted);font-size:16px;line-height:1.55;max-width:560px}
+.offer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px)}
+.offer-card{display:flex;flex-direction:column;gap:14px;padding:clamp(22px,2.4vw,34px);border:1px solid var(--line);background:var(--paper)}
+.offer-card h3{font-size:20px;margin:0}
+.offer-price{display:flex;align-items:baseline;gap:10px;margin:0}
+.offer-price strong{font-size:clamp(38px,3.6vw,54px);letter-spacing:-.03em;line-height:1}
+.offer-unit{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;color:var(--muted)}
+.offer-card p{margin:0;line-height:1.5}
+.offer-card ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;line-height:1.45}
+.offer-card li{padding-left:18px;position:relative}
+.offer-card li:before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;background:var(--accent)}
+.offer-note{font-size:13px;color:var(--muted)}
+.offer-note a,.offer-foot a{text-decoration:underline;text-underline-offset:3px}
+.offer-cta{margin-top:auto;min-width:0;width:100%}
+.offer-foot{margin-top:24px;color:var(--muted);font-size:14px}
+.offer-vault .offer-head{margin-bottom:0}
+.offer-strip{position:relative;z-index:2}
+.offer-strip .offer-grid .offer-card{gap:10px}
+@media(max-width:1050px){.offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.offer-grid{grid-template-columns:1fr}.offer-group{padding:48px 20px}}
