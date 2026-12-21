@@ -275,6 +275,15 @@ html:has(.discovery[open]) { overflow: hidden; }
 
 /* Keep the path clear of copy and the controls while passing a landmark. */
 .stage[data-traveling] { pointer-events: none; }
+/* Warm light at the doorway while the camera steps through it. */
+.stage::before {
+  content: ""; position: absolute; inset: -30%; z-index: 2; pointer-events: none;
+  background: radial-gradient(circle at calc(18.75% + var(--glow-x, 50%) * .625) calc(18.75% + var(--glow-y, 50%) * .625),
+    #fff3d2 0, #ffd58f66 17%, transparent 46%);
+  opacity: calc(var(--glow, 0) * .5);
+}
+.world-view[data-night] .stage::before { opacity: calc(var(--glow, 0) * .62); mix-blend-mode: screen; }
+.sky { will-change: transform; }
 /* Close-ups pass behind the route bar; keep its labels readable. */
 .compass::before {
   content: ""; position: absolute; inset: -28px -100vw 0; z-index: -1; pointer-events: none;
