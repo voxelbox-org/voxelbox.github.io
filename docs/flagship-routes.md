@@ -4,7 +4,10 @@ The apex and /home share index.html. The studio pages use studio-main.css and st
 
 | Route | Layout | Check |
 | --- | --- | --- |
-| / and /home | Studio introduction, island gallery, selected work, AI tools, gameplay, community servers, Quantum Lab, and inquiry | Use the buttons, arrow keys and swipe gestures to change islands. Check the menu motion switch, chapter links, and gameplay. Stale server data must never display old player counts. |
+| / and /home | Scroll through three islands, followed by selected work, AI tools, gameplay, community servers, Quantum Lab, and inquiry | Scroll, swipe, press arrow keys or follow a waypoint. The island and caption open the same destination. Check the sky, motion, chapter links and gameplay. Stale server data must never display old player counts. |
+| /studio-island | Orange-roofed house, Design Loft and Workshop | Step inside, open the project markers, then follow the island map. |
+| /automation-lab | Lab, Control Room and Observatory | Check the AI tools and experiment links. Load /automation-lab#observatory directly. |
+| /arcade | Castle, Lantern Courtyard and Arcade Hall | Try the gameplay clip, close it and check that playback stops. Open each game cabinet. |
 | /work | Project grid with category filters | The filters show six projects, two websites, one AI tool, and three games. |
 | /services | Service overview and process | All three jump links reach their sections. |
 | /about | Studio story and team link | Check the team, community and Lanternmarch destinations. |
@@ -87,4 +90,6 @@ python scripts/generate-case-studies.py --check
 
 The browser check uses localhost and stubs the server feed. It exercises fresh and expired data, keyboard controls, reduced motion, the menu, filters, local form handling, and the static fallback. Set WEBKIT=1 with the corresponding Playwright browser installed for WebKit coverage.
 
-Use the menu on the homepage to pause island motion. The preference is shared with the detail pages. System reduced motion also disables the gallery animation. The project covers are illustrations. The gameplay video and product screenshots show the actual projects.
+The browser check scrolls through all three tours and opens all 13 detail dialogs. The waymarks in each page determine the scroll distance. Keep their order aligned with the copy, illustrations and navigation in that page. The optional canvas in `assets/island-sky.js` adds ambient movement. Links, scrolling and room controls work independently of canvas. Each island includes a static room list for visitors without JavaScript.
+
+Pause motion from the route bar or site menu. This preference is shared across pages. System reduced motion disables animation. The sky setting lasts for the tab session. The rooms and project covers are illustrations. The gameplay video and product screenshots show the actual projects.

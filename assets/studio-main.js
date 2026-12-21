@@ -2,6 +2,7 @@
 const preference = 'voxelbox-glass-motion';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const toggle = document.querySelector('[data-motion]');
+const motionSwitch = document.querySelector('.motion-switch');
 let paused = false;
 
 function syncMotion(read = true) {
@@ -9,61 +10,29 @@ function syncMotion(read = true) {
     try { paused = localStorage.getItem(preference) === 'paused'; } catch {}
   }
   document.documentElement.toggleAttribute('data-motion-on', !paused && !reduce.matches);
+  if (motionSwitch) {
+    motionSwitch.hidden = reduce.matches;
+    motionSwitch.title = paused ? 'Play motion' : 'Pause motion';
+    motionSwitch.setAttribute('aria-label', motionSwitch.title);
+  }
   if (toggle) {
     toggle.hidden = reduce.matches;
     toggle.textContent = paused ? 'Play motion' : 'Pause motion';
   }
 }
-toggle?.addEventListener('click', () => {
+function switchMotion() {
   paused = !paused;
   try { localStorage.setItem(preference, paused ? 'paused' : 'on'); } catch {}
   syncMotion(false);
-});
+}
+toggle?.addEventListener('click', switchMotion);
+motionSwitch?.addEventListener('click', switchMotion);
 reduce.addEventListener('change', () => syncMotion(false));
 addEventListener('storage', event => {
   if (event.key === preference || event.key === null) syncMotion();
 });
 addEventListener('pageshow', () => syncMotion());
 syncMotion();
-
-const gallery = document.querySelector('.islands');
-if (gallery) {
-  const slides = [...gallery.querySelectorAll('.island')];
-  const controls = gallery.querySelector('.controls');
-  const caption = controls.querySelector('span');
-  const [previous, next] = controls.querySelectorAll('button');
-  const stage = gallery.querySelector('.stage');
-  let current = 0;
-  function step(direction) {
-    slides[current].hidden = true;
-    current = (current + direction + slides.length) % slides.length;
-    const slide = slides[current];
-    slide.hidden = false;
-    const index = document.createElement('b');
-    index.textContent = String(current + 1).padStart(2, '0');
-    caption.replaceChildren(index, ' ' + slide.dataset.label);
-  }
-  previous.addEventListener('click', () => step(-1));
-  next.addEventListener('click', () => step(1));
-  gallery.addEventListener('keydown', event => {
-    if (event.key === 'ArrowRight') step(1);
-    if (event.key === 'ArrowLeft') step(-1);
-  });
-  let start;
-  stage.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    stage.setPointerCapture(event.pointerId);
-    start = event;
-  });
-  stage.addEventListener('pointercancel', () => { start = null; });
-  stage.addEventListener('pointerup', event => {
-    if (start?.pointerId !== event.pointerId) return;
-    const dx = event.clientX - start.clientX;
-    if (Math.abs(dx) > Math.max(45, Math.abs(event.clientY - start.clientY))) step(dx < 0 ? 1 : -1);
-    start = null;
-  });
-  controls.hidden = false;
-}
 
 // Leave the clip as a media link until someone requests playback.
 // Some browsers start a media session even for preload="none".

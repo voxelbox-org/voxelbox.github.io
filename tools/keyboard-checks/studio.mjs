@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 
 const baseURL = 'http://127.0.0.1:4173';
-const routes = ['/', '/home', '/services', '/games', '/work', '/about', '/contact', '/business-launch'];
+const islands = ['/studio-island', '/automation-lab', '/arcade'];
+const routes = ['/', '/home', ...islands, '/services', '/games', '/work', '/about', '/contact', '/business-launch'];
 const browser = await (process.env.WEBKIT ? webkit : chromium).launch();
 const failures = [];
 
@@ -44,16 +45,16 @@ try {
       assert.equal(await page.locator('main#main').getAttribute('tabindex'), '-1');
       assert.equal(await page.locator('a').first().getAttribute('href'), '#main');
       await page.locator('.menu-toggle').click();
-      assert.ok(await page.locator('dialog').isVisible());
+      await page.locator('#site-menu').waitFor({ state: 'visible' });
       await page.keyboard.press('Escape');
-      await page.locator('dialog').waitFor({ state: 'hidden' });
+      await page.locator('#site-menu').waitFor({ state: 'hidden' });
     }
     await page.goto('/');
     assert.ok(await page.locator('.feed-note').isVisible());
     assert.ok(await page.locator('[data-motion]').isHidden());
     await page.locator('[aria-label="Next island"]').click();
     await page.locator('[aria-label="Next island"]').press('ArrowRight');
-    await page.locator('.island:visible img').evaluate(img => img.decode());
+    await page.waitForFunction(() => document.querySelector('.island:not([inert]) img')?.naturalWidth > 0);
     assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'The Arcade');
     await page.locator('[aria-label="Next island"]').press('ArrowRight');
     assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'Studio Island');
@@ -79,6 +80,47 @@ try {
     await page.close();
     console.log('Navigation, gallery, filters, and preview inquiry passed at', width);
   }
+
+  const traveler = await preview(390);
+  const visit = async index => {
+    await traveler.locator('.waymark').nth(index).evaluate(el => el.scrollIntoView());
+    await traveler.waitForFunction(index =>
+      document.querySelectorAll('.waypoint')[index].hasAttribute('aria-current') &&
+      document.querySelectorAll('.island:not([hidden])').length === 1 &&
+      document.querySelector('.island:not([inert]) img')?.naturalWidth > 0, index);
+  };
+  let discoveries = 0;
+  for (const [index, island] of islands.entries()) {
+    await traveler.goto('/');
+    await visit(index);
+    if (index === 0) await traveler.locator('.night-switch').click();
+    await traveler.locator('.island:not([inert]) .landing').click();
+    await traveler.waitForURL(baseURL + island);
+    await traveler.locator('.world-view[data-night]').waitFor();
+    await traveler.locator('.pin[data-go="1"]').click();
+    for (const room of [1, 2]) {
+      await visit(room);
+      const pins = traveler.locator('.island:not([inert]) .pin');
+      assert.ok(await pins.count() >= 2);
+      for (const pin of await pins.all()) {
+        const id = await pin.getAttribute('aria-controls');
+        await pin.click();
+        const details = traveler.locator('#' + id + '[open]');
+        await details.waitFor();
+        assert.ok(await details.locator('.discovery-copy a').getAttribute('href'));
+        if (discoveries++ % 2) await traveler.keyboard.press('Escape');
+        else await details.locator('.close-discovery').click();
+        await details.waitFor({ state: 'hidden' });
+        assert.equal(await traveler.locator('.waypoint[aria-current]').getAttribute('data-go'), String(room));
+      }
+    }
+    await traveler.locator(island === '/arcade' ? '.portal' : '.entry').click();
+    await traveler.waitForURL(baseURL + island + '#island-map');
+    assert.equal(await traveler.locator('#island-map .map-link').count(), 3);
+  }
+  assert.equal(discoveries, 13);
+  await traveler.close();
+  console.log('Scroll through three islands, six rooms and', discoveries, 'discoveries passed');
 
   const page = await preview(1280);
   await page.goto('/');
@@ -110,6 +152,10 @@ try {
   await staticPage.goto('/');
   assert.ok(await staticPage.locator('.vb-nav').isVisible());
   assert.equal(await staticPage.locator('.island:visible').count(), 1);
+  for (const island of islands) {
+    await staticPage.goto(island);
+    assert.equal(await staticPage.locator('.unassisted article:visible').count(), 2);
+  }
   await staticPage.goto('/contact');
   assert.ok(await staticPage.locator('button[type=submit]').isDisabled());
   assert.ok(await staticPage.locator('main a[href^="mailto:"]').isVisible());
