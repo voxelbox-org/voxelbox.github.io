@@ -1,0 +1,121 @@
+// Run with tools/preview.py on its default port. All submissions stay local.
+import assert from 'node:assert/strict';
+import { chromium, webkit } from 'playwright';
+
+const baseURL = 'http://127.0.0.1:4173';
+const routes = ['/', '/home', '/services', '/games', '/work', '/about', '/contact', '/business-launch'];
+const browser = await (process.env.WEBKIT ? webkit : chromium).launch();
+const failures = [];
+
+async function preview(width, options = {}) {
+  const page = await browser.newPage({ baseURL, viewport: { width, height: 850 }, ...options });
+  page.setDefaultTimeout(7000);
+  page.on('pageerror', err => failures.push(err.message));
+  page.on('response', response => {
+    if (response.url().startsWith(baseURL) && response.status() >= 400) failures.push(response.url());
+  });
+  await page.route('**/*', route => {
+    const url = route.request().url();
+    if (!url.startsWith(baseURL + '/')) return route.abort();
+    if (url.endsWith('/showcase-status/current.json')) {
+      return route.fulfill({ json: {
+        checked_at: options.reducedMotion ? 1 : Date.now() / 1000,
+        worlds: { paladise: { state: 'online', players: 2 } },
+      } });
+    }
+    if (route.request().method() !== 'GET') {
+      failures.push('Unexpected request to ' + url);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  return page;
+}
+
+try {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    const page = await preview(width, { reducedMotion: 'reduce' });
+    for (const path of routes) {
+      const response = await page.goto(path);
+      assert.equal(response.status(), 200);
+      await page.evaluate(() => document.fonts.ready);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ' at ' + width);
+      assert.equal(await page.locator('h1').count(), 1);
+      assert.equal(await page.locator('main#main').getAttribute('tabindex'), '-1');
+      assert.equal(await page.locator('a').first().getAttribute('href'), '#main');
+      await page.locator('.menu-toggle').click();
+      assert.ok(await page.locator('dialog').isVisible());
+      await page.keyboard.press('Escape');
+      await page.locator('dialog').waitFor({ state: 'hidden' });
+    }
+    await page.goto('/');
+    assert.ok(await page.locator('.feed-note').isVisible());
+    assert.ok(await page.locator('[data-motion]').isHidden());
+    await page.locator('[aria-label="Next island"]').click();
+    await page.locator('[aria-label="Next island"]').press('ArrowRight');
+    await page.locator('.island:visible img').evaluate(img => img.decode());
+    assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'The Arcade');
+    await page.locator('[aria-label="Next island"]').press('ArrowRight');
+    assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'Studio Island');
+    await page.locator('.menu-toggle').click();
+    await page.locator('dialog a[href="#systems"]').click();
+    assert.ok(page.url().endsWith('#systems'));
+    assert.ok(await page.locator('dialog').isHidden());
+    await page.goto('/work');
+    for (const [category, count] of Object.entries({ web: 2, tools: 1, games: 3, all: 6 })) {
+      await page.locator('[data-filter=' + category + ']').click();
+      assert.equal(await page.locator('[data-category]:visible').count(), count);
+    }
+    await page.goto('/business-launch');
+    await page.locator('main a[href*="type="]').first().click();
+    await page.waitForURL('**/contact?type=Business%20Launch');
+    assert.equal(await page.locator('input[name=project]:checked').inputValue(), 'Business Launch');
+    await page.locator('#contact-name').fill('Preview Test');
+    await page.locator('#contact-email').fill('studio@example.invalid');
+    await page.locator('#contact-timing').selectOption({ label: 'As soon as practical' });
+    await page.locator('#contact-message').fill('Testing locally.');
+    await page.locator('button[type=submit]').click();
+    assert.match(await page.locator('.form-status').innerText(), /local preview/);
+    await page.close();
+    console.log('Navigation, gallery, filters, and preview inquiry passed at', width);
+  }
+
+  const page = await preview(1280);
+  await page.goto('/');
+  await page.locator('[data-world-status=paladise][data-state=online]').waitFor();
+  assert.match(await page.locator('[data-world-status=paladise]').innerText(), /2 players/);
+  const bounds = await page.locator('.stage').boundingBox();
+  await page.mouse.move(bounds.x + 250, bounds.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 80, bounds.y + 110, { steps: 5 });
+  await page.mouse.up();
+  assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'Automation Lab');
+  await page.locator('[aria-label="Previous island"]').click();
+  assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'Studio Island');
+  await page.locator('.menu-toggle').click();
+  await page.locator('[data-motion]').click();
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('data-motion-on'), null);
+  if (await page.locator('[data-watch]').isVisible()) {
+    await page.locator('[data-watch]').click();
+    await page.waitForFunction(() => document.querySelector('video').currentTime > 0);
+    console.log('Gameplay played');
+  } else {
+    assert.ok(await page.locator('.clip img').isVisible());
+    console.log('WebM unavailable, gameplay poster shown');
+  }
+  await page.close();
+
+  const staticPage = await preview(390, { javaScriptEnabled: false });
+  await staticPage.goto('/');
+  assert.ok(await staticPage.locator('.vb-nav').isVisible());
+  assert.equal(await staticPage.locator('.island:visible').count(), 1);
+  await staticPage.goto('/contact');
+  assert.ok(await staticPage.locator('button[type=submit]').isDisabled());
+  assert.ok(await staticPage.locator('main a[href^="mailto:"]').isVisible());
+  await staticPage.close();
+  assert.deepEqual(failures, []);
+  console.log('Status, motion, and static fallback checks passed');
+} finally {
+  await browser.close();
+}

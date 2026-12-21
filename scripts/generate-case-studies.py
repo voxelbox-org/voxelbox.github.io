@@ -2,8 +2,9 @@
 
 import argparse
 import html
-import re
 from pathlib import Path
+
+from studio_shell import shared_shell
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://voxelbox.org"
@@ -357,20 +358,6 @@ LAYOUTS = {
 }
 
 
-def shared_shell() -> tuple[str, str]:
-    """Keep generated pages in step with the homepage's static navigation."""
-    homepage = (ROOT / "index.html").read_text(encoding="utf-8")
-    header = re.search(r'<header class="site-header"(?:\s[^>]*)?>.*?</dialog>', homepage, re.S)
-    footer = re.search(r'<footer class="site-footer"(?:\s[^>]*)?>.*?</footer>', homepage, re.S)
-    if not header or not footer:
-        raise ValueError("The homepage header, site menu, or footer was not found.")
-    if "/cdn-cgi/" in header.group() or "/cdn-cgi/" in footer.group():
-        raise ValueError("Use the checked-in homepage shell before Cloudflare rewrites it.")
-    shared_header = re.sub(r'\s*<nav class="home-chapter-index"(?:\s[^>]*)?>.*?</nav>\s*',
-                           "", header.group(), flags=re.S)
-    return shared_header, footer.group()
-
-
 def head(title, description, route):
     title = html.escape(title)
     description = html.escape(html.unescape(description))
@@ -391,11 +378,11 @@ def head(title, description, route):
   <meta property="og:url" content="{canonical}">
   <meta property="og:image" content="{SITE}/social-preview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="/assets/space-medium.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/assets/engine-20261030.css">
+  <link rel="preload" href="/assets/space-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/engine-20261030.css?v=woff2">
   <script type="module" src="/assets/engine-20261030.js"></script>
   <script src="/assets/studio-data-20261030.js" defer></script>
-  <link rel="stylesheet" href="/assets/glass-20261128.css?v=layouts20261128">
+  <link rel="stylesheet" href="/assets/glass-20261128.css?v=woff2">
   <link rel="stylesheet" href="/assets/glass-case-studies-20261128.css?v=layouts20261128">
   <link rel="stylesheet" href="/assets/voxelbox-site-motion.css?v=world1">
   <link rel="stylesheet" href="/assets/css/voxelbox-detail-motion.css?v=1">
@@ -408,7 +395,9 @@ def head(title, description, route):
   <link rel="stylesheet" href="/assets/voxel-terrain-tracks-20261129.css">
   <link rel="stylesheet" href="/assets/voxel-terrain-chapters-20261129.css?v=baked1">
   <link rel="stylesheet" href="/assets/voxel-terrain-grounded-20261129.css?v=hills1">
-  <script type="module" blocking="render" src="/assets/voxel-journey-20261129.js?v=hills1"></script>
+  <script type="module" blocking="render" src="/assets/voxel-journey-20261129.js?v=flow1"></script>
+<link rel="stylesheet" href="/assets/voxel-world-fixes-20261204.css?v=polish1">
+<link rel="stylesheet" href="/assets/studio-shell.css?v=1">
 </head>
 """
 
@@ -423,7 +412,7 @@ def open_page(title, description, route, page_type, header, layout=None):
         + '<canvas data-voxel-journey="systems"></canvas></div>'
         + '<a class="skip-link" href="#main">Skip to content</a>'
         + header.strip()
-        + '\n<main id="main">'
+        + '\n<main id="main" tabindex="-1">'
     )
 
 

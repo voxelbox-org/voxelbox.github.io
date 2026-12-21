@@ -1,16 +1,16 @@
-# VoxelBox glass route and motion checklist
+# VoxelBox route and interaction checklist
 
-The route inventory combines the live sitemap, shared navigation, unlisted public pages, and served HTML files. The apex and /home share a homepage.
+The apex and /home share index.html. The studio pages use studio-main.css and studio-main.js. Shared navigation lives in studio-shell.css and the static header, dialog and footer on each page. Edit the navigation in index.html and run `python scripts/studio_shell.py` to propagate it. The case study generator uses the same helper. The detailed reference pages keep their individual layouts.
 
-| Route | Layout | Signature motion |
+| Route | Layout | Check |
 | --- | --- | --- |
-| / and /home | Intro beside a glass viewer featuring real NADIR, Lanternmarch and VoxelBox Studio captures | Scroll or choose a project with the mouse, touch or keyboard. Each capture reveals differently and the background sculpture follows the pointer. The optional gameplay clip loads when played. |
-| /work | Gallery sidebar beside a featured image and filterable contact sheet, with responsive previews | Lens shutters uncover project images |
-| /services | Persistent service contents beside separate service chapters | Prism layers separate as each service arrives |
-| /about | Offset studio photo essay with its principles in a separate band | A layered iris opens around the studio story |
-| /games | Cinema marquee, wide game-screen feature and a tiered arcade catalog | A ribbon and warm projection light frame the featured game |
-| /contact | Two-lane enquiry view with contact options and form | Glass panes draw together around the inquiry |
-| /business-launch | Launch summary followed by a guided package timeline | Light climbs a stepped prism beside the launch package |
+| / and /home | Studio introduction, island gallery, selected work, AI tools, gameplay, community servers, Quantum Lab, and inquiry | Use the buttons, arrow keys and swipe gestures to change islands. Check the menu motion switch, chapter links, and gameplay. Stale server data must never display old player counts. |
+| /work | Project grid with category filters | The filters show six projects, two websites, one AI tool, and three games. |
+| /services | Service overview and process | All three jump links reach their sections. |
+| /about | Studio story and team link | Check the team, community and Lanternmarch destinations. |
+| /games | Featured game and six more browser games | Start the clip on demand. Original Camp is part of Lanternmarch. |
+| /contact | Project options and inquiry form | Only enable submission when the form handler is ready. Check the email alternative without scripts. |
+| /business-launch | Launch scope and quote request | Both inquiry buttons preselect Business Launch. |
 | /case-studies | Spotlight dossier and a separate case directory | An index of refractive folios fans open |
 | /case-studies/client-radar | Scan frame and paired research funnel | Scan ripples track the research milestones |
 | /case-studies/community-game-servers | Console and hosting control board | Network rings gather around each hosting milestone |
@@ -73,16 +73,18 @@ The route inventory combines the live sitemap, shared navigation, unlisted publi
 
 The origin retains redirect and status handling for retired servers, /fivem-server, /rp/, /index, /start-a-project, and gated routes. The /404 design remains available through its existing route.
 
-The motion control pauses inner-page optics across navigation. Reduced motion uses still compositions. The page content and navigation are available without canvas or JavaScript.
+## Verification
 
-Below the fold, the shared motion engine brings in content-specific panels and moves a reading line with scroll. Pause is available on the homepage and inner pages and persists across navigation.
+Start the loopback server as described in [the preview guide](../tools/preview.md). From the repository root in a second terminal, run these checks.
 
-## Site-wide motion
+```sh
+npm ci --prefix tools/keyboard-checks --ignore-scripts
+tools/keyboard-checks/node_modules/.bin/playwright install chromium
+node tools/keyboard-checks/studio.mjs
+python scripts/studio_shell.py --check
+python scripts/generate-case-studies.py --check
+```
 
-The header catches light on arrival, the site index opens in sequence, and the footer's edge lights as it enters view. Supported browsers reveal same-origin pages through a glass aperture. These transitions leave normal links, direct visits, and browser history in place. Chapter markers sweep into view as the reader reaches them.
+The browser check uses localhost and stubs the server feed. It exercises fresh and expired data, keyboard controls, reduced motion, the menu, filters, local form handling, and the static fallback. Set WEBKIT=1 with the corresponding Playwright browser installed for WebKit coverage.
 
-- The homepage gives the work, systems, games, servers, lab results, and enquiry prompt separate scroll treatments. The opening sculpture also tilts with the pointer.
-- Galleries reflect across their real project images. The arcade adds a film-edge effect, the services index traces progress through its chapters, and contact and beta inputs react to focus.
-- Case studies animate their milestones and evidence. Project pages give their screenshots separate exhibition treatments. The agency cases, portfolio feed, and Quantum Lab results have their own accents.
-- Server join guides use motion tied to each world, from Paladise's tide to Windrose's chart. The live Paladise panel has a separate entrance that leaves the status data and its presentation intact.
-- The motion control and system reduced-motion preference apply to the shared shell and route-specific effects. Static content remains usable if the motion scripts or animation APIs are unavailable.
+Use the menu on the homepage to pause island motion. The preference is shared with the detail pages. System reduced motion also disables the gallery animation. The project covers are illustrations. The gameplay video and product screenshots show the actual projects.
