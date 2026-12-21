@@ -80,6 +80,10 @@ function enter(layers, from, to, door, n) {
   if (art.sizes !== '1480px') art.sizes = '1480px';
   const e = ease(n);
   const dx = 50 - door.x, dy = 50 - door.y;
+  // Light spills from the doorway as the camera crosses the threshold.
+  glow = Math.sin(Math.PI * clamp((n - .2) / .5));
+  glowX = door.x + dx * e;
+  glowY = door.y + dy * e;
   pose(layers, from, dx * e, dy * e, Math.pow(5, n), 1 - clamp((n - .5) / .38), door.x + '% ' + door.y + '%');
   const open = ease(clamp((n - .22) / .78));
   pose(layers, to, -dx * (1 - e), -dy * (1 - e), mix(.14, 1, open), clamp((n - .3) / .32));
@@ -92,8 +96,14 @@ function leave(layers, from, to, n, side) {
   pose(layers, to, side * 10 * (1 - e), 20 * (1 - e), mix(.45, 1, e), clamp((n - .28) / .45));
 }
 
+let glow = 0, glowX = 50, glowY = 50;
+const skyCanvas = view.querySelector('.sky');
+
 function draw(value) {
   position = value;
+  glow = 0;
+  // How far inside the camera is: 0 out in the open, 1 standing in a room.
+  let depth = 0;
   const index = Math.min(last, Math.floor(value));
   const part = value - index;
   const here = places[index], there = places[index + 1];
@@ -106,9 +116,13 @@ function draw(value) {
     else if (part < INSIDE) {
       transit = (part - WALK_IN) / (INSIDE - WALK_IN);
       enter(layers, here.outside, here.inside, here, transit);
-    } else if (part <= WALK_OUT || !there) pose(layers, here.inside, 0, 0, 1, 1);
-    else {
+      depth = ease(transit);
+    } else if (part <= WALK_OUT || !there) {
+      pose(layers, here.inside, 0, 0, 1, 1);
+      depth = 1;
+    } else {
       transit = (part - WALK_OUT) / (1 - WALK_OUT);
+      depth = 1 - ease(clamp(transit / .6));
       flight = index + transit;
       leave(layers, here.inside, there.outside, transit, index % 2 ? -1 : 1);
     }
@@ -140,6 +154,13 @@ function draw(value) {
       el.style.opacity = layer.opacity >= 1 ? '' : String(layer.opacity);
     }
   });
+  // The sky drifts closer with the camera, so the clouds give the move depth.
+  stage.style.setProperty('--glow', glow.toFixed(3));
+  if (glow) {
+    stage.style.setProperty('--glow-x', glowX.toFixed(2) + '%');
+    stage.style.setProperty('--glow-y', glowY.toFixed(2) + '%');
+  }
+  if (skyCanvas) skyCanvas.style.transform = depth ? 'scale(' + (1 + .16 * depth).toFixed(4) + ')' : '';
   sky?.move(flight, view.hasAttribute('data-night'), motion() && inView, stops[current], markers[current].id);
 }
 
@@ -152,14 +173,19 @@ function update(now) {
   }
   // The camera follows the page exactly where the visitor leaves it, so a
   // pause partway through a doorway holds there and scrolling back walks out.
-  const elapsed = lastFrame ? Math.min(64, now - lastFrame) : 16;
+  const waited = lastFrame ? Math.min(250, now - lastFrame) : 16;
+  const elapsed = Math.min(64, waited);
   const gap = raw - position;
   if (Math.abs(gap) < .0004) {
     lastFrame = 0;
     return draw(raw);
   }
   lastFrame = now;
-  draw(position + gap * (1 - Math.exp(-elapsed / 130)));
+  // Ease toward the page position, but never lurch: a hard flick of the wheel
+  // is spread over a few more frames instead of jumping the zoom.
+  const step = gap * (1 - Math.exp(-elapsed / 130));
+  const limit = Math.max(.016, (Math.abs(gap) - .6) * .1) * waited / 16;
+  draw(position + Math.max(-limit, Math.min(limit, step)));
   requestDraw();
 }
 
