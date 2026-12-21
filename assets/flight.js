@@ -15,12 +15,26 @@ const last = stops.length - 1;
 const motion = () => document.documentElement.hasAttribute('data-motion-on');
 const clamp = n => Math.max(0, Math.min(1, n));
 const ease = n => n * n * (3 - 2 * n);
+const mix = (a, b, n) => a + (b - a) * n;
+
+// Each stop is a place the camera can rest. On the home page a stop also has
+// an interior, so scrolling walks in through the doorway before flying on.
+const places = stops.map(stop => {
+  const [x = 50, y = 50] = (stop.dataset.door || '').split(' ').map(Number);
+  const inside = stop.querySelector('.inside');
+  return { stop, outside: inside ? stop.querySelector('.outside') : stop, inside, x, y };
+});
+const copyStack = tour.querySelector('.copy-stack');
+// Share of one leg spent on each part of a walk-in: rest outside, walk in,
+// rest inside, then fly to the next island.
+const WALK_IN = .1, INSIDE = .52, WALK_OUT = .66;
 
 let current = -1;
 let position = 0;
-let lastScroll = -Infinity;
+let lastFrame = 0;
 let origin = 0;
 let leg = 1;
+let span = last;
 let frame = 0;
 let inView = true;
 let sky;
@@ -53,41 +67,99 @@ function select(index) {
   prompt.setAttribute('aria-label', hint);
 }
 
+// One layer of the scene: where it sits, how large it is and how solid.
+function pose(layers, el, x, y, scale, opacity, pivot) {
+  layers.set(el, { x, y, scale, opacity, pivot });
+}
+
+// Move through a doorway. The outer view grows around its door while the
+// room behind it opens up from the same point on screen.
+function enter(layers, from, to, door, n) {
+  // A close-up needs the large artwork; ask for it once the walk begins.
+  const art = from.matches('img') ? from : from.querySelector('img');
+  if (art.sizes !== '1480px') art.sizes = '1480px';
+  const e = ease(n);
+  const dx = 50 - door.x, dy = 50 - door.y;
+  pose(layers, from, dx * e, dy * e, Math.pow(5, n), 1 - clamp((n - .5) / .38), door.x + '% ' + door.y + '%');
+  const open = ease(clamp((n - .22) / .78));
+  pose(layers, to, -dx * (1 - e), -dy * (1 - e), mix(.14, 1, open), clamp((n - .3) / .32));
+}
+
+// Leave a room for the next island, which rises out of the distance.
+function leave(layers, from, to, n, side) {
+  const e = ease(n);
+  pose(layers, from, 0, -6 * e, Math.pow(1.9, n), 1 - clamp((n - .12) / .5));
+  pose(layers, to, side * 10 * (1 - e), 20 * (1 - e), mix(.45, 1, e), clamp((n - .28) / .45));
+}
+
 function draw(value) {
   position = value;
-  stage.toggleAttribute('data-traveling', Math.abs(value - Math.round(value)) > .01);
-  select(Math.round(value));
-  stops.forEach((stop, index) => {
-    const distance = index - value;
-    const out = Math.abs(distance) >= .999;
-    stop.hidden = out;
-    if (out) return;
-    // Each diorama follows a curved route across a different depth of sky.
-    const x = Math.sin(distance * Math.PI / 2) * (index % 2 ? 34 : -18);
-    const y = distance * 123;
-    stop.style.transform = distance ? 'translate3d(' + x + '%, ' + y + '%, 0)' : '';
-    stop.style.opacity = String(clamp((1 - Math.abs(distance)) * 2));
+  const index = Math.min(last, Math.floor(value));
+  const part = value - index;
+  const here = places[index], there = places[index + 1];
+  const layers = new Map();
+  let transit = 0, flight = index, focus = Math.round(value);
+
+  if (here.inside) {
+    focus = Math.min(last, Math.floor(value + .17));
+    if (part <= WALK_IN) pose(layers, here.outside, 0, 0, 1, 1);
+    else if (part < INSIDE) {
+      transit = (part - WALK_IN) / (INSIDE - WALK_IN);
+      enter(layers, here.outside, here.inside, here, transit);
+    } else if (part <= WALK_OUT || !there) pose(layers, here.inside, 0, 0, 1, 1);
+    else {
+      transit = (part - WALK_OUT) / (1 - WALK_OUT);
+      flight = index + transit;
+      leave(layers, here.inside, there.outside, transit, index % 2 ? -1 : 1);
+    }
+  } else {
+    transit = there ? ease(clamp((part - .12) / .76)) : 0;
+    flight = index + transit;
+    if (transit <= 0) pose(layers, here.outside, 0, 0, 1, 1);
+    else if (transit >= 1) pose(layers, there.outside, 0, 0, 1, 1);
+    else enter(layers, here.outside, there.outside, here, transit);
+  }
+
+  const moving = transit > .01 && transit < .99;
+  stage.toggleAttribute('data-traveling', moving);
+  view.toggleAttribute('data-moving', moving);
+  select(Math.min(last, focus));
+  // The words step aside while the camera moves and return at each rest.
+  copyStack.style.opacity = moving ? String(clamp(1 - 5 * Math.min(transit, 1 - transit))) : '';
+  places.forEach(place => {
+    const shown = layers.has(place.outside) || layers.has(place.inside);
+    place.stop.hidden = !shown;
+    for (const el of [place.outside, place.inside]) {
+      if (!el) continue;
+      const layer = layers.get(el);
+      if (el !== place.stop) el.style.visibility = layer ? '' : 'hidden';
+      if (!layer) continue;
+      const still = layer.scale === 1 && !layer.x && !layer.y;
+      el.style.transformOrigin = layer.pivot || '';
+      el.style.transform = still ? '' : 'translate3d(' + layer.x + '%, ' + layer.y + '%, 0) scale(' + layer.scale + ')';
+      el.style.opacity = layer.opacity >= 1 ? '' : String(layer.opacity);
+    }
   });
-  sky?.move(value, view.hasAttribute('data-night'), motion() && inView, stops[current], markers[current].id);
+  sky?.move(flight, view.hasAttribute('data-night'), motion() && inView, stops[current], markers[current].id);
 }
 
 function update(now) {
   frame = 0;
-  const raw = Math.min(last, Math.max(0, (scrollY - origin) / leg));
-  const target = Math.round(raw);
-  if (!motion() || !inView) return draw(target);
-  const segment = Math.floor(raw);
-  const transit = segment + ease(clamp((raw - segment - .12) / .76));
-  // If a wheel or touch gesture stops between islands, bring the nearest
-  // artwork into focus. Never move the document on behalf of the visitor.
-  const settling = now - lastScroll > 100;
-  const delta = (settling ? target : transit) - position;
-  if (Math.abs(delta) < .002) {
-    draw(settling ? target : transit);
-    if (!settling && transit !== target) requestDraw();
-    return;
+  const raw = Math.min(span, Math.max(0, (scrollY - origin) / leg));
+  if (!motion() || !inView) {
+    lastFrame = 0;
+    return draw(Math.min(last, Math.round(raw)));
   }
-  draw(position + delta * (settling ? .23 : .38));
+  // The camera follows the page exactly where the visitor leaves it, so a
+  // pause partway through a doorway holds there and scrolling back walks out.
+  const elapsed = lastFrame ? Math.min(64, now - lastFrame) : 16;
+  const gap = raw - position;
+  if (Math.abs(gap) < .0004) {
+    lastFrame = 0;
+    return draw(raw);
+  }
+  lastFrame = now;
+  draw(position + gap * (1 - Math.exp(-elapsed / 130)));
   requestDraw();
 }
 
@@ -100,6 +172,8 @@ function measure() {
   const top = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
   leg = markers[1].offsetTop - markers[0].offsetTop;
   origin = tour.getBoundingClientRect().top + scrollY - top;
+  // The sticky view travels the height of the section beyond itself.
+  span = Math.max(last, (tour.offsetHeight - view.offsetHeight) / leg);
   const extra = Math.min(0, innerHeight - top - view.offsetHeight);
   view.style.top = (top + extra) + 'px';
   requestDraw();
@@ -187,7 +261,7 @@ tour.dataset.ready = '';
 controls.hidden = false;
 tour.querySelector('.compass').hidden = false;
 measure();
-draw(Math.round(Math.min(last, Math.max(0, (scrollY - origin) / leg))));
+draw(Math.min(last, Math.round(Math.max(0, (scrollY - origin) / leg))));
 const observer = new IntersectionObserver(entries => {
   inView = entries[0].isIntersecting;
   requestDraw();
@@ -198,10 +272,7 @@ new MutationObserver(requestDraw).observe(document.documentElement, { attributes
 addEventListener('resize', measure);
 addEventListener('pageshow', measure);
 addEventListener('scroll', () => {
-  if (inView) {
-    lastScroll = performance.now();
-    requestDraw();
-  }
+  if (inView) requestDraw();
 }, { passive: true });
 
 // Decoration is optional. A missing canvas never blocks the stops or links.
