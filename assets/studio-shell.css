@@ -14,7 +14,6 @@
 .vb-frame { width: min(100% - 2 * var(--vb-gutter), 1360px); margin-inline: auto; }
 .vb-icon { width: 1.28em; height: 1.28em; flex: none; }
 :is(.studio-header, .studio-menu, .studio-footer) {
-  --mark-cut: var(--vb-paper);
   position: relative;
   z-index: 30;
   background: var(--vb-paper);
@@ -41,8 +40,15 @@
   align-items: center;
 }
 .vb-bar { min-height: var(--vb-bar); justify-content: space-between; gap: 16px; position: relative; }
-.vb-logo { width: max-content; font: 700 30px/1 VB, Arial, sans-serif; letter-spacing: -.063em; gap: 9px; }
-.vb-logo .vb-mark { width: 33px; height: auto; }
+.vb-logo { display: block; position: relative; width: min(114px, calc(var(--vb-bar) * 1.24)); flex: none; }
+.vb-logo img { display: block; width: 100%; height: auto; }
+/* Give the cream lettering contrast on paper. Only the first line changes. */
+.vb-bar .vb-logo::before {
+  content: ""; position: absolute; inset: 0;
+  background: url('/assets/voxelbox-wordmark.png') center / contain no-repeat;
+  clip-path: inset(0 0 61.5%); filter: brightness(.105);
+}
+.studio-footer .vb-logo { width: 138px; }
 .vb-nav { position: absolute; left: 49%; transform: translateX(-50%); gap: clamp(24px, 2.6vw, 48px); }
 .vb-nav a { position: relative; padding: 12px 0; font-weight: 500; }
 .vb-nav a::after {
@@ -82,7 +88,7 @@ dialog.studio-menu {
 }
 .studio-menu [data-motion] { text-decoration: underline; text-underline-offset: 4px; }
 .studio-footer {
-  background: var(--vb-black); --mark-cut: var(--vb-black);
+  background: var(--vb-black);
   padding-block: clamp(48px, 6vw, 96px) 30px; color: #faf9f6;
 }
 .vb-directory { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr; gap: 28px; }
@@ -100,8 +106,6 @@ dialog.studio-menu {
 @media (max-width: 1080px) {
   :root { --vb-gutter: 5vw; }
   .vb-nav { left: 47%; gap: 20px; font-size: 15px; }
-  .vb-logo { font-size: 26px; }
-  .vb-logo .vb-mark { width: 29px; }
   .vb-actions { gap: 10px; }
 }
 @media (max-width: 920px) {
@@ -112,8 +116,6 @@ dialog.studio-menu {
 }
 @media (max-width: 640px) {
   :root { --vb-bar: 68px; }
-  .vb-logo { font-size: 23px; gap: 6px; }
-  .vb-logo .vb-mark { width: 25px; }
   .vb-bar { gap: 4px; }
   .vb-actions .vb-start { font-size: 13px; padding: 12px 15px; gap: 8px; }
   .vb-actions .menu-toggle svg { width: 18px; }

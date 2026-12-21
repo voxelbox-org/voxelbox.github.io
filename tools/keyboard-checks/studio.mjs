@@ -44,6 +44,15 @@ try {
       assert.equal(await page.locator('h1').count(), 1);
       assert.equal(await page.locator('main#main').getAttribute('tabindex'), '-1');
       assert.equal(await page.locator('a').first().getAttribute('href'), '#main');
+      const logos = page.locator('.vb-logo img');
+      assert.equal(await logos.count(), 3);
+      await page.waitForFunction(() => [...document.querySelectorAll('.vb-logo img')].every(img => img.naturalWidth > 0));
+      assert.equal(await logos.first().evaluate(img => {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        context.drawImage(img, 0, 0);
+        return context.getImageData(0, 0, 1, 1).data[3];
+      }), 0, 'The wordmark should have a transparent background');
       await page.locator('.menu-toggle').click();
       await page.locator('#site-menu').waitFor({ state: 'visible' });
       await page.keyboard.press('Escape');
