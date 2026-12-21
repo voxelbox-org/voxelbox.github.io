@@ -371,12 +371,12 @@ def head(title, description, route):
   <meta name="description" content="{description}">
   <meta name="theme-color" content="#ebe9dd">
   <link rel="canonical" href="{canonical}">
-  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.ico?v=stacked" sizes="any">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{canonical}">
-  <meta property="og:image" content="{SITE}/social-preview.png">
+  <meta property="og:image" content="{SITE}/social-preview.png?v=stacked">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/space-medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/engine-20261030.css?v=woff2">
@@ -397,7 +397,7 @@ def head(title, description, route):
   <link rel="stylesheet" href="/assets/voxel-terrain-grounded-20261129.css?v=hills1">
   <script type="module" blocking="render" src="/assets/voxel-journey-20261129.js?v=flow1"></script>
 <link rel="stylesheet" href="/assets/voxel-world-fixes-20261204.css?v=polish1">
-<link rel="stylesheet" href="/assets/studio-shell.css?v=1">
+<link rel="stylesheet" href="/assets/studio-shell.css?v=2">
 </head>
 """
 
