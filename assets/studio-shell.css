@@ -42,11 +42,10 @@
 .vb-bar { min-height: var(--vb-bar); justify-content: space-between; gap: 16px; position: relative; }
 .vb-logo { display: block; position: relative; width: min(114px, calc(var(--vb-bar) * 1.24)); flex: none; }
 .vb-logo img { display: block; width: 100%; height: auto; }
-/* Give the cream lettering contrast on paper. Only the first line changes. */
+/* On the paper bar the cream first line is drawn in ink. The orange line is identical in both files. */
 .vb-bar .vb-logo::before {
   content: ""; position: absolute; inset: 0;
-  background: url('/assets/voxelbox-wordmark.png') center / contain no-repeat;
-  clip-path: inset(0 0 61.5%); filter: brightness(.105);
+  background: var(--vb-paper) url('/assets/voxelbox-wordmark-ink.png') center / contain no-repeat;
 }
 .studio-footer .vb-logo { width: 138px; }
 .vb-nav { position: absolute; left: 49%; transform: translateX(-50%); gap: clamp(24px, 2.6vw, 48px); }

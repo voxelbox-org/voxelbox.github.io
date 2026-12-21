@@ -1,0 +1,138 @@
+/* Brings the project, community, server and reference pages onto the studio palette:
+   paper, near-black and VoxelBox orange, with the pill buttons used on the homepage.
+   Loaded last. It only remaps the shared tokens and a few shapes, so layouts stay as they are. */
+html:root body[data-flagship][data-flagship][data-flagship] {
+  --terrain-paper: #faf9f6;
+  --terrain-paper-raised: #ffffff;
+  --terrain-ink: #181918;
+  --terrain-ink-soft: #525451;
+  --terrain-edge: #deded7;
+  --terrain-night: #181918;
+  --terrain-surface: #20211f;
+  --terrain-raised: #2c2d2a;
+  --terrain-text: #faf9f6;
+  --terrain-muted: #bdbeb9;
+  --terrain-line: #444542;
+  --terrain-mint: #ff6225;
+  --terrain-amber: #ff9161;
+  --terrain-green: #c94406;
+  --terrain-ochre: #bb4000;
+  --landmark-face: #20211f;
+  --landmark-edge: #444542;
+  --landmark-shadow: #181918;
+  --landmark-wood: #ff6225;
+  --landmark-paper: #faf9f6;
+  --landmark-trim: #ff9161;
+  --landmark-light: #ff6225;
+  --landmark-muted: #bdbeb9;
+  --building-paper: #ffffff;
+  --building-ink: #181918;
+  --building-muted: #525451;
+  --building-light: #ff6225;
+  --building-accent: #c94406;
+  --building-focus: #c94406;
+  --cs-light: #ff622529;
+  --route-paper: #ffffff;
+  --route-dark: #181918;
+  --route-shadow: 0 18px 40px -24px #18191855;
+  --route-wash: radial-gradient(ellipse at 41% 48%, #faf9f6f7 28%, #faf9f6d9 54%, #faf9f681 71%, #faf9f626 84%, transparent 94%);
+  --glass-sans: VB, "Voxel Space", Space, Arial, sans-serif;
+  --f-sans: var(--glass-sans);
+  --vb-paper: #faf9f6;
+  --vb-black: #181918;
+  --vb-orange: #ff6225;
+  --vb-line: #deded7;
+  font-family: var(--glass-sans);
+}
+html body[data-flagship] ::selection { background: #ffc79f; color: #141412; }
+
+/* The voxel landscape stays, drawn in paper tones so the orange carries the color. */
+html body[data-flagship], html body[data-flagship] .route-landscape { background: #faf9f6 !important; }
+html body[data-flagship] .route-landscape :is(img, canvas) { filter: grayscale(1) brightness(1.12) contrast(.82); opacity: .42; }
+html body[data-flagship] .route-landscape:not(:has(canvas[data-voxel-ready]))::after {
+  background: linear-gradient(105deg, #faf9f6 0%, #faf9f6ed 23%, #faf9f68c 41%, transparent 68%);
+}
+
+/* Buttons take the homepage pill shape: orange for the main action, outlined for the second. */
+html body[data-flagship] main :is(.btn, .button, .text-link.text-link) {
+  border: 0 !important;
+  border-radius: 100px !important;
+  clip-path: none !important;
+  box-shadow: none !important;
+  padding-inline: 22px;
+  font-family: var(--glass-sans);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-transform: none;
+  transition: background .2s, color .2s;
+}
+html body[data-flagship] main :is(.btn--primary, .button, .text-link.text-link) {
+  background: #ff6225 !important;
+  color: #141411 !important;
+}
+html body[data-flagship] main :is(.btn--primary, .button, .text-link.text-link):is(:hover, :focus-visible) {
+  background: #ff9161 !important;
+  color: #141411 !important;
+}
+html body[data-flagship] main .btn--ghost {
+  background: #ffffff !important;
+  color: #181918 !important;
+  box-shadow: inset 0 0 0 1px #adada7 !important;
+}
+html body[data-flagship] main .btn--ghost:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 2px #181918 !important; }
+
+/* Small pieces that carried their own green or blue. */
+html body[data-flagship] main :is(.mod, .grid > .card, .ld-steps > li) { border-color: #deded7 !important; }
+html body[data-flagship] main .gpl-access-label > span { border-color: #444542 !important; background: #181918 !important; color: #faf9f6 !important; }
+html body[data-flagship] main .world-track-controls button {
+  border-color: #adada7 !important; border-radius: 100px; background: #ffffff !important; color: #181918 !important;
+}
+html body[data-flagship="agency"] main .tag { border-color: #ff622555; }
+html body[data-flagship="agency"] main .card .thumb { background-image: linear-gradient(135deg, #ff6225, #bb4000) !important; }
+html body[data-flagship] main .server-address .mono { color: #bdbeb9; }
+html body[data-flagship] main .server-address code { color: #faf9f6; }
+
+/* Quantum Lab notebook: paper panels, black and orange bars. */
+html body[data-flagship] .ql-depth { background: #f1f1eb; border-color: #deded7; }
+html body[data-flagship] :is(.ql-depth-group, .ql-depth) { border-color: #deded7; }
+html body[data-flagship] .ql-depth figcaption,
+html body[data-flagship] .ql-depth-value,
+html body[data-flagship] .ql-depth-key span,
+html body[data-flagship] .ql-depth-group strong { color: #181918; }
+html body[data-flagship] .ql-depth-axis { color: #525451; }
+html body[data-flagship] .ql-depth-track { background: #deded7; }
+html body[data-flagship] :is(.ql-depth-bar, .ql-depth-key span::before) { background: #7b7c77; }
+html body[data-flagship] :is(.ql-depth-row + .ql-depth-row .ql-depth-bar, .ql-depth-key .ql-depth-ibm::before) { background: #181918; }
+html body[data-flagship] :is(.ql-depth-row.ql-depth-below .ql-depth-bar, .ql-depth-key .ql-depth-under::before) { background: #ff6225; }
+html body[data-flagship] .ql-depth-row.ql-depth-below .ql-depth-value { color: #bb4000; }
+
+/* Agency pages: one accent, and the ink wordmark on the paper bar. */
+html body[data-flagship="agency"] {
+  --blue: #ff6225;
+  --blue-soft: #ff9161;
+  --orange: #ff6225;
+  --orange-soft: #ff9161;
+}
+html body[data-flagship] .site-header .brand { position: relative; }
+html body[data-flagship] .site-header .brand::before {
+  content: ""; position: absolute; inset: 0;
+  background: #faf9f6 url('/assets/voxelbox-wordmark-ink.png') left center / contain no-repeat;
+}
+html:root body[data-flagship][data-flagship][data-flagship],
+html:root body[data-flagship][data-flagship][data-flagship] :is(main, .ql-article, .ql-page, [data-flagship-surface]) {
+  --qn-pencil: #efefe9;
+  --qn-annotation: #fff1e9;
+  --ql-paper: #faf9f6;
+  --ql-ink: #181918;
+  --ql-muted: #525451;
+  --ql-green: #c94406;
+  --ql-line: #deded7;
+}
+html body[data-flagship] .ql-depth { background-image: none !important; background-color: #f1f1eb !important; border-color: #deded7 !important; }
+html body[data-flagship] .site-header :is(.btn, .button) { border-radius: 100px; }
+/* Feed cards on the portfolio keep their dark face without the green cast. */
+html body[data-flagship] main :is(a.holo, a.card.holo)::before { background: #181918 !important; border-radius: 16px; }
+html body[data-flagship] main :is(a.holo, a.card.holo)::after { content: none !important; }
+html body[data-flagship] main .card .btn { padding-inline: 18px !important; }
+/* The shared footer stays black on every layout. */
+html body[data-flagship] .studio-footer { background: #181918 !important; color: #faf9f6 !important; }
