@@ -39,6 +39,17 @@ let frame = 0;
 let inView = true;
 let sky;
 
+// The pill names the island, or the room once the camera is inside it.
+let named = '';
+function name(index, inside) {
+  const text = (inside && stops[index].dataset.room) || stops[index].dataset.label;
+  if (named === index + text) return;
+  named = index + text;
+  const number = document.createElement('b');
+  number.textContent = String(index + 1).padStart(2, '0');
+  entry.querySelector('span').replaceChildren(number, ' ' + text);
+}
+
 function select(index) {
   if (current === index) return;
   current = index;
@@ -51,9 +62,7 @@ function select(index) {
   });
 
   const label = stops[index].dataset.label;
-  const number = document.createElement('b');
-  number.textContent = String(index + 1).padStart(2, '0');
-  entry.querySelector('span').replaceChildren(number, ' ' + label);
+  name(index, false);
   if (home) {
     entry.href = stops[index].querySelector('.landing').href;
     entry.setAttribute('aria-label', 'Enter ' + label);
@@ -138,6 +147,9 @@ function draw(value) {
   stage.toggleAttribute('data-traveling', moving);
   view.toggleAttribute('data-moving', moving);
   select(Math.min(last, focus));
+  name(current, !!here.inside && current === index && part > (WALK_IN + INSIDE) / 2);
+  // Each link of the route fills as the camera covers that leg.
+  route.forEach((a, i) => { if (i) a.style.setProperty('--fill', clamp(value - i + 1).toFixed(3)); });
   // The words step aside while the camera moves and return at each rest.
   copyStack.style.opacity = moving ? String(clamp(1 - 5 * Math.min(transit, 1 - transit))) : '';
   places.forEach(place => {
@@ -166,8 +178,11 @@ function draw(value) {
 
 function update(now) {
   frame = 0;
-  const raw = Math.min(span, Math.max(0, (scrollY - origin) / leg));
+  let raw = Math.min(span, Math.max(0, (scrollY - origin) / leg));
+  // Browsers that report whole pixels stop a hair short; treat that as arrived.
+  if (Math.abs(raw - Math.round(raw)) * leg < 1.5) raw = Math.round(raw);
   if (!motion() || !inView) {
+    view.removeAttribute('data-flying');
     lastFrame = 0;
     return draw(Math.min(last, Math.round(raw)));
   }
@@ -176,7 +191,8 @@ function update(now) {
   const waited = lastFrame ? Math.min(250, now - lastFrame) : 16;
   const elapsed = Math.min(64, waited);
   const gap = raw - position;
-  if (Math.abs(gap) < .0004) {
+  if (Math.abs(gap) < .002) {
+    view.removeAttribute('data-flying');
     lastFrame = 0;
     return draw(raw);
   }
@@ -208,7 +224,12 @@ function measure() {
 function travel(index) {
   const dest = (index + stops.length) % stops.length;
   const old = current;
+  const flying = motion() && inView && Math.abs(dest - position) <= 1.2;
   scrollTo({ top: origin + leg * dest, behavior: 'instant' });
+  // A neighbouring stop is flown to, through the doorway, like a scroll.
+  // The marker lets anything waiting on the move know when it has landed.
+  view.toggleAttribute('data-flying', flying);
+  if (flying) return requestDraw();
   draw(dest);
   if (motion() && old !== dest) {
     // Keep controls stationary and usable even during rapid repeat taps.
@@ -217,15 +238,21 @@ function travel(index) {
   }
 }
 
-previous.addEventListener('click', () => travel(current - 1));
-next.addEventListener('click', () => travel(current + 1));
+// Step from where the page is heading, so taps during a flight still count.
+function step(by) {
+  const raw = Math.min(last, Math.max(0, (scrollY - origin) / leg));
+  travel(by > 0 ? Math.floor(raw + .02) + 1 : Math.ceil(raw - .02) - 1);
+}
+
+previous.addEventListener('click', () => step(-1));
+next.addEventListener('click', () => step(1));
 tour.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
   event.preventDefault();
   const wasLink = event.target.closest('.waypoint');
-  travel(current + (event.key === 'ArrowRight' ? 1 : -1));
-  if (wasLink) route[current].focus({ preventScroll: true });
+  step(event.key === 'ArrowRight' ? 1 : -1);
+  if (wasLink) route[Math.round(Math.min(last, Math.max(0, (scrollY - origin) / leg)))].focus({ preventScroll: true });
 });
 
 tour.querySelectorAll('button[data-go]').forEach(button => {
@@ -251,7 +278,7 @@ stage.addEventListener('pointerup', event => {
   const dx = event.clientX - start.clientX;
   swiped = Math.abs(dx) > Math.max(42, Math.abs(event.clientY - start.clientY));
   start = null;
-  if (swiped) travel(current + (dx < 0 ? 1 : -1));
+  if (swiped) step(dx < 0 ? 1 : -1);
 });
 stage.addEventListener('click', event => {
   if (event.detail && swiped) event.preventDefault();

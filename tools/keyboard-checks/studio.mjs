@@ -8,6 +8,11 @@ const routes = ['/', '/home', ...islands, '/services', '/games', '/work', '/abou
 const browser = await (process.env.WEBKIT ? webkit : chromium).launch();
 const failures = [];
 
+// Buttons, keys and swipes fly the camera to the next stop; wait for it to land.
+const landed = page => page.waitForFunction(() =>
+  !document.querySelector('.world-view').hasAttribute('data-flying') &&
+  document.querySelectorAll('.island:not([hidden])').length === 1);
+
 async function preview(width, options = {}) {
   const page = await browser.newPage({ baseURL, viewport: { width, height: 850 }, ...options });
   page.setDefaultTimeout(7000);
@@ -62,10 +67,13 @@ try {
     assert.ok(await page.locator('.feed-note').isVisible());
     assert.ok(await page.locator('[data-motion]').isHidden());
     await page.locator('[aria-label="Next island"]').click();
+    await landed(page);
     await page.locator('[aria-label="Next island"]').press('ArrowRight');
+    await landed(page);
     await page.waitForFunction(() => document.querySelector('.island:not([inert]) img')?.naturalWidth > 0);
     assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'The Arcade');
     await page.locator('[aria-label="Next island"]').press('ArrowRight');
+    await landed(page);
     assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'Studio Island');
     await page.locator('.menu-toggle').click();
     await page.locator('dialog a[href="#systems"]').click();
@@ -140,8 +148,10 @@ try {
   await page.mouse.down();
   await page.mouse.move(bounds.x + 80, bounds.y + 110, { steps: 5 });
   await page.mouse.up();
+  await landed(page);
   assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'Automation Lab');
   await page.locator('[aria-label="Previous island"]').click();
+  await landed(page);
   assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'Studio Island');
   await page.locator('.menu-toggle').click();
   await page.locator('[data-motion]').click();
