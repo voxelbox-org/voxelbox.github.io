@@ -30,7 +30,6 @@ const NAV = [
     { id:"status", label:"Live Status", href:"/status" },
     { id:"getting-started", label:"How to Join", href:"/getting-started" },
     { id:"community", label:"Community", href:"/community" },
-    { id:"prints", label:"3D Prints", href:"/3d-prints" },
   ]},
   { id:"about", label:"Studio", href:"/about", children:[
     { id:"about", label:"About", href:"/about" },
@@ -46,8 +45,8 @@ const NAV = [
 const FOOT = [
   ["Studio", [["About","/about"],["Team","/team"],["Case Studies","/case-studies"],["Portfolio","/portfolio"],["Costs","/costs"],["Contact","/contact"],["Join Us","/applications"]]],
   ["Games", [["The Arcade","/games"],["Play Now","https://games.voxelbox.org",true],["CommonGround","https://voxelworld.voxelbox.org",true],["Voxel Odyssey","https://odyssey.voxelbox.org",true],["Signal Lost","https://games.voxelbox.org/play/signal-lost/",true],["Voxelgram","https://games.voxelbox.org/play/voxelgram/",true],["Cretaceous Co.","https://games.voxelbox.org/play/cretaceous-co/",true],["VoxelBox ID","https://id.voxelbox.org",true]]],
-  ["Community", [["Game Servers","/servers"],["Paladise (Palworld)","https://paladise.org",true],["Live Status","/status"],["How to Join","/getting-started"],["Community","/community"],["3D Prints","/3d-prints"],["News","/announcements"],["Showcase","/showcase"]]],
-  ["More", [["AI Tools","/ai-tools"],["Live Demos","https://demos.voxelbox.org",true],["Support","/support"],["Partners","/partners"],["Terms","/terms"],["Intellectual Property","/ip"],["Privacy","/privacy"],["Rules","/rules"]]],
+  ["Community", [["Game Servers","/servers"],["Paladise (Palworld)","https://paladise.org",true],["Live Status","/status"],["How to Join","/getting-started"],["Community","/community"],["News","/announcements"],["Showcase","/showcase"]]],
+  ["More", [["AI Tools","/ai-tools"],["Live Demos","https://demos.voxelbox.org",true],["Support","/support"],["Partners","/partners"],["Terms","/terms"],["Privacy","/privacy"],["Rules","/rules"]]],
 ];
 const SRV_COLOR = Object.fromEntries(GAME_SERVERS.map((s)=>[s.slug,s.color]));
 const SERVER_SLUGS = Object.fromEntries(GAME_SERVERS.map((s)=>[s.name.toLowerCase(),s.slug]));
@@ -425,7 +424,7 @@ function renderShell(){
     head.innerHTML = `<header class="site-header"><div class="wrap nav">
       <a class="brand brand--logo" href="/home" aria-label="Voxelbox — home"><span class="atelier-brand"><svg viewBox="0 0 30 32" width="27" height="29" aria-hidden="true"><path d="M15 1 29 9v15L15 32 1 24V9Z" fill="currentColor"/><path d="m2 9 13 8 13-8M15 17v14" stroke="#f2f0e6" stroke-width="1.2"/><path d="m8 5 14 8" stroke="#f2f0e6" stroke-width="1.2"/></svg><span>voxelbox</span></span></a>
       <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
-      <nav class="nav-links">${links}<span data-theme-picker-mount></span><a class="btn btn--primary nav-cta" href="/contact">Start a Project</a></nav>
+      <nav class="nav-links">${links}<span data-theme-picker-mount></span><a class="btn btn--primary nav-cta" href="/contact">Contact</a></nav>
     </div></header>`;
   }
   const foot = document.querySelector("[data-shell-footer]");

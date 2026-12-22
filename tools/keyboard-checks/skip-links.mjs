@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 
-const routes = ["about", "business-launch", "contact", "privacy", "services"];
+const routes = ["about", "contact", "privacy"];
 const preview = "http://127.0.0.1:4173";
 const publicSite = "https://voxelbox.org";
 

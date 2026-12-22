@@ -25,9 +25,7 @@ def shared_shell(active=""):
 def section(page):
     if page.parent.name == "work" or page.stem in ("portfolio", "case-studies"):
         return "work"
-    if page.stem == "business-launch":
-        return "services"
-    if page.stem in ("about", "games", "services", "work"):
+    if page.stem in ("about", "games", "work"):
         return page.stem
     return ""
 
