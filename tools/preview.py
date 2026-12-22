@@ -17,6 +17,11 @@ RETIRED_SERVER_SLUGS = {
     "team-fortress-2", "terraria", "the-forest",
 }
 RETIRED_SERVER_ROUTES = {f"/{slug}-server" for slug in RETIRED_SERVER_SLUGS}
+# Retired games that have a current server guide go to that guide.
+RETIRED_SERVER_GUIDES = {
+    "/enshrouded-server": "/servers/embervale",
+    "/satisfactory-server": "/servers/ficsit-sector-7",
+}
 FORM_PATHS = {
     "/api/apply", "/api/beta-signup", "/api/contact", "/api/push/subscribe",
     "/api/push/unsubscribe", "/api/preview-lead",
@@ -94,7 +99,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
             self.redirect("https://portal.voxelbox.org/start-a-project/", HTTPStatus.FOUND)
             return
         if path.removesuffix(".html") in RETIRED_SERVER_ROUTES:
-            self.redirect("/servers")
+            self.redirect(RETIRED_SERVER_GUIDES.get(path.removesuffix(".html"), "/servers"))
             return
         if path.removesuffix(".html") == "/fivem-server" or path.startswith("/rp/"):
             self.respond(HTTPStatus.GONE, "text/plain; charset=utf-8", b"Gone")
