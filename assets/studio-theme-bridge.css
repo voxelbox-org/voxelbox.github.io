@@ -136,3 +136,69 @@ html body[data-flagship] main :is(a.holo, a.card.holo)::after { content: none !i
 html body[data-flagship] main .card .btn { padding-inline: 18px !important; }
 /* The shared footer stays black on every layout. */
 html body[data-flagship] .studio-footer { background: #181918 !important; color: #faf9f6 !important; }
+
+/* ---- Detail pages: one centred column, aligned boxes, readable cards ---- */
+html body:is([data-flagship="server-detail"], [data-flagship="work-detail"]) main {
+  display: flex !important; flex-direction: column; gap: 24px;
+  width: min(1180px, 100% - 48px) !important; max-width: none !important;
+  margin: 0 auto !important; padding: 28px 0 80px !important;
+}
+html body:is([data-flagship="server-detail"], [data-flagship="work-detail"]) main > *,
+html body[data-flagship="server-detail"] main > div:has(> .ld-server-hero) > * {
+  width: auto !important; max-width: none !important; min-width: 0 !important;
+  margin: 0 !important; inset: auto !important; transform: none !important;
+  grid-area: auto !important; align-self: stretch !important; justify-self: stretch !important;
+  border-radius: 18px !important; box-shadow: none !important;
+}
+html body:is([data-flagship="server-detail"], [data-flagship="work-detail"], [data-flagship]) .contact-band > .world-building-site,
+html body[data-flagship="server-detail"] .ld-join > .world-building-site { display: none !important; }
+
+/* Server pages: the world's hero beside or above its joining steps. */
+html body[data-flagship="server-detail"] main > div:has(> .ld-server-hero) {
+  display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 24px;
+  padding: 0 !important; background: none !important; border-radius: 0 !important;
+}
+html body[data-flagship="server-detail"] .ld-server-hero {
+  min-height: 0 !important; padding: clamp(32px, 5vw, 72px) !important; overflow: hidden;
+  display: flex !important; flex-direction: column; justify-content: center;
+}
+html body[data-flagship="server-detail"] .ld-server-hero > .ld-copy {
+  width: auto !important; max-width: 640px; margin: 0 !important; padding: 0 !important; inset: auto !important;
+}
+html body[data-flagship="server-detail"] .ld-join {
+  background: #fff !important; border: 1px solid #deded7 !important; color: #181918 !important;
+  padding: clamp(24px, 3.4vw, 40px) !important;
+}
+html body[data-flagship="server-detail"] .ld-join .ld-steps li { color: #525451 !important; }
+html body[data-flagship="server-detail"] .ld-join::before,
+html body[data-flagship] .contact-band::before { display: none !important; }
+html body[data-flagship="server-detail"] .ld-server-hero h1 {
+  font-size: clamp(40px, 5.6vw, 84px) !important; line-height: 1 !important;
+  overflow-wrap: normal !important; word-break: normal !important; hyphens: none !important;
+}
+html body[data-flagship] .contact-band { padding-top: clamp(22px, 3vw, 36px) !important; }
+html body[data-flagship="server-detail"] .ld-join .ld-steps li::marker,
+html body[data-flagship="server-detail"] .ld-join .ld-steps li::before { color: #c94406 !important; }
+
+/* Past-work pages: the same column for the hero, story and next links. */
+html body[data-flagship="work-detail"] .ld-work-hero { overflow: hidden; }
+@media (min-width: 861px) {
+html body[data-flagship="work-detail"] .ld-work-hero > figure.ld-image[class]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, #121312 0, #121312 56%, #12131200 86%);
+}
+}
+html body[data-flagship="work-detail"] .contact-band { background: #fff !important; border: 1px solid #deded7 !important; padding: clamp(22px, 3vw, 36px) !important; }
+
+/* Agency pages: every section on the same centre line. */
+html body[data-flagship="agency"] main > section {
+  width: min(1180px, 100% - 48px) !important; max-width: none !important;
+  margin-inline: auto !important; inset: auto !important; transform: none !important;
+  border-radius: 18px !important;
+}
+
+@media (max-width: 860px) {
+  html body:is([data-flagship="server-detail"], [data-flagship="work-detail"]) main { width: min(1180px, 100% - 28px) !important; gap: 16px; padding-bottom: 48px !important; }
+  html body[data-flagship="server-detail"] main > div:has(> .ld-server-hero) { grid-template-columns: 1fr; gap: 16px; }
+  html body[data-flagship="agency"] main > section { width: min(1180px, 100% - 28px) !important; }
+}
