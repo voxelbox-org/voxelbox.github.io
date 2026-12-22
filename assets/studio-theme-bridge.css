@@ -7,35 +7,35 @@ html:root body[data-flagship][data-flagship][data-flagship] {
   --terrain-ink: #181918;
   --terrain-ink-soft: #525451;
   --terrain-edge: #deded7;
-  --terrain-night: #181918;
-  --terrain-surface: #20211f;
-  --terrain-raised: #2c2d2a;
-  --terrain-text: #faf9f6;
-  --terrain-muted: #bdbeb9;
-  --terrain-line: #444542;
-  --terrain-mint: #ff6225;
-  --terrain-amber: #ff9161;
+  --terrain-night: #f1f1eb;
+  --terrain-surface: #ffffff;
+  --terrain-raised: #f6f6f1;
+  --terrain-text: #181918;
+  --terrain-muted: #525451;
+  --terrain-line: #deded7;
+  --terrain-mint: #c94406;
+  --terrain-amber: #bb4000;
   --terrain-green: #c94406;
   --terrain-ochre: #bb4000;
-  --landmark-face: #20211f;
-  --landmark-edge: #444542;
-  --landmark-shadow: #181918;
-  --landmark-wood: #ff6225;
-  --landmark-paper: #faf9f6;
-  --landmark-trim: #ff9161;
-  --landmark-light: #ff6225;
-  --landmark-muted: #bdbeb9;
+  --landmark-face: #ffffff;
+  --landmark-edge: #deded7;
+  --landmark-shadow: #deded7;
+  --landmark-wood: #c94406;
+  --landmark-paper: #181918;
+  --landmark-trim: #bb4000;
+  --landmark-light: #c94406;
+  --landmark-muted: #525451;
   --building-paper: #ffffff;
   --building-ink: #181918;
   --building-muted: #525451;
-  --building-light: #ff6225;
+  --building-light: #c94406;
   --building-accent: #c94406;
   --building-focus: #c94406;
   --cs-light: #ff622529;
   --route-paper: #ffffff;
-  --route-dark: #181918;
-  --route-shadow: 0 18px 40px -24px #18191855;
-  --route-wash: radial-gradient(ellipse at 41% 48%, #faf9f6f7 28%, #faf9f6d9 54%, #faf9f681 71%, #faf9f626 84%, transparent 94%);
+  --route-dark: #f1f1eb;
+  --route-shadow: none;
+  --route-wash: none;
   --glass-sans: VB, "Voxel Space", Space, Arial, sans-serif;
   --f-sans: var(--glass-sans);
   --vb-paper: #faf9f6;
@@ -46,12 +46,9 @@ html:root body[data-flagship][data-flagship][data-flagship] {
 }
 html body[data-flagship] ::selection { background: #ffc79f; color: #141412; }
 
-/* The voxel landscape stays, drawn in paper tones so the orange carries the color. */
-html body[data-flagship], html body[data-flagship] .route-landscape { background: #faf9f6 !important; }
-html body[data-flagship] .route-landscape :is(img, canvas) { filter: grayscale(1) brightness(1.12) contrast(.82); opacity: .42; }
-html body[data-flagship] .route-landscape:not(:has(canvas[data-voxel-ready]))::after {
-  background: linear-gradient(105deg, #faf9f6 0%, #faf9f6ed 23%, #faf9f68c 41%, transparent 68%);
-}
+/* Paper style: the older pages sit on the same flat paper as the newer ones. */
+html body[data-flagship] { background: #faf9f6 !important; }
+html body[data-flagship] :is(.route-landscape, .world-building-hits) { display: none !important; }
 
 /* Buttons take the homepage pill shape: orange for the main action, outlined for the second. */
 html body[data-flagship] main :is(.btn, .button, .text-link.text-link) {
@@ -89,8 +86,9 @@ html body[data-flagship] main .world-track-controls button {
 }
 html body[data-flagship="agency"] main .tag { border-color: #ff622555; }
 html body[data-flagship="agency"] main .card .thumb { background-image: linear-gradient(135deg, #ff6225, #bb4000) !important; }
-html body[data-flagship] main .server-address .mono { color: #bdbeb9; }
-html body[data-flagship] main .server-address code { color: #faf9f6; }
+html body[data-flagship] main .server-address { background: #f1f1eb !important; border: 0 !important; border-radius: 10px !important; box-shadow: none !important; }
+html body[data-flagship] main .server-address .mono { color: #525451 !important; }
+html body[data-flagship] main .server-address code { color: #181918 !important; }
 
 /* Quantum Lab notebook: paper panels, black and orange bars. */
 html body[data-flagship] .ql-depth { background: #f1f1eb; border-color: #deded7; }
@@ -130,62 +128,59 @@ html:root body[data-flagship][data-flagship][data-flagship] :is(main, .ql-articl
 }
 html body[data-flagship] .ql-depth { background-image: none !important; background-color: #f1f1eb !important; border-color: #deded7 !important; }
 html body[data-flagship] .site-header :is(.btn, .button) { border-radius: 100px; }
-/* Feed cards on the portfolio keep their dark face without the green cast. */
-html body[data-flagship] main :is(a.holo, a.card.holo)::before { background: #181918 !important; border-radius: 16px; }
-html body[data-flagship] main :is(a.holo, a.card.holo)::after { content: none !important; }
 html body[data-flagship] main .card .btn { padding-inline: 18px !important; }
 /* The shared footer stays black on every layout. */
 html body[data-flagship] .studio-footer { background: #181918 !important; color: #faf9f6 !important; }
 
 /* ---- Detail pages: one centred column, aligned boxes, readable cards ---- */
-html body:is([data-flagship="server-detail"], [data-flagship="work-detail"]) main {
+html body:is([data-flagship="server-detail"]:has(.ld-server-hero), [data-flagship="work-detail"]) main {
   display: flex !important; flex-direction: column; gap: 24px;
   width: min(1180px, 100% - 48px) !important; max-width: none !important;
   margin: 0 auto !important; padding: 28px 0 80px !important;
 }
-html body:is([data-flagship="server-detail"], [data-flagship="work-detail"]) main > *,
-html body[data-flagship="server-detail"] main > div:has(> .ld-server-hero) > * {
+html body:is([data-flagship="server-detail"]:has(.ld-server-hero), [data-flagship="work-detail"]) main > *,
+html body[data-flagship="server-detail"]:has(.ld-server-hero) main > div:has(> .ld-server-hero) > * {
   width: auto !important; max-width: none !important; min-width: 0 !important;
   margin: 0 !important; inset: auto !important; transform: none !important;
   grid-area: auto !important; align-self: stretch !important; justify-self: stretch !important;
   border-radius: 18px !important; box-shadow: none !important;
 }
-html body:is([data-flagship="server-detail"], [data-flagship="work-detail"], [data-flagship]) .contact-band > .world-building-site,
-html body[data-flagship="server-detail"] .ld-join > .world-building-site { display: none !important; }
+html body:is([data-flagship="server-detail"]:has(.ld-server-hero), [data-flagship="work-detail"], [data-flagship]) .contact-band > .world-building-site,
+html body[data-flagship="server-detail"]:has(.ld-server-hero) .ld-join > .world-building-site { display: none !important; }
 
 /* Server pages: the world's hero beside or above its joining steps. */
-html body[data-flagship="server-detail"] main > div:has(> .ld-server-hero) {
+html body[data-flagship="server-detail"]:has(.ld-server-hero) main > div:has(> .ld-server-hero) {
   display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 24px;
   padding: 0 !important; background: none !important; border-radius: 0 !important;
 }
-html body[data-flagship="server-detail"] .ld-server-hero {
+html body[data-flagship="server-detail"]:has(.ld-server-hero) .ld-server-hero {
   min-height: 0 !important; padding: clamp(32px, 5vw, 72px) !important; overflow: hidden;
   display: flex !important; flex-direction: column; justify-content: center;
 }
-html body[data-flagship="server-detail"] .ld-server-hero > .ld-copy {
+html body[data-flagship="server-detail"]:has(.ld-server-hero) .ld-server-hero > .ld-copy {
   width: auto !important; max-width: 640px; margin: 0 !important; padding: 0 !important; inset: auto !important;
 }
-html body[data-flagship="server-detail"] .ld-join {
+html body[data-flagship="server-detail"]:has(.ld-server-hero) .ld-join {
   background: #fff !important; border: 1px solid #deded7 !important; color: #181918 !important;
   padding: clamp(24px, 3.4vw, 40px) !important;
 }
-html body[data-flagship="server-detail"] .ld-join .ld-steps li { color: #525451 !important; }
-html body[data-flagship="server-detail"] .ld-join::before,
+html body[data-flagship="server-detail"]:has(.ld-server-hero) .ld-join .ld-steps li { color: #525451 !important; }
+html body[data-flagship="server-detail"]:has(.ld-server-hero) .ld-join::before,
 html body[data-flagship] .contact-band::before { display: none !important; }
-html body[data-flagship="server-detail"] .ld-server-hero h1 {
+html body[data-flagship="server-detail"]:has(.ld-server-hero) .ld-server-hero h1 {
   font-size: clamp(40px, 5.6vw, 84px) !important; line-height: 1 !important;
   overflow-wrap: normal !important; word-break: normal !important; hyphens: none !important;
 }
 html body[data-flagship] .contact-band { padding-top: clamp(22px, 3vw, 36px) !important; }
-html body[data-flagship="server-detail"] .ld-join .ld-steps li::marker,
-html body[data-flagship="server-detail"] .ld-join .ld-steps li::before { color: #c94406 !important; }
+html body[data-flagship="server-detail"]:has(.ld-server-hero) .ld-join .ld-steps li::marker,
+html body[data-flagship="server-detail"]:has(.ld-server-hero) .ld-join .ld-steps li::before { color: #c94406 !important; }
 
 /* Past-work pages: the same column for the hero, story and next links. */
 html body[data-flagship="work-detail"] .ld-work-hero { overflow: hidden; }
 @media (min-width: 861px) {
 html body[data-flagship="work-detail"] .ld-work-hero > figure.ld-image[class]::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, #121312 0, #121312 56%, #12131200 86%);
+  background: linear-gradient(90deg, #faf9f6 0, #faf9f6 56%, #faf9f600 86%);
 }
 }
 html body[data-flagship="work-detail"] .contact-band { background: #fff !important; border: 1px solid #deded7 !important; padding: clamp(22px, 3vw, 36px) !important; }
@@ -198,7 +193,162 @@ html body[data-flagship="agency"] main > section {
 }
 
 @media (max-width: 860px) {
-  html body:is([data-flagship="server-detail"], [data-flagship="work-detail"]) main { width: min(1180px, 100% - 28px) !important; gap: 16px; padding-bottom: 48px !important; }
-  html body[data-flagship="server-detail"] main > div:has(> .ld-server-hero) { grid-template-columns: 1fr; gap: 16px; }
+  html body:is([data-flagship="server-detail"]:has(.ld-server-hero), [data-flagship="work-detail"]) main { width: min(1180px, 100% - 28px) !important; gap: 16px; padding-bottom: 48px !important; }
+  html body[data-flagship="server-detail"]:has(.ld-server-hero) main > div:has(> .ld-server-hero) { grid-template-columns: 1fr; gap: 16px; }
   html body[data-flagship="agency"] main > section { width: min(1180px, 100% - 28px) !important; }
 }
+
+/* ---- Paper layout: the older pages take the newer pages' column, bands and hairlines ---- */
+html body[data-flagship] main { --paper-col: min(1180px, 100% - 48px); }
+html body[data-flagship] main h2 > .motion-heading-accent,
+html body[data-flagship] main h2::after { display: none !important; }
+
+/* Closing band: full-width tint with the heading and buttons on the left, as on Services. */
+html body[data-flagship] main section.final {
+  margin: 0 !important; width: auto !important; max-width: none !important;
+  padding: clamp(48px, 7vw, 88px) max(24px, calc((100% - 1180px) / 2)) !important;
+  background: #f1f1eb !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+html body[data-flagship] main section.final::before,
+html body[data-flagship] main section.final::after { display: none !important; }
+html body[data-flagship] main section.final > .wrap {
+  width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important;
+  background: none !important; box-shadow: none !important; border: 0 !important; text-align: left !important;
+}
+html body[data-flagship] main section.final :is(h2, p) { margin-inline: 0 !important; text-align: left !important; }
+html body[data-flagship] main section.final h2 { font-size: clamp(32px, 4.4vw, 60px) !important; line-height: 1.02 !important; letter-spacing: -.04em; }
+html body[data-flagship] main section.final .btn-row { justify-content: flex-start !important; }
+
+/* Case studies: chapters as hairline rows, heading left and story right. */
+html body[data-flagship="case-study"] main .cs-article { padding: 0 0 clamp(48px, 6vw, 80px) !important; }
+html body[data-flagship="case-study"] main .cs-milestones {
+  width: var(--paper-col) !important; margin: 0 auto !important; padding-inline: 0 !important;
+  background: #faf9f6 !important; border: 0 !important; border-block: 1px solid #deded7 !important;
+  border-radius: 0 !important; box-shadow: none !important; clip-path: none !important;
+}
+html body[data-flagship="case-study"] main .cs-milestones::after { display: none !important; }
+html body[data-flagship="case-study"] main .cs-chapters {
+  display: block !important; width: var(--paper-col) !important; margin: 0 auto !important; padding: 0 !important;
+}
+html body[data-flagship="case-study"] main .cs-chapters > .sec {
+  width: auto !important; max-width: none !important; margin: 0 !important; transform: none !important;
+  background: none !important; border: 0 !important; border-bottom: 1px solid #deded7 !important;
+  border-radius: 0 !important; box-shadow: none !important; clip-path: none !important;
+}
+html body[data-flagship="case-study"] main .cs-chapters > .sec::before,
+html body[data-flagship="case-study"] main .cs-chapters > .sec::after { display: none !important; }
+html body[data-flagship="case-study"] main .cs-chapters > .sec > .wrap {
+  display: grid !important; grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); gap: 20px clamp(32px, 6vw, 88px);
+  width: auto !important; max-width: none !important; margin: 0 !important; padding: clamp(40px, 5vw, 64px) 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; clip-path: none !important;
+}
+html body[data-flagship="case-study"] main .sec > .wrap > .sec-head { grid-column: 1; grid-row: 1 / span 4; margin: 0 !important; padding: 0 !important; background: none !important; }
+html body[data-flagship="case-study"] main .sec > .wrap > :not(.sec-head) { grid-column: 2; margin: 0 !important; max-width: none !important; }
+html body[data-flagship="case-study"] main .facts .fact {
+  background: #f1f1eb !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; clip-path: none !important;
+}
+html body[data-flagship="case-study"] main .facts .fact::before,
+html body[data-flagship="case-study"] main .facts .fact::after { display: none !important; }
+@media (max-width: 860px) {
+  html body[data-flagship] main { --paper-col: min(1180px, 100% - 28px); }
+  html body[data-flagship="case-study"] main .cs-chapters > .sec > .wrap { grid-template-columns: 1fr; }
+  html body[data-flagship="case-study"] main .sec > .wrap > :is(.sec-head, :not(.sec-head)) { grid-column: 1; grid-row: auto; }
+}
+
+/* Every other older page: plain stacked bands on the shared column. */
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main {
+  display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important;
+}
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section:not(.final) {
+  display: block !important; float: none !important; position: static !important; transform: none !important;
+  width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important;
+  padding: clamp(40px, 5.4vw, 76px) 0 !important;
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important;
+}
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section:not(.final)::before, html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section:not(.final)::after { display: none !important; }
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section:is(.page-hero, .banner, .inner-hero) { padding-top: clamp(48px, 6vw, 88px) !important; }
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section.sec:nth-of-type(even) { background: #f1f1eb !important; }
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section > .wrap {
+  width: var(--paper-col) !important; max-width: none !important; margin: 0 auto !important; padding: 0 !important;
+  position: static !important; transform: none !important; inset: auto !important;
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important;
+}
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section > .wrap + .wrap { margin-top: 28px !important; }
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section > .wrap::before, html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section > .wrap::after { display: none !important; }
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section > .wrap > :is(div, header):first-child:not([class]), html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section > .wrap > :is(.cs-heading, .cs-hero-details) {
+  margin-inline: 0 !important; padding-inline: 0 !important; left: auto !important;
+}
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main > section:is(.page-hero, .banner, .inner-hero) :is(h1, .lead, .eyebrow, .btn-row) { margin-left: 0 !important; padding-left: 0 !important; }
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main .sec-head { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main :is(.mod, .card, .notice, .panel, .faq, .cta, .fact) {
+  border-radius: 14px !important; box-shadow: none !important; clip-path: none !important;
+}
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main :is(.mod, .card, .notice, .panel, .faq, .cta) { background: #ffffff !important; border: 1px solid #deded7 !important; }
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main :is(.mod, .card, .notice, .panel, .cta, .fact)::before,
+html body:is([data-flagship="studio"], [data-flagship="reference"], [data-flagship="article"], [data-flagship="product"], [data-flagship="case-index"], [data-flagship="error"], [data-flagship="case-study"], [data-flagship="server-detail"]:not(:has(.ld-server-hero))) main :is(.mod, .card, .notice, .panel, .cta, .fact)::after { display: none !important; }
+
+/* Cards that were drawn as little buildings on stilts become flat paper cards. */
+html body[data-flagship] main :is(.server-card, a.cs, a.card, a.holo) {
+  background: #ffffff !important; border: 1px solid #deded7 !important; border-radius: 14px !important;
+  box-shadow: none !important; clip-path: none !important; padding-bottom: 34px !important; transition: border-color .2s;
+}
+html body[data-flagship] main :is(.server-card, a.cs, a.card, a.holo):is(:hover, :focus-visible, :focus-within) { border-color: #181918 !important; }
+html body[data-flagship] main :is(.server-card, a.cs, a.card, a.holo)::before,
+html body[data-flagship] main :is(.server-card, a.cs, a.card, a.holo)::after { display: none !important; }
+html body[data-flagship] main .server-roster-heading { background: none !important; padding-inline: 0 !important; }
+
+/* AI tools: the heading sits straight on the paper above its cards. */
+html body[data-flagship="product"][data-flagship][data-flagship] main {
+  width: var(--paper-col) !important; margin: 0 auto !important; padding: clamp(48px, 6vw, 88px) 0 !important;
+}
+html body[data-flagship="product"][data-flagship][data-flagship] main > :is(p, h1) {
+  width: auto !important; max-width: 760px; margin-inline: 0 !important; padding-inline: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+}
+html body[data-flagship="product"][data-flagship][data-flagship] main > .grid { width: auto !important; margin: 40px 0 0 !important; }
+
+/* Agency pages: open sections with hairlines, flat cards, the black footer. */
+html body[data-flagship="agency"] .site-header .btn {
+  background: #181918 !important; color: #faf9f6 !important; border: 0 !important;
+  border-radius: 100px !important; box-shadow: none !important; padding-inline: 18px !important;
+}
+html body[data-flagship="agency"] main > section {
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  padding-inline: 0 !important;
+}
+html body[data-flagship="agency"] main > section + section { border-top: 1px solid #deded7 !important; }
+html body[data-flagship="agency"] main .card {
+  border: 1px solid #deded7 !important; border-radius: 14px !important; box-shadow: none !important; overflow: hidden;
+}
+html body[data-flagship="agency"] .site-footer {
+  --text: #faf9f6; --text-dim: #bdbeb9; --text-mute: #9a9b96; --border: #444542;
+  margin-top: 0 !important; background: #181918 !important; color: #faf9f6 !important;
+}
+html body[data-flagship="agency"] .site-footer::before { display: none !important; }
+
+/* Server pages on paper: readable lead text, and the chapter links always in a row. */
+html body[data-flagship="server-detail"] main .ld-server-hero { border: 1px solid #deded7 !important; }
+html body[data-flagship="server-detail"] main .ld-lead { color: #525451 !important; }
+html body[data-flagship="case-study"] main .cs-milestones {
+  position: static !important; display: flex !important; flex-direction: row !important; flex-wrap: wrap;
+  height: auto !important; inset: auto !important; transform: none !important;
+}
+
+html body[data-flagship="case-study"] main .cs-article { display: block !important; }
+
+/* Panels inside the server and past-work heroes: tint paper with ink text. */
+html body[data-flagship="server-detail"] main :is(.ld-dispatch-side, .ld-dispatch-head > div:last-child, .ld-checkpoint-pane, .ld-console, .ld-address-dock, .ld-gate),
+html body[data-flagship="work-detail"] main :is(.ld-map-card, .ld-folio-margin, .ld-exhibit-guide) {
+  background: #f1f1eb !important; background-image: none !important; color: #181918 !important;
+  border: 0 !important; border-radius: 14px !important; box-shadow: none !important; clip-path: none !important;
+}
+html body[data-flagship="work-detail"] main .ld-map-card { background: #ffffff !important; border: 1px solid #deded7 !important; }
+html body:is([data-flagship="server-detail"], [data-flagship="work-detail"]) main :is(.ld-lead, .ld-text, .ld-work-story p, .ld-dispatch-side p, .ld-folio-margin p) { color: #525451 !important; }
+html body:is([data-flagship="server-detail"], [data-flagship="work-detail"]) main :is(h1, h2) { color: #181918 !important; }
+html body[data-flagship="server-detail"] main .ld-server-hero h1 em { color: #c94406 !important; }
+html body[data-flagship] main .ld-connect-note {
+  background: #fff1e9 !important; color: #8a2f04 !important; border: 0 !important; border-radius: 100px !important;
+}
+html body[data-flagship="work-detail"] main .ld-work-hero { border: 1px solid #deded7 !important; }
+html body[data-flagship] main .contact-band::after { display: none !important; }
+html body[data-flagship] main .contact-band { padding-bottom: clamp(22px, 3vw, 36px) !important; }
