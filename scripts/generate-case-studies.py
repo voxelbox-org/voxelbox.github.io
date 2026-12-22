@@ -398,7 +398,7 @@ def head(title, description, route):
   <script type="module" blocking="render" src="/assets/voxel-journey-20261129.js?v=flow1"></script>
 <link rel="stylesheet" href="/assets/voxel-world-fixes-20261204.css?v=polish1">
 <link rel="stylesheet" href="/assets/studio-shell.css?v=2">
-<link rel="stylesheet" href="/assets/studio-theme-bridge.css?v=1"></head>
+<link rel="stylesheet" href="/assets/studio-theme-bridge.css?v=2"></head>
 """
 
 
