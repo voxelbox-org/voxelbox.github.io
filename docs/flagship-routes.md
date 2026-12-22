@@ -24,7 +24,6 @@ The apex and /home share index.html. The studio pages use studio-main.css and st
 | /case-studies/the-fleet | Portal with sticky operator rail and concentric units | Operator rings rotate in layered formation |
 | /case-studies/voxelburg | Skyline masthead and stepped neighborhood spread | Refractions stack over the town simulation |
 | /work/nadir | Dive station with the project screenshot beside the title | Deep-water caustics lead into the dive screenshot |
-| /work/fable | Portfolio feature with a framed project shot and separated captions | A fan of colors opens across the real gallery |
 | /work/commonground | City-builder feature with its image in a wide stage | City blocks align in a glass plane before the game capture |
 | /work/cretaceous | Photo-led park feature with an overlapping title panel | Layered fossil glints reveal the park screenshot |
 | /servers | Directory with a dedicated host introduction and asymmetric world panels | An orbital selector opens the directory one world at a time |
