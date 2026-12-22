@@ -9,19 +9,14 @@ The apex and /home share index.html. The studio pages use studio-main.css and st
 | /automation-lab | Lab, Control Room and Observatory | Check the AI tools and experiment links. Load /automation-lab#observatory directly. |
 | /arcade | Castle, Lantern Courtyard and Arcade Hall | Try the gameplay clip, close it and check that playback stops. Open each game cabinet. |
 | /work | Project grid with category filters | The filters show six projects, two websites, one AI tool, and three games. |
-| /services | Service overview and process | All three jump links reach their sections. |
 | /about | Studio story and team link | Check the team, community and Lanternmarch destinations. |
 | /games | Featured game and six more browser games | Start the clip on demand. Original Camp is part of Lanternmarch. |
 | /contact | Project options and inquiry form | Only enable submission when the form handler is ready. Check the email alternative without scripts. |
-| /business-launch | Launch scope and quote request | Both inquiry buttons preselect Business Launch. |
 | /case-studies | Spotlight dossier and a separate case directory | An index of refractive folios fans open |
-| /case-studies/client-radar | Scan frame and paired research funnel | Scan ripples track the research milestones |
 | /case-studies/community-game-servers | Console and hosting control board | Network rings gather around each hosting milestone |
-| /case-studies/custom-prints | Chamfered plate and stepped fabrication tray | A glass extrusion traces the fabrication stages |
 | /case-studies/demo-pipeline | Masthead with a release rail | A refracted beam moves along the release sequence |
 | /case-studies/discord-assistant | Offset portal with staggered conversation threads | Conversation ripples alternate across the milestones |
 | /case-studies/equestrian-events | Two-column spread with entry lanes | Course lights bend toward the next event milestone |
-| /case-studies/launch-os | Glass plate and launch gates with rising steps | Risers of light follow the launch milestones |
 | /case-studies/mission-control | Terminal scan and nested dashboard mosaic | Control panes align into a glass console |
 | /case-studies/network-edge | Diagonal lead plate and ingress and security racks | An edge signal sweeps across the article |
 | /case-studies/self-hosted-ai | Console and full-width compute racks | Interleaved lens shutters mark the compute stages |
@@ -43,13 +38,11 @@ The apex and /home share index.html. The studio pages use studio-main.css and st
 | /servers/windrose | Windrose join console around its connection address | A storm spiral points toward the Windrose address |
 | /palworld-server | Two-island dashboard with a featured live stats tile | A coastal ripple opens the live Paladise panels |
 | /ai-tools | Workspace directory with wide lead and closing tool cards | Stacked panes reveal the private tool cards |
-| /3d-prints | Offset catalog masthead and print specimen rows | Glass slices align above the print options |
 | /announcements | Newsroom masthead directly beside the live dispatch feed | A broadcast ripple opens the announcements index |
 | /applications | Guidance column beside the application form | An iris frames the application form |
 | /community | Centered community masthead and staggered link mosaic | Community signals intersect above the directory |
 | /costs | Side-by-side cost facts and striped finance ledgers | A narrow refracted line shifts across the ledger |
 | /getting-started | Inset masthead and full-width alternating step tiles | A ribbon follows the first steps into VoxelBox |
-| /ip | License sections with headings and evidence in separate columns | A clean pane seals around the licensing title |
 | /partners | Centered intro above paired partner panels and separate notices | Paired lenses overlap before each partner block |
 | /portfolio | Live project shelf with two enlarged first cards | A staggered glass shutter opens the live catalog |
 | /privacy | Narrow document reader with uninterrupted clause separators | Frosted planes close around the privacy summary |
@@ -61,14 +54,6 @@ The apex and /home share index.html. The studio pages use studio-main.css and st
 | /team | Offset masthead and uneven portrait spread | Portrait panes align with the team sections |
 | /terms | Two-column agreement with a full-width opening clause | Clear planes settle behind the agreement text |
 | /update-pings | Notification panel that bridges the masthead and setup options | An outward signal moves along the notification options |
-| /agency/ | Consulting deck with wide features and a project grid | Routing ribbons converge into the consulting page |
-| /agency/case-study | Case reading frame around a recoverable project entry | A reading frame resolves around each case |
-| /agency/case-study?id=support-agent | Staggered dialogue and outcome cards | A message ripple precedes the case |
-| /agency/case-study?id=llm-portal | Two full-width portal chapters opening into a paired close | A model portal opens its iris |
-| /agency/case-study?id=lead-intake | Three side-by-side intake stages above the tools | Data moves across a coastal-style wave |
-| /agency/case-study?id=ops-dashboard | Wide evidence and narrow tool lanes | Glass panes align like an operations dashboard |
-| /agency/case-study?id=discord-automation | Tall solution panel beside the problem and results | A routing ribbon joins the automation headings |
-| /agency/case-study?id=kb-rag | Alternating single-column source cards | A prism breaks the case into source layers |
 | /quantum-lab | Bell-pair observation notebook with wide evidence tables | Paired wavefronts precede the Bell-pair measurements |
 | /quantum-lab-chsh | Plum notebook insert with the Bell test setup and full-width results | The lens rotates through Bell measurement angles |
 | /quantum-lab-depth | Green graph-paper insert with the circuit-depth plot beside the reading column | Refracted circuit layers separate before the depth plot |

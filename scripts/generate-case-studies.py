@@ -32,34 +32,9 @@ STUDIES = [  # oldest first; rendered newest-first on the hub
             ("Comms", "Update notices and announcements that reach players before the change does."),
         ],
         outcome=[
-            "The worlds are still online and the communities outlived week one — the real test. Just as important, the discipline these servers demanded (monitoring, backups, honest status pages) is the same discipline that now runs every client system we ship.",
+            "The worlds are still online and the communities outlived week one — the real test. Just as important, the discipline these servers demanded (monitoring, backups, honest status pages) is the same discipline that now runs everything else we host.",
         ],
         link=("/servers", "See the worlds"),
-    ),
-    dict(
-        num="02", slug="custom-prints",
-        title="Custom 3D prints — a print shop run like a server farm",
-        h1='Prints, run like <span class="g">production.</span>',
-        status="live", tags=["3D printing", "fabrication", "made-to-order"],
-        summary="Made-to-order 3D prints — from idea or file to finished part — with the same queue, quality checks, and status comms we give servers.",
-        problem=[
-            "One-off custom parts and gifts sit in an awkward gap: mass production won't touch them, and bespoke fabrication is priced for businesses. Most hobby print services fill the gap badly — no queue, no quality bar, no idea when your part ships.",
-            "The printing is the easy half. The hard half is everything around it: intake, scheduling, failure recovery, and telling people what's actually happening with their order.",
-        ],
-        built=[
-            "A made-to-order print service run with server-ops discipline. Requests come in as anything from a rough idea to a finished model file, get turned into a printable design, and enter a real queue.",
-            "The printers are treated like the rest of our fleet: jobs are monitored, failures are caught and re-run instead of shipped, and the customer hears about progress without having to ask.",
-        ],
-        parts=[
-            ("Intake", "From a rough idea or a model file to a printable design."),
-            ("Queue", "A real schedule — orders don't disappear into a pile."),
-            ("QC", "Failed or flawed prints get caught and re-run, not shipped."),
-            ("Comms", "Status updates along the way, unprompted."),
-        ],
-        outcome=[
-            "The same ops discipline we apply to servers, applied to atoms. Custom parts ship predictably, and the service pays its way inside a brand people already trust with their game worlds.",
-        ],
-        link=("/3d-prints", "See the print service"),
     ),
     dict(
         num="03", slug="demo-pipeline",
@@ -112,31 +87,6 @@ STUDIES = [  # oldest first; rendered newest-first on the hub
         link=None,
     ),
     dict(
-        num="05", slug="client-radar",
-        title="Client Radar — lead generation on autopilot",
-        h1='Client <span class="g">Radar.</span>',
-        status="in production", tags=["automation", "data pipeline", "internal tool"],
-        summary="An automated sweep that finds local businesses with no web presence, enriches each lead, and drafts outreach — with a human approving every send.",
-        problem=[
-            "Finding local businesses that need a website is hours of manual map-scrolling and note-taking — the kind of work that quietly never gets done.",
-            "And when it does get done, it's inconsistent: different notes, missed contact details, outreach written from scratch every time.",
-        ],
-        built=[
-            "An automated sweep of open map data that finds businesses with no web presence, enriches each lead with contact details and context, and drafts tailored outreach for each one.",
-            "The system deliberately keeps a human in the loop: nothing sends without review. The machine does the research and the first draft; a person makes the call.",
-        ],
-        parts=[
-            ("Sweep", "Open map data scanned for businesses with no web presence."),
-            ("Enrich", "Contact details and context gathered per lead, automatically."),
-            ("Draft", "Tailored outreach written for each business — not a mail-merge blast."),
-            ("Review", "A human approves every message before anything sends."),
-        ],
-        outcome=[
-            "Prospecting went from an afternoon of manual research to a reviewed queue that's waiting each morning. It's the same pattern we build for clients: boring, valuable work done by a system instead of a person.",
-        ],
-        link=None,
-    ),
-    dict(
         num="06", slug="discord-assistant",
         title="The ops assistant — an AI teammate in Discord",
         h1='An AI teammate <span class="g">in Discord.</span>',
@@ -182,7 +132,7 @@ STUDIES = [  # oldest first; rendered newest-first on the hub
             ("Dogfood", "Runs self-hosted on the same stack it watches."),
         ],
         outcome=[
-            "“Is everything up?” takes one glance. It's also the pattern we now build for clients who run anything — a business dashboard is the same idea wearing different data.",
+            "“Is everything up?” takes one glance.",
         ],
         link=None,
     ),
@@ -232,7 +182,7 @@ STUDIES = [  # oldest first; rendered newest-first on the hub
             ("Portable", "Connectors relocate to healthy hardware when a host fails."),
         ],
         outcome=[
-            "A stranger scanning our address finds almost nothing to talk to, while a dozen public products keep serving. The edge stopped being the scary part of self-hosting — and it's the same pattern we deploy for clients who want products on hardware they own.",
+            "A stranger scanning our address finds almost nothing to talk to, while a dozen public products keep serving. The edge stopped being the scary part of self-hosting.",
         ],
         link=None,
     ),
@@ -257,7 +207,7 @@ STUDIES = [  # oldest first; rendered newest-first on the hub
             ("Front door", "Walkable in the browser, by anyone, any time."),
         ],
         outcome=[
-            "A public, always-on demonstration of agentic AI infrastructure — the same building blocks we use for client work, running where anyone can poke at them.",
+            "A public, always-on demonstration of agentic AI infrastructure, running where anyone can poke at them.",
         ],
         link=("https://demos.voxelbox.org/", "Browse Public Demos"),
     ),
@@ -285,31 +235,6 @@ STUDIES = [  # oldest first; rendered newest-first on the hub
             "You're reading it. The site loads fast, updates itself when work ships, and doubles as the honest answer to “what would you build for us?”",
         ],
         link=("/home", "Visit the homepage"),
-    ),
-    dict(
-        num="12", slug="launch-os",
-        title="Launch OS — from first lead to launch day",
-        h1='From first lead to <span class="g">launch day.</span>',
-        status="in production", tags=["web platform", "pipeline", "internal tool"],
-        summary="A lead-to-launch platform that carries every prospect through one pipeline — from automated lead sweep to a launch checklist that won't let a project ship half-finished.",
-        problem=[
-            "Winning a client is only step one. Leads, proposals, build status, and launch checklists were scattered across chats, notes, and memory — and the gap between “they said yes” and “the site is live” is exactly where projects stall.",
-            "Client Radar solved the top of the funnel, but a spreadsheet was still playing project manager for everything after.",
-        ],
-        built=[
-            "Launch OS: a lead-to-launch platform that carries every prospect through one pipeline — from the first automated lead sweep, through proposal and build, to a launch checklist that gates go-live.",
-            "It grew out of Client Radar and absorbed it as the front of the funnel, so a business found by the sweep and a project shipping next week live in the same system, at different stages.",
-        ],
-        parts=[
-            ("Pipeline", "Lead → proposal → build → launch, as explicit stages with owners."),
-            ("Radar intake", "Client Radar feeds the funnel automatically."),
-            ("Checklists", "Launch gates so nothing ships half-finished."),
-            ("One screen", "The status of every project, without asking anyone."),
-        ],
-        outcome=[
-            "One screen answers “where is every project right now.” Nothing lives in someone's head, and nothing falls through the crack between sales and delivery.",
-        ],
-        link=None,
     ),
     dict(
         num="13", slug="equestrian-events",
@@ -343,17 +268,14 @@ STUDIES = [  # oldest first; rendered newest-first on the hub
 LAYOUTS = {
     # slug: (hero, article, evidence)
     "community-game-servers": ("console", "board", "cluster"),
-    "custom-prints": ("plate", "spread", "steps"),
     "demo-pipeline": ("masthead", "rail", "pipeline"),
     "self-hosted-ai": ("console", "feature", "rack"),
-    "client-radar": ("scan", "comparison", "pipeline"),
     "discord-assistant": ("portal", "spread", "threads"),
     "mission-control": ("scan", "dashboard", "cluster"),
     "the-fleet": ("portal", "rail", "ring"),
     "network-edge": ("plate", "comparison", "rack"),
     "voxelburg": ("masthead", "spread", "neighborhood"),
     "studio-site": ("console", "feature", "neighborhood"),
-    "launch-os": ("plate", "board", "steps"),
     "equestrian-events": ("masthead", "comparison", "lanes"),
 }
 
@@ -448,7 +370,7 @@ def render_detail(s, prev_s, next_s, header, footer):
         <p class="lead">{s["summary"]}</p>
         <div class="cs-tags cs-hero-tags">{tags}</div>
         <div class="btn-row">
-          <a class="btn btn--primary" href="/contact">Build something like this <span class="ar">→</span></a>{live_btn}
+{live_btn}
         </div>
       </div>
     </div>
@@ -506,18 +428,6 @@ def render_detail(s, prev_s, next_s, header, footer):
 
   </div>
 
-    <section class="final" aria-label="Get started">
-      <div class="final-bg" data-final-bg aria-hidden="true"></div>
-      <div class="wrap final-in" data-reveal>
-        <span class="eyebrow">your project</span>
-        <h2>The next study could be yours.</h2>
-        <p class="lead">Bring us the problem — the messy, manual, “there has to be a better way” kind. We'll design the system, build it, and run it.</p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="/contact">Start a Project <span class="ar">→</span></a>
-          <a class="btn btn--ghost" href="/case-studies">All case studies</a>
-        </div>
-      </div>
-    </section>
 </main>{footer}</body></html>
 """
 
@@ -546,7 +456,6 @@ def render_hub(header, footer):
       <h1>Case <span class="g">studies.</span></h1>
       <p class="lead">Not screenshots — systems. Each study walks through the problem we were handed, what we designed and built, and what actually changed once it was running. Everything here runs on infrastructure we own and operate.</p>
       <div class="btn-row">
-        <a class="btn btn--primary" href="/contact">Start a Project <span class="ar">→</span></a>
         <a class="btn btn--ghost" href="https://demos.voxelbox.org">Browse live demos</a>
       </div>
     </div>
@@ -568,18 +477,6 @@ def render_hub(header, footer):
       </div>
     </section>
 
-    <section class="final" aria-label="Get started">
-      <div class="final-bg" data-final-bg aria-hidden="true"></div>
-      <div class="wrap final-in" data-reveal>
-        <span class="eyebrow">your project</span>
-        <h2>The next study could be yours.</h2>
-        <p class="lead">Bring us the problem — the messy, manual, “there has to be a better way” kind. We'll design the system, build it, and run it.</p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="/contact">Start a Project <span class="ar">→</span></a>
-          <a class="btn btn--ghost" href="https://demos.voxelbox.org">See live demos</a>
-        </div>
-      </div>
-    </section>
 </main>{footer}</body></html>
 """
 

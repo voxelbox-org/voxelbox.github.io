@@ -1,10 +1,10 @@
 name: Keyboard navigation
 on:
   pull_request:
-    paths: ['about.html', 'business-launch.html', 'contact.html', 'privacy.html', 'services.html', 'tools/keyboard-checks/**', '.github/workflows/skip-links.yml']
+    paths: ['about.html', 'contact.html', 'privacy.html', 'tools/keyboard-checks/**', '.github/workflows/skip-links.yml']
   push:
     branches: [main]
-    paths: ['about.html', 'business-launch.html', 'contact.html', 'privacy.html', 'services.html', 'tools/keyboard-checks/**', '.github/workflows/skip-links.yml']
+    paths: ['about.html', 'contact.html', 'privacy.html', 'tools/keyboard-checks/**', '.github/workflows/skip-links.yml']
 permissions:
   contents: read
 jobs:

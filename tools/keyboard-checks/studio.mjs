@@ -4,7 +4,7 @@ import { chromium, webkit } from 'playwright';
 
 const baseURL = 'http://127.0.0.1:4173';
 const islands = ['/studio-island', '/automation-lab', '/arcade'];
-const routes = ['/', '/home', ...islands, '/services', '/games', '/work', '/about', '/contact', '/business-launch'];
+const routes = ['/', '/home', ...islands, '/games', '/work', '/about', '/contact'];
 const browser = await (process.env.WEBKIT ? webkit : chromium).launch();
 const failures = [];
 
@@ -84,18 +84,15 @@ try {
       await page.locator('[data-filter=' + category + ']').click();
       assert.equal(await page.locator('[data-category]:visible').count(), count);
     }
-    await page.goto('/business-launch');
-    await page.locator('main a[href*="type="]').first().click();
-    await page.waitForURL('**/contact?type=Business%20Launch');
-    assert.equal(await page.locator('input[name=project]:checked').inputValue(), 'Business Launch');
+    await page.goto('/contact');
+    assert.equal(await page.locator('input[name=project], #contact-budget, #contact-timing').count(), 0);
     await page.locator('#contact-name').fill('Preview Test');
     await page.locator('#contact-email').fill('studio@example.invalid');
-    await page.locator('#contact-timing').selectOption({ label: 'As soon as practical' });
     await page.locator('#contact-message').fill('Testing locally.');
     await page.locator('button[type=submit]').click();
     assert.match(await page.locator('.form-status').innerText(), /local preview/);
     await page.close();
-    console.log('Navigation, gallery, filters, and preview inquiry passed at', width);
+    console.log('Navigation, gallery, filters, and preview contact form passed at', width);
   }
 
   const traveler = await preview(390);
