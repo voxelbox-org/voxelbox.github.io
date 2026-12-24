@@ -141,14 +141,18 @@ dialog.studio-menu {
   .vb-nav a::after, .vb-actions .vb-start { transition: none; }
 }
 
-/* Moving between pages: the old page fades into the new one in place of a
-   hard cut. Opacity only, and nothing named, so the browser never has a
-   reason to drop the transition or hold the page while it plays. */
+/* Moving between pages: the header holds still while the old page fades
+   out and the new one rises into place, so the site reads as one surface
+   and not a set of separate loads. The header is the only named piece and
+   there is one per page, so the browser never has a reason to drop the
+   transition. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
+  .studio-header { view-transition-name: site-header; }
   ::view-transition-group(root) { animation-duration: .28s; }
-  ::view-transition-old(root) { animation: page-leave .2s ease-in both; }
-  ::view-transition-new(root) { animation: page-arrive .28s ease-out both; }
+  ::view-transition-old(root) { animation: page-leave .18s ease-in both; }
+  ::view-transition-new(root) { animation: page-arrive .28s cubic-bezier(.2, .7, .2, 1) both; }
+  ::view-transition-group(site-header) { animation-duration: .22s; }
 }
 @keyframes page-leave { to { opacity: 0; } }
-@keyframes page-arrive { from { opacity: 0; } }
+@keyframes page-arrive { from { opacity: 0; transform: translateY(18px); } }
