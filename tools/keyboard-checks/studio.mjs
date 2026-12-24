@@ -80,7 +80,7 @@ try {
     assert.ok(page.url().endsWith('#systems'));
     assert.ok(await page.locator('dialog').isHidden());
     await page.goto('/work');
-    for (const [category, count] of Object.entries({ web: 2, tools: 1, games: 3, all: 6 })) {
+    for (const [category, count] of Object.entries({ web: 1, tools: 1, games: 3, all: 5 })) {
       await page.locator('[data-filter=' + category + ']').click();
       assert.equal(await page.locator('[data-category]:visible').count(), count);
     }

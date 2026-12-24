@@ -320,3 +320,12 @@ html:has(.discovery[open]) { overflow: hidden; }
   .flight-layout .pitch .actions { gap: 6px; }
   .flight-layout .pitch .pill { font-size: 12px; }
 }
+
+/* The film layer draws the moving shot; the images rest underneath it. */
+.film { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.stage[data-film] :is(.landing img, .scene-lights) { opacity: 0 !important; }
+.stage[data-film]::before { display: none; }
+[data-motion-on] .copy-stack {
+  transform: translateY(calc(var(--away, 0) * -22px));
+  filter: blur(calc(var(--away, 0) * 7px));
+}
