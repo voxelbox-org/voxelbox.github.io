@@ -31,7 +31,7 @@ function measure() {
 function settle(piece) {
   piece.now = piece.to = 1;
   piece.el.classList.remove('flowing');
-  piece.el.style.removeProperty('--flow');
+  piece.el.style.opacity = piece.el.style.transform = '';
 }
 
 function update(now) {
@@ -58,7 +58,9 @@ function update(now) {
     if (piece.now >= 1) settle(piece);
     else {
       piece.el.classList.add('flowing');
-      piece.el.style.setProperty('--flow', piece.now.toFixed(3));
+      // Opacity and position only: neither makes the browser repaint.
+      piece.el.style.opacity = piece.now.toFixed(3);
+      piece.el.style.transform = 'translate3d(0,' + ((1 - piece.now) * 44).toFixed(1) + 'px,0)';
     }
   }
   last = moving ? now : 0;

@@ -145,7 +145,7 @@ function program(gl, vertex, fragment) {
   return { made, at };
 }
 
-export function mountFilm(view, images) {
+export function mountFilm(view, images, redraw) {
   const canvas = document.createElement('canvas');
   canvas.className = 'film';
   canvas.setAttribute('aria-hidden', 'true');
@@ -167,7 +167,7 @@ export function mountFilm(view, images) {
 
   let alive = true, shown = false;
   let width = 0, height = 0, ratio = 1;
-  let before = 0, beforeAt = 0, pace = 0;
+  let pace = 0;
   const frames = new Map();   // image -> where it sits in the view when still
   const prints = new Map();   // image -> its texture and the file it came from
 
@@ -178,15 +178,15 @@ export function mountFilm(view, images) {
   });
   view.querySelector('.sky').after(canvas);
 
-  function print(image) {
+  // Pictures are printed to textures ahead of time, off the main thread
+  // where the browser allows it, so no frame of a move waits on one.
+  function upload(image, source) {
+    if (!alive) return;
     const known = prints.get(image);
-    // While a sharper file is on its way, keep filming with the one we have.
-    if (!image.complete || !image.naturalWidth) return known?.texture;
-    if (known?.source === image.currentSrc) return known.texture;
     const texture = known?.texture || gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     try {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     } catch { return; }
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -196,8 +196,35 @@ export function mountFilm(view, images) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     prints.set(image, { texture, source: image.currentSrc });
-    return texture;
+    // Draw it once, unseen, so the graphics card finishes its own copy now.
+    // Left alone, that work lands on the first frame the picture appears in.
+    gl.useProgram(layer.made);
+    gl.uniform2f(layer.at.uView, 4, 4);
+    gl.uniform4f(layer.at.uBox, 0, 0, 4, 4);
+    gl.uniform4f(layer.at.uArt, 0, 0, 1, 1);
+    gl.uniform1f(layer.at.uScale, 1);
+    gl.uniform1f(layer.at.uAlpha, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.flush();
+    // That touched the canvas, so a shot that was showing is drawn again.
+    if (shown) redraw?.();
   }
+  async function develop(image) {
+    if (!image.complete || !image.naturalWidth) return;
+    const file = image.currentSrc;
+    if (prints.get(image)?.source === file || image.developing === file) return;
+    image.developing = file;
+    try {
+      const bitmap = await createImageBitmap(image, { premultiplyAlpha: 'premultiply' });
+      if (image.currentSrc === file) upload(image, bitmap);
+      bitmap.close?.();
+    } catch {
+      if (image.currentSrc === file) upload(image, image);
+    }
+    image.developing = '';
+  }
+  // While a sharper file is on its way, keep filming with the one we have.
+  const print = image => prints.get(image)?.texture;
 
   // Read where each image sits when nothing is moving it. Hidden islands are
   // shown for the reading and put back before the browser paints.
@@ -233,7 +260,6 @@ export function mountFilm(view, images) {
 
   function clear() {
     pace = 0;
-    beforeAt = 0;
     if (!shown || !alive) return;
     shown = false;
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -247,13 +273,7 @@ export function mountFilm(view, images) {
     if (ready.some(texture => !texture)) return false;
 
     // Blur follows how fast the camera is really moving, like a shutter.
-    const now = performance.now();
-    if (beforeAt) {
-      const speed = Math.abs(shot.at - before) / Math.max(8, now - beforeAt) * 1000;
-      pace += (Math.min(1, speed / 1.1) - pace) * .35;
-    }
-    before = shot.at;
-    beforeAt = now;
+    pace += (Math.min(1, (shot.speed || 0) / 1.1) - pace) * .2;
 
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(layer.made);
@@ -302,13 +322,10 @@ export function mountFilm(view, images) {
     return true;
   }
 
-  // A sharper file can arrive after the first frame; print it when it does.
-  // The page's own image takes over the instant the camera stops, so it must
-  // be ready to paint in that same frame.
+  // A sharper file can arrive later; print it when it does.
   for (const image of images) {
-    image.decoding = 'sync';
-    image.decode?.().catch(() => {});
-    image.addEventListener('load', () => prints.has(image) && print(image));
+    image.addEventListener('load', () => develop(image));
+    develop(image);
   }
   return { measure, render, clear };
 }

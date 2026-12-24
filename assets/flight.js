@@ -27,12 +27,19 @@ const places = stops.map(stop => {
   return { stop, outside: inside ? stop.querySelector('.outside') : stop, inside, x, y, way: { x: wx, y: wy } };
 });
 const copyStack = tour.querySelector('.copy-stack');
-// Share of one leg spent on each part of a walk-in: rest outside, walk in,
-// rest inside, then fly to the next island.
-const WALK_IN = .03, INSIDE = .46, WALK_OUT = .56;
+const layout = tour.querySelector('.flight-layout');
+// One leg is one unbroken take: the first half pushes in to the room, the
+// second half pushes on to the next island. The camera slows as it passes
+// each place, but it never stops and it never cuts.
+const HALF = .5, SLOW = .8;
+const glide = n => mix(n, ease(n), SLOW);
+// How quickly the camera catches up with the page, in seconds, and the most
+// legs it may cover in one second.
+const SMOOTH = .2, TOP_SPEED = 2.4;
 
 let current = -1;
 let position = 0;
+let velocity = 0;
 let lastFrame = 0;
 let origin = 0;
 let leg = 1;
@@ -98,10 +105,8 @@ const ZOOM = 8;
 const SKY = { studio: [.77, .91, .96], lab: [.54, .86, .91], arcade: [.84, .79, .98] };
 const NIGHT_SKY = { studio: [.14, .23, .45], lab: [.05, .31, .4], arcade: [.29, .21, .44] };
 const LAMP = [1, .9, .72], NIGHT_LAMP = [.78, .5, .26];
-function dolly(layers, from, to, at, n, start, backdrop, side) {
-  // A close-up needs the large artwork; ask for it once the move begins.
-  if (from.sizes !== '1480px') from.sizes = '1480px';
-  const s = ease(n);
+function dolly(layers, from, to, at, s, backdrop, side) {
+  const n = s, start = 1;
   const dx = 50 - at.x, dy = 50 - at.y;
   const arc = Math.sin(Math.PI * s);
   const turn = side * 1.5 * arc;
@@ -153,28 +158,32 @@ function draw(value) {
   const layers = new Map();
   let transit = 0, flight = index, focus = Math.round(value);
 
+  // How far the camera is from the nearest place it passes: 0 when a place
+  // fills the frame, .5 halfway through a doorway or a window.
+  let away = 0;
   if (here.inside) {
-    focus = Math.min(last, Math.floor(value + .17));
+    focus = Math.min(last, Math.floor(value + .25));
     const dark = view.hasAttribute('data-night');
     const side = index % 2 ? -1 : 1;
-    // The camera keeps creeping forward while it stands in a room.
-    const creep = 1 + .05 * clamp((part - INSIDE) / (WALK_OUT - INSIDE));
-    if (part <= WALK_IN) pose(layers, here.outside, 0, 0, 1, 1);
-    else if (part < INSIDE) {
-      transit = (part - WALK_IN) / (INSIDE - WALK_IN);
-      dolly(layers, here.outside, here.inside, here, transit, 1, dark ? NIGHT_LAMP : LAMP, side);
-      depth = ease(transit);
-    } else if (part <= WALK_OUT || !there) {
+    if (part <= 0) pose(layers, here.outside, 0, 0, 1, 1);
+    else if (part < HALF) {
+      transit = glide(part / HALF);
+      dolly(layers, here.outside, here.inside, here, transit, dark ? NIGHT_LAMP : LAMP, side);
+      depth = transit;
+    } else if (!there) {
+      // In the last room the camera drifts on and comes to rest by itself.
       const way = here.way || { x: 50, y: 50 };
-      pose(layers, here.inside, 0, 0, creep, 1, { pivot: way.x + '% ' + way.y + '%', px: way.x / 100, py: way.y / 100 });
+      const drift = 1 + .083 * (1 - Math.exp(-10 * (part - HALF)));
+      pose(layers, here.inside, 0, 0, drift, 1, { pivot: way.x + '% ' + way.y + '%', px: way.x / 100, py: way.y / 100 });
       depth = 1;
     } else {
-      transit = (part - WALK_OUT) / (1 - WALK_OUT);
+      transit = glide((part - HALF) / (1 - HALF));
       depth = 1 - ease(clamp(transit / .6));
       flight = index + transit;
       const theme = there.stop.dataset.theme;
-      dolly(layers, here.inside, there.outside, here.way, transit, creep, (dark ? NIGHT_SKY : SKY)[theme], -side);
+      dolly(layers, here.inside, there.outside, here.way, transit, (dark ? NIGHT_SKY : SKY)[theme], -side);
     }
+    away = Math.min(transit, 1 - transit);
   } else {
     transit = there ? ease(clamp((part - .12) / .76)) : 0;
     flight = index + transit;
@@ -183,42 +192,55 @@ function draw(value) {
     else pass(layers, here.outside, there.outside, here, transit);
   }
 
-  const moving = transit > .01 && transit < .99;
+  const moving = here.inside ? away > .08 : transit > .01 && transit < .99;
+  // The words leave as the camera pulls away from a place and return as it
+  // nears the next one, by distance, not by a switch.
+  const gone = here.inside ? ease(clamp((away - .07) / .2)) : moving ? 1 - clamp(1 - 5 * Math.min(transit, 1 - transit)) : 0;
   stage.toggleAttribute('data-traveling', moving);
   view.toggleAttribute('data-moving', moving);
   select(Math.min(last, focus));
-  name(current, !!here.inside && current === index && part > (WALK_IN + INSIDE) / 2);
+  name(current, !!here.inside && current === index && part > HALF / 2);
   // Each link of the route fills as the camera covers that leg.
   route.forEach((a, i) => { if (i) a.style.setProperty('--fill', clamp(value - i + 1).toFixed(3)); });
   // The words step aside while the camera moves and return at each rest.
-  copyStack.style.opacity = moving ? String(clamp(1 - 5 * Math.min(transit, 1 - transit))) : '';
-  places.forEach(place => {
+  // Only opacity and position change, which the graphics card does without
+  // repainting the words. A changing blur here cost whole frames.
+  copyStack.style.opacity = gone ? (1 - gone).toFixed(3) : '';
+  copyStack.style.transform = gone && motion() ? 'translate3d(0,' + (-26 * gone).toFixed(1) + 'px,0)' : '';
+  // Whenever the camera is away from a resting place the film layer draws
+  // the shot. The page's own images show at rest, or when there is no film.
+  const filmed = (part > 0 || velocity !== 0) && motion() && inView && !!film?.render({
+    ...shot, layers: [...layers], at: value, speed: Math.abs(velocity), travel: transit, glow, night: view.hasAttribute('data-night'),
+  });
+  if (!filmed) film?.clear();
+  stage.toggleAttribute('data-film', filmed);
+  // Behind the film the page's own images are left exactly as they were:
+  // showing or moving one makes the browser decode and paint a large picture
+  // nobody can see, and that costs frames.
+  if (!filmed) places.forEach(place => {
     const shown = layers.has(place.outside) || layers.has(place.inside);
-    place.stop.hidden = !shown;
+    if (place.stop.hidden === shown) place.stop.hidden = !shown;
     for (const el of [place.outside, place.inside]) {
       if (!el) continue;
       const layer = layers.get(el);
       if (el !== place.stop) el.style.visibility = layer ? '' : 'hidden';
       if (!layer) continue;
       const still = layer.scale === 1 && !layer.x && !layer.y;
-      el.style.transformOrigin = layer.pivot || '';
+      el.style.transformOrigin = still ? '' : layer.pivot || '';
       el.style.transform = still ? '' : 'translate3d(' + layer.x + '%, ' + layer.y + '%, 0) scale(' + layer.scale + ')' +
         (layer.turn ? ' rotate(' + layer.turn.toFixed(2) + 'deg)' : '');
       el.style.opacity = layer.opacity >= 1 ? '' : String(layer.opacity);
     }
   });
-  // While the camera moves, the film layer draws the shot and the page's own
-  // images step aside. At rest, or without the film, the images show as usual.
-  const filmed = moving && motion() && !!film?.render({
-    ...shot, layers: [...layers], at: value, travel: transit, glow, night: view.hasAttribute('data-night'),
-  });
-  if (!filmed) film?.clear();
-  stage.toggleAttribute('data-film', filmed);
-  // The words drift up and soften as they leave, and settle as they return.
-  copyStack.style.setProperty('--away', moving ? (1 - clamp(1 - 5 * Math.min(transit, 1 - transit))).toFixed(3) : '0');
   // Past the last room the next part of the page slides over the world, and
   // the world eases back to let it.
-  if (home) view.style.setProperty('--cover', clamp((value - REST) / Math.max(.01, span - REST)).toFixed(3));
+  if (home) {
+    const cover = motion() ? clamp((value - REST) / Math.max(.01, span - REST)) : 0;
+    const back = cover ? 'scale(' + (1 - .05 * cover).toFixed(4) + ')' : '';
+    if (view.style.transform !== back) view.style.transform = back;
+    const dim = cover ? (1 - .55 * cover).toFixed(3) : '';
+    if (layout && layout.style.opacity !== dim) layout.style.opacity = dim;
+  }
   // The sky drifts closer with the camera, so the clouds give the move depth.
   stage.style.setProperty('--glow', glow.toFixed(3));
   if (glow) {
@@ -236,25 +258,35 @@ function update(now) {
   if (Math.abs(raw - Math.round(raw)) * leg < 1.5) raw = Math.round(raw);
   if (!motion() || !inView) {
     view.removeAttribute('data-flying');
-    lastFrame = 0;
+    lastFrame = velocity = 0;
     return draw(Math.min(last, Math.round(raw)));
   }
   // The camera follows the page exactly where the visitor leaves it, so a
   // pause partway through a doorway holds there and scrolling back walks out.
-  const waited = lastFrame ? Math.min(250, now - lastFrame) : 16;
-  const elapsed = Math.min(64, waited);
+  const dt = (lastFrame ? Math.min(64, now - lastFrame) : 16) / 1000;
   const gap = raw - position;
-  if (Math.abs(gap) < .002) {
+  if (Math.abs(gap) < .0012 && Math.abs(velocity) < .012) {
     view.removeAttribute('data-flying');
-    lastFrame = 0;
+    lastFrame = velocity = 0;
     return draw(raw);
   }
   lastFrame = now;
-  // Ease toward the page position, but never lurch: a hard flick of the wheel
-  // is spread over a few more frames instead of jumping the zoom.
-  const step = gap * (1 - Math.exp(-elapsed / 150));
-  const limit = Math.max(.016, (Math.abs(gap) - .6) * .1) * waited / 16;
-  draw(position + Math.max(-limit, Math.min(limit, step)));
+  // A damped spring, so the camera has weight: each notch of the wheel bends
+  // its speed instead of jolting it, and it glides to rest when the page stops.
+  const pull = 2 / SMOOTH, x = pull * dt;
+  const decay = 1 / (1 + x + .48 * x * x + .235 * x * x * x);
+  const reach = TOP_SPEED * SMOOTH;
+  const change = Math.max(-reach, Math.min(reach, position - raw));
+  const aim = position - change;
+  const push = (velocity + pull * change) * dt;
+  velocity = (velocity - pull * push) * decay;
+  let to = aim + (change + push) * decay;
+  // Never swing past where the page is.
+  if ((raw > position) === (to > raw)) {
+    to = raw;
+    velocity = 0;
+  }
+  draw(to);
   requestDraw();
 }
 
@@ -271,6 +303,8 @@ function measure() {
   span = Math.max(last, (tour.offsetHeight - view.offsetHeight) / leg);
   const extra = Math.min(0, innerHeight - top - view.offsetHeight);
   view.style.top = (top + extra) + 'px';
+  // Read the picture boxes with the view at its natural size.
+  view.style.transform = '';
   film?.measure();
   requestDraw();
 }
@@ -390,9 +424,24 @@ import('./island-sky.js?v=1').then(({ mountSky }) => {
 
 // So is the film layer. Without it the same moves play on the images.
 if (places.every(place => place.inside)) {
-  import('./film.js?v=3').then(({ mountFilm }) => {
-    film = mountFilm(view, places.flatMap(place => [place.outside, place.inside]));
+  import('./film.js?v=4').then(({ mountFilm }) => {
+    const art = places.flatMap(place => [place.outside, place.inside]);
+    film = mountFilm(view, art, requestDraw);
     film?.measure();
     requestDraw();
+    // A close-up needs the large artwork. Fetch it one picture at a time while
+    // the page is quiet, so it never arrives in the middle of a move.
+    const later = window.requestIdleCallback || (run => setTimeout(run, 300));
+    const sharpen = i => {
+      if (i >= art.length || !film) return;
+      const next = () => later(() => sharpen(i + 1));
+      if (art[i].sizes === '1480px') return next();
+      art[i].addEventListener('load', next, { once: true });
+      art[i].addEventListener('error', next, { once: true });
+      art[i].sizes = '1480px';
+    };
+    const begin = () => later(() => sharpen(0));
+    if (document.readyState === 'complete') begin();
+    else addEventListener('load', begin, { once: true });
   }).catch(() => {});
 }
