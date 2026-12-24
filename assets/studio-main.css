@@ -335,19 +335,9 @@ h3 { font-size: clamp(24px, 2vw, 32px); letter-spacing: -.054em; line-height: 1.
   .also .line { font-size: 13px; }
   .section-head .line { font-size: 12px; }
 }
-/* Pieces of a page arrive with the scroll and keep drifting while on screen. */
-[data-flow] .flowing { will-change: transform, opacity; }
-/* A line under the header fills as the page is read. */
-.page-progress {
-  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
-  background: var(--vb-orange); transform-origin: 0 50%; transform: scaleX(0);
-}
 /* The script leans each project frame toward the pointer, so it must not be
    eased a second time by the stylesheet. */
 [data-flow] .cover { transition: none; }
-/* The footer waits under the page and its last screen slides off it. */
-[data-reveal] main { position: relative; z-index: 1; background: var(--vb-paper); box-shadow: 0 26px 60px -30px #0009; }
-[data-reveal] .studio-footer { position: sticky; bottom: 0; z-index: 0; }
 /* The header stays with the reader on every main page, as it does on the
    home tour, so the line under it can track the page. */
 @media (min-height: 581px), (orientation: portrait) {

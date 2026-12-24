@@ -84,6 +84,8 @@ function init() {
   function sync() {
     const playing = motionAllowed();
     body.toggleAttribute("data-site-motion", playing);
+    // The scroll motion shared with the main pages reads this switch.
+    document.documentElement.toggleAttribute("data-motion-on", playing);
     if (playing) return;
     routeTransition?.skipTransition();
     body.removeAttribute("data-voxel-enter");
