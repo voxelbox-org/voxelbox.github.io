@@ -140,3 +140,16 @@ dialog.studio-menu {
 @media (prefers-reduced-motion: reduce) {
   .vb-nav a::after, .vb-actions .vb-start { transition: none; }
 }
+
+/* Moving between pages: the bar stays put while the old page softens away
+   and the new one comes into focus, in place of a hard cut. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .studio-header { view-transition-name: studio-bar; }
+  ::view-transition-group(studio-bar) { animation-duration: .01s; z-index: 2; }
+  ::view-transition-group(root) { animation-duration: .36s; }
+  ::view-transition-old(root) { animation: page-leave .16s cubic-bezier(.4, 0, 1, 1) both !important; opacity: 1; }
+  ::view-transition-new(root) { animation: page-arrive .36s cubic-bezier(.16, .7, .2, 1) both !important; }
+}
+@keyframes page-leave { to { opacity: 0; filter: blur(10px); transform: translateY(-12px) scale(.99); } }
+@keyframes page-arrive { from { opacity: 0; filter: blur(12px); transform: translateY(22px) scale(1.012); } }

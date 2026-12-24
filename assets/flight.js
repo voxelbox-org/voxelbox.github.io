@@ -40,6 +40,8 @@ let span = last;
 let frame = 0;
 let inView = true;
 let sky, film;
+// Where the home tour's camera work ends; beyond it the page covers the world.
+const REST = 2.6;
 // What the film layer needs beyond the layers: light and rushing blocks.
 let shot = {};
 
@@ -214,6 +216,9 @@ function draw(value) {
   stage.toggleAttribute('data-film', filmed);
   // The words drift up and soften as they leave, and settle as they return.
   copyStack.style.setProperty('--away', moving ? (1 - clamp(1 - 5 * Math.min(transit, 1 - transit))).toFixed(3) : '0');
+  // Past the last room the next part of the page slides over the world, and
+  // the world eases back to let it.
+  if (home) view.style.setProperty('--cover', clamp((value - REST) / Math.max(.01, span - REST)).toFixed(3));
   // The sky drifts closer with the camera, so the clouds give the move depth.
   stage.style.setProperty('--glow', glow.toFixed(3));
   if (glow) {

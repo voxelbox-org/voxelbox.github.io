@@ -16,7 +16,9 @@ const landed = page => page.waitForFunction(() =>
 async function preview(width, options = {}) {
   const page = await browser.newPage({ baseURL, viewport: { width, height: 850 }, ...options });
   page.setDefaultTimeout(7000);
-  page.on('pageerror', err => failures.push(err.message));
+  // Leaving a page before its arrival transition ends skips that transition.
+  // The browser reports the skip, and it is not a fault in the page.
+  page.on('pageerror', err => err.message === 'Transition was skipped' || failures.push(err.message));
   page.on('response', response => {
     if (response.url().startsWith(baseURL) && response.status() >= 400) failures.push(response.url());
   });

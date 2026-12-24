@@ -318,7 +318,7 @@ def head(title, description, route):
   <link rel="stylesheet" href="/assets/voxel-terrain-chapters-20261129.css?v=baked1">
   <link rel="stylesheet" href="/assets/voxel-terrain-grounded-20261129.css?v=hills1">
 <link rel="stylesheet" href="/assets/voxel-world-fixes-20261204.css?v=polish1">
-<link rel="stylesheet" href="/assets/studio-shell.css?v=2">
+<link rel="stylesheet" href="/assets/studio-shell.css?v=3">
 <link rel="stylesheet" href="/assets/studio-theme-bridge.css?v=3"></head>
 """
 
