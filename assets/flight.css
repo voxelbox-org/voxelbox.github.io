@@ -329,3 +329,27 @@ html:has(.discovery[open]) { overflow: hidden; }
   transform: translateY(calc(var(--away, 0) * -22px));
   filter: blur(calc(var(--away, 0) * 7px));
 }
+
+/* The page below the tour is one sheet that slides up over the pinned world,
+   so the tour ends by being covered, not by a line across the page. */
+.onward { position: relative; z-index: 4; background: var(--vb-paper); }
+.journey[data-tour="home"][data-ready], .journey[data-tour="home"][data-ready] + .onward { --tail: calc(100svh - var(--mast)); }
+.journey[data-tour="home"][data-ready]::after { height: calc(2.6 * var(--leg) + var(--tail)); }
+.journey[data-tour="home"][data-ready] + .onward {
+  margin-top: calc(-1 * var(--tail));
+  border-radius: clamp(20px, 3vw, 44px) clamp(20px, 3vw, 44px) 0 0;
+  box-shadow: 0 -1px 0 #fff, 0 -28px 70px -24px #18191838;
+}
+.journey[data-tour="home"][data-ready] .world-view { border-bottom: 0; }
+[data-motion-on] .journey[data-tour="home"] .world-view {
+  transform-origin: 50% 24%;
+  transform: scale(calc(1 - .05 * var(--cover, 0)));
+}
+[data-motion-on] .journey[data-tour="home"] .flight-layout { opacity: calc(1 - .55 * var(--cover, 0)); }
+/* Pieces of the sheet arrive with the scroll. */
+[data-flow] .onward .flowing {
+  opacity: var(--flow);
+  transform: translate3d(0, calc((1 - var(--flow)) * 64px), 0) scale(calc(.96 + .04 * var(--flow)));
+  filter: blur(calc((1 - var(--flow)) * 10px));
+  will-change: transform, opacity, filter;
+}
