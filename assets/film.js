@@ -1,7 +1,7 @@
 // The film layer redraws the island art on a canvas while the camera moves,
 // so a walk-in can have what a still image cannot: motion blur that follows
-// the scroll speed, light that floods the lens at a doorway, and a bank of
-// cloud that passes between islands. Every effect is a function of the page
+// the scroll speed, and a doorway or window that the next picture is already
+// standing inside, so the camera can travel into it without a cut. Every effect is a function of the page
 // position, so scrolling back plays the shot in reverse. At rest the page
 // shows the ordinary images again and this canvas is empty.
 
@@ -36,6 +36,10 @@ uniform float uBlur;
 uniform float uAlpha;
 uniform float uGain;    // above 1 the picture is overexposed
 uniform float uNight;
+uniform float uIris;    // radius of the opening this layer is seen through
+uniform float uRim;     // light on the edge of that opening
+uniform float uShape;   // width over height of the artwork
+uniform vec4 uBack;     // what fills the opening behind the artwork
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec4 tap(vec2 uv) {
@@ -59,7 +63,13 @@ void main() {
   color = (color - .5) * mix(1., 1.05, uNight) + .5;
   color = mix(vec3(dot(color, vec3(.299, .587, .114))), color, mix(1., 1.19, uNight));
   color = mix(color, vec3(1., .97, .9), clamp(uGain - 1., 0., 1.) * .85) * max(1., uGain * .5 + .5);
-  gl_FragColor = vec4(clamp(color, 0., 1.) * sum.a, sum.a) * uAlpha;
+  vec4 art = vec4(clamp(color, 0., 1.) * sum.a, sum.a);
+  art += vec4(uBack.rgb, 1.) * uBack.a * (1. - art.a);
+  float reach = length((vUv - uFocus) * vec2(uShape, 1.));
+  float opening = 1. - smoothstep(uIris - .09, uIris, reach);
+  float edge = smoothstep(uIris - .2, uIris - .04, reach) * opening;
+  art.rgb += vec3(1., .93, .78) * edge * uRim * .55 * art.a;
+  gl_FragColor = art * opening * uAlpha;
 }`;
 
 const LENS_VERTEX = `
@@ -72,19 +82,10 @@ uniform vec2 uView;
 uniform float uRatio;
 uniform vec2 uLight;
 uniform float uGlow;
-uniform float uCloud;
-uniform float uCloudShift;
 uniform float uTravel;
 uniform float uRush;
 uniform float uNight;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x),
-             mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y);
-}
-float fbm(vec2 p) { return noise(p) * .55 + noise(p * 2.1 + 7.) * .3 + noise(p * 4.3 + 19.) * .15; }
 void over(inout vec4 base, vec3 color, float alpha) {
   base = base * (1. - alpha) + vec4(color * alpha, alpha);
 }
@@ -108,20 +109,6 @@ void main() {
       tone = mix(tone, tone * vec3(.5, .58, .8), uNight);
       over(shot, tone, box * uRush * sin(3.1416 * f) * .7);
     }
-  }
-
-  // A bank of voxel cloud crosses the frame between islands.
-  if (uCloud > .003) {
-    float cell = max(9., reach / 96.);
-    vec2 grid = floor(p / cell);
-    vec2 q = vec2(grid.x, grid.y + floor(uCloudShift * 70.)) * .05;
-    float bank = fbm(q) + (uCloud * 1.28 - .86);
-    float cover = smoothstep(.44, .56, bank);
-    // Thin edges are a little cooler, so the bank has some body.
-    float body = smoothstep(.5, .8, bank);
-    vec3 day = mix(vec3(.93, .955, .98), vec3(1., .995, .985), body);
-    vec3 dusk = mix(vec3(.2, .26, .43), vec3(.13, .17, .31), body);
-    over(shot, mix(day, dusk, uNight), cover);
   }
 
   // Light floods the lens while the camera crosses a threshold.
@@ -291,9 +278,13 @@ export function mountFilm(view, images) {
       gl.uniform1f(layer.at.uScale, pose.scale);
       gl.uniform1f(layer.at.uTurn, (pose.turn || 0) * Math.PI / 180);
       gl.uniform2f(layer.at.uFocus, (pivotX - art[0]) / (art[2] - art[0]), (pivotY - art[1]) / (art[3] - art[1]));
-      gl.uniform1f(layer.at.uBlur, (pose.blur || 0) * (.3 + 1.1 * pace));
+      gl.uniform1f(layer.at.uBlur, (pose.blur || 0) * (.12 + 1.25 * pace));
       gl.uniform1f(layer.at.uAlpha, pose.opacity);
       gl.uniform1f(layer.at.uGain, pose.gain || 1);
+      gl.uniform1f(layer.at.uIris, pose.iris ?? 9);
+      gl.uniform1f(layer.at.uRim, pose.rim || 0);
+      gl.uniform1f(layer.at.uShape, (art[2] - art[0]) * box[2] / ((art[3] - art[1]) * box[3]));
+      gl.uniform4f(layer.at.uBack, ...(pose.back || [0, 0, 0]), pose.back ? pose.backing : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });
 
@@ -302,8 +293,6 @@ export function mountFilm(view, images) {
     gl.uniform1f(lens.at.uRatio, ratio);
     gl.uniform2f(lens.at.uLight, lightX, lightY);
     gl.uniform1f(lens.at.uGlow, shot.glow);
-    gl.uniform1f(lens.at.uCloud, shot.cloud);
-    gl.uniform1f(lens.at.uCloudShift, shot.drift);
     gl.uniform1f(lens.at.uTravel, shot.travel);
     gl.uniform1f(lens.at.uRush, shot.rush);
     gl.uniform1f(lens.at.uNight, shot.night ? 1 : 0);
