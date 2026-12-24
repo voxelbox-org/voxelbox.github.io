@@ -113,6 +113,10 @@ try {
     await traveler.locator('.island:not([inert]) .landing').click();
     await traveler.waitForURL(baseURL + island);
     await traveler.locator('.world-view[data-night]').waitFor();
+    // The page transition swallows clicks until it has finished.
+    await traveler.waitForFunction(() => {
+      try { return !document.documentElement.matches(':active-view-transition'); } catch { return true; }
+    });
     await traveler.locator('.pin[data-go="1"]').click();
     for (const room of [1, 2]) {
       await visit(room);

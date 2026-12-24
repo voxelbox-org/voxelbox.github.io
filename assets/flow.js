@@ -10,6 +10,10 @@ const PIECES = '.section-head, .project, .also, .detail, .desk, .clip, .chart, .
   // The same on the case studies, the server guides and the other inner pages.
   + '.sec-head, .card, .fact, .cs-prose, .mod, .server-card, .cs, .panel, .step, .cta';
 const PICTURES = '.desk, .clip, .chart, .photo';
+// Cards that open something answer the pointer too, more gently than pictures.
+const CARDS = '.server-card, a.cs, a.card';
+// The top of a page sinks back and dims as the reader moves past it.
+const OPENING = '.intro, .welcome, .page-hero > .wrap, .inner-hero, .cs-hero-content';
 // A piece inside another piece rides along with it and is not moved twice.
 const pieces = sheet ? [...sheet.querySelectorAll(PIECES)]
   .filter(el => !el.parentElement.closest(PIECES))
@@ -23,16 +27,16 @@ let frame = 0, last = 0, height = 0, room = 1;
 // Things that lean toward the pointer: the pictures that are pieces in their
 // own right, and the frame inside each project card.
 const leans = [];
-function leaning(el, piece) {
-  const lean = { el, piece, x: 0, y: 0, lift: 0, toX: 0, toY: 0, toLift: 0, set: '' };
+function leaning(el, piece, strength = 1, rise = 0) {
+  const lean = { el, piece, rise, x: 0, y: 0, lift: 0, toX: 0, toY: 0, toLift: 0, set: '' };
   leans.push(lean);
   if (piece) piece.lean = lean;
   const host = piece ? el : el.closest('a') || el;
   host.addEventListener('pointermove', event => {
     if (!pointer.matches || !motion() || event.pointerType === 'touch') return;
     const box = el.getBoundingClientRect();
-    lean.toY = ((event.clientX - box.left) / box.width - .5) * 7;
-    lean.toX = (.5 - (event.clientY - box.top) / box.height) * 6;
+    lean.toY = ((event.clientX - box.left) / box.width - .5) * 7 * strength;
+    lean.toX = (.5 - (event.clientY - box.top) / box.height) * 6 * strength;
     lean.toLift = 1;
     request();
   });
@@ -48,6 +52,9 @@ const bars = sheet ? [...sheet.querySelectorAll('.chart label')].map(label => {
   const meter = label.querySelector('meter'), figure = label.querySelector('b');
   return meter && figure ? { meter, figure, full: meter.value, text: figure.textContent, piece: pieces.find(piece => piece.el.contains(meter)) } : null;
 }).filter(Boolean) : [];
+
+const opening = sheet && !sheet.matches('.onward') ? sheet.querySelector(OPENING) : null;
+const lead = { end: 0, set: '' };
 
 const header = document.querySelector('.studio-header');
 const progress = document.createElement('i');
@@ -82,6 +89,12 @@ function measure() {
     piece.depth = el.matches(PICTURES) ? -.075 : el.matches('.detail') ? .04
       : el.matches('.project') ? [0, -.055, .035][place % 3] : 0;
     if (narrow) piece.depth = el.matches('.project') ? 0 : piece.depth * .45;
+  }
+  if (opening) {
+    let top = 0;
+    for (let el = opening; el; el = el.offsetParent) top += el.offsetTop;
+    // Only an opening that starts on the first screen takes part.
+    lead.end = top < height * .6 ? top + opening.offsetHeight : 0;
   }
   // The footer waits under the page and is uncovered by its last screen, as
   // long as it fits on the screen whole and the page above is wide enough to
@@ -118,6 +131,7 @@ function update(now) {
       bar.figure.textContent = bar.text;
     }
     progress.style.transform = '';
+    if (lead.set) opening.style.opacity = opening.style.translate = lead.set = '';
     return;
   }
   document.documentElement.setAttribute('data-flow', '');
@@ -157,14 +171,15 @@ function update(now) {
     const near = piece.top + piece.tall > y - 160 && piece.top < y + height + 160;
     const lean = piece.lean;
     const drift = near && piece.depth ? Math.max(-56, Math.min(56, (piece.top + piece.tall / 2 - y - height / 2) * piece.depth)) : 0;
-    const leaned = lean && (lean.x || lean.y);
+    const rise = lean ? lean.rise * lean.lift : 0;
+    const leaned = lean && (lean.x || lean.y || rise);
     if (piece.now >= 1 && !drift && !leaned) {
       still(piece);
       continue;
     }
     // Opacity and position only: neither makes the browser repaint.
     const fade = piece.now >= 1 ? '' : piece.now.toFixed(3);
-    const set = 'translate3d(0,' + ((1 - piece.now) * 44 + drift).toFixed(1) + 'px,0)' + (leaned ? ' ' + tilt(lean) : '');
+    const set = 'translate3d(0,' + ((1 - piece.now) * 44 + drift - rise).toFixed(1) + 'px,0)' + (leaned ? ' ' + tilt(lean) : '');
     if (set + fade === piece.set) continue;
     piece.set = set + fade;
     piece.el.classList.add('flowing');
@@ -178,6 +193,16 @@ function update(now) {
     if (bar.meter.value === value) continue;
     bar.meter.value = value;
     bar.figure.textContent = grown >= 1 ? bar.text : value.toFixed(1) + '%';
+  }
+
+  if (lead.end) {
+    const gone = clamp(y / lead.end);
+    // Moved with translate, which the older pages' styles leave alone.
+    const set = gone ? '0 ' + (Math.min(y, lead.end) * .16).toFixed(1) + 'px' : '';
+    if (set !== lead.set) {
+      opening.style.translate = lead.set = set;
+      opening.style.opacity = gone ? (1 - ease(gone) * .85).toFixed(3) : '';
+    }
   }
 
   progress.style.transform = 'scaleX(' + clamp(y / room).toFixed(4) + ')';
@@ -255,7 +280,10 @@ function prime() {
 // A page with no pieces to move still gets the line and the footer.
 if (sheet) {
   header?.append(progress);
-  for (const piece of pieces) if (piece.el.matches(PICTURES)) leaning(piece.el, piece);
+  for (const piece of pieces) {
+    if (piece.el.matches(PICTURES)) leaning(piece.el, piece);
+    else if (piece.el.matches(CARDS)) leaning(piece.el, piece, .3, 5);
+  }
   sheet.querySelectorAll('.cover').forEach(el => leaning(el));
   // Start where the page already is, so nothing sweeps in on load.
   measure();
