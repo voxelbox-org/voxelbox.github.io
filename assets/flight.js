@@ -27,7 +27,7 @@ const places = stops.map(stop => {
 const copyStack = tour.querySelector('.copy-stack');
 // Share of one leg spent on each part of a walk-in: rest outside, walk in,
 // rest inside, then fly to the next island.
-const WALK_IN = .1, INSIDE = .52, WALK_OUT = .66;
+const WALK_IN = .07, INSIDE = .5, WALK_OUT = .63;
 
 let current = -1;
 let position = 0;
@@ -37,7 +37,9 @@ let leg = 1;
 let span = last;
 let frame = 0;
 let inView = true;
-let sky;
+let sky, film;
+// What the film layer needs beyond the layers: light, cloud and rushing blocks.
+let shot = {};
 
 // The pill names the island, or the room once the camera is inside it.
 let named = '';
@@ -77,32 +79,69 @@ function select(index) {
 }
 
 // One layer of the scene: where it sits, how large it is and how solid.
-function pose(layers, el, x, y, scale, opacity, pivot) {
-  layers.set(el, { x, y, scale, opacity, pivot });
+// The film layer also reads the extras: turn, blur, gain and lead.
+function pose(layers, el, x, y, scale, opacity, extra) {
+  layers.set(el, { x, y, scale, opacity, ...extra });
 }
+const bell = (n, rise, peak, fade, end) => ease(clamp((n - rise) / (peak - rise))) * (1 - ease(clamp((n - fade) / (end - fade))));
+const settle = n => 1 - Math.pow(1 - n, 3);
 
-// Move through a doorway. The outer view grows around its door while the
-// room behind it opens up from the same point on screen.
+// Move through a doorway in one shot. The camera pushes at the door until
+// its light floods the frame, and the room resolves out of that light.
 function enter(layers, from, to, door, n) {
   // A close-up needs the large artwork; ask for it once the walk begins.
+  if (from.sizes !== '1480px') from.sizes = '1480px';
+  const e = ease(n);
+  const dx = 50 - door.x, dy = 50 - door.y;
+  glow = bell(n, .32, .54, .56, .8);
+  glowX = door.x + dx * e;
+  glowY = door.y + dy * e;
+  shot.light = from;
+  shot.rush = bell(n, .04, .3, .36, .6);
+  const arc = Math.sin(Math.PI * e);
+  if (n < .78) pose(layers, from, dx * e, dy * e, Math.pow(7.5, e), 1 - clamp((n - .56) / .2), {
+    pivot: door.x + '% ' + door.y + '%', px: door.x / 100, py: door.y / 100,
+    turn: -1.8 * arc, blur: .05 + .2 * arc, lead: e, gain: 1 + 1.1 * clamp((n - .34) / .3),
+  });
+  if (n > .5) {
+    const k = clamp((n - .5) / .5), near = settle(k);
+    pose(layers, to, 0, 0, mix(.5, 1, near), clamp((n - .5) / .14), {
+      turn: 1.4 * (1 - near), blur: .32 * (1 - k) * (1 - k), lead: 1 - ease(k), gain: 1 + 1.3 * Math.pow(1 - k, 2.2),
+    });
+  }
+}
+
+// Pass from one stop to the next on a tour page. The view grows around its
+// door while the next stop opens up from the same point on screen.
+function pass(layers, from, to, door, n) {
+  // A close-up needs the large artwork; ask for it once the move begins.
   const art = from.matches('img') ? from : from.querySelector('img');
   if (art.sizes !== '1480px') art.sizes = '1480px';
   const e = ease(n);
   const dx = 50 - door.x, dy = 50 - door.y;
-  // Light spills from the doorway as the camera crosses the threshold.
   glow = Math.sin(Math.PI * clamp((n - .2) / .5));
   glowX = door.x + dx * e;
   glowY = door.y + dy * e;
-  pose(layers, from, dx * e, dy * e, Math.pow(5, n), 1 - clamp((n - .5) / .38), door.x + '% ' + door.y + '%');
+  pose(layers, from, dx * e, dy * e, Math.pow(5, n), 1 - clamp((n - .5) / .38), { pivot: door.x + '% ' + door.y + '%' });
   const open = ease(clamp((n - .22) / .78));
   pose(layers, to, -dx * (1 - e), -dy * (1 - e), mix(.14, 1, open), clamp((n - .3) / .32));
 }
 
-// Leave a room for the next island, which rises out of the distance.
+// Leave a room for the next island. The camera lifts away, a bank of cloud
+// crosses the frame, and the next island comes up through it.
 function leave(layers, from, to, n, side) {
   const e = ease(n);
-  pose(layers, from, 0, -6 * e, Math.pow(1.9, n), 1 - clamp((n - .12) / .5));
-  pose(layers, to, side * 10 * (1 - e), 20 * (1 - e), mix(.45, 1, e), clamp((n - .28) / .45));
+  shot.cloud = bell(n, .1, .42, .48, .8);
+  shot.drift = n;
+  if (n < .56) pose(layers, from, -side * 5 * e, 62 * e * e, mix(1, .46, e), 1 - clamp((n - .2) / .3), {
+    turn: side * 3.5 * e, blur: .22 * Math.sin(Math.PI * clamp(n / .56)),
+  });
+  if (n > .4) {
+    const k = clamp((n - .4) / .6), near = settle(k);
+    pose(layers, to, side * 9 * (1 - near), 26 * (1 - near), mix(.34, 1, near), clamp((n - .44) / .2), {
+      turn: -side * 3 * (1 - near), blur: .2 * (1 - k) * (1 - k),
+    });
+  }
 }
 
 let glow = 0, glowX = 50, glowY = 50;
@@ -111,6 +150,7 @@ const skyCanvas = view.querySelector('.sky');
 function draw(value) {
   position = value;
   glow = 0;
+  shot = { light: null, rush: 0, cloud: 0, drift: 0 };
   // How far inside the camera is: 0 out in the open, 1 standing in a room.
   let depth = 0;
   const index = Math.min(last, Math.floor(value));
@@ -140,7 +180,7 @@ function draw(value) {
     flight = index + transit;
     if (transit <= 0) pose(layers, here.outside, 0, 0, 1, 1);
     else if (transit >= 1) pose(layers, there.outside, 0, 0, 1, 1);
-    else enter(layers, here.outside, there.outside, here, transit);
+    else pass(layers, here.outside, there.outside, here, transit);
   }
 
   const moving = transit > .01 && transit < .99;
@@ -162,10 +202,20 @@ function draw(value) {
       if (!layer) continue;
       const still = layer.scale === 1 && !layer.x && !layer.y;
       el.style.transformOrigin = layer.pivot || '';
-      el.style.transform = still ? '' : 'translate3d(' + layer.x + '%, ' + layer.y + '%, 0) scale(' + layer.scale + ')';
+      el.style.transform = still ? '' : 'translate3d(' + layer.x + '%, ' + layer.y + '%, 0) scale(' + layer.scale + ')' +
+        (layer.turn ? ' rotate(' + layer.turn.toFixed(2) + 'deg)' : '');
       el.style.opacity = layer.opacity >= 1 ? '' : String(layer.opacity);
     }
   });
+  // While the camera moves, the film layer draws the shot and the page's own
+  // images step aside. At rest, or without the film, the images show as usual.
+  const filmed = moving && motion() && !!film?.render({
+    ...shot, layers: [...layers], at: value, travel: transit, glow, night: view.hasAttribute('data-night'),
+  });
+  if (!filmed) film?.clear();
+  stage.toggleAttribute('data-film', filmed);
+  // The words drift up and soften as they leave, and settle as they return.
+  copyStack.style.setProperty('--away', moving ? (1 - clamp(1 - 5 * Math.min(transit, 1 - transit))).toFixed(3) : '0');
   // The sky drifts closer with the camera, so the clouds give the move depth.
   stage.style.setProperty('--glow', glow.toFixed(3));
   if (glow) {
@@ -199,7 +249,7 @@ function update(now) {
   lastFrame = now;
   // Ease toward the page position, but never lurch: a hard flick of the wheel
   // is spread over a few more frames instead of jumping the zoom.
-  const step = gap * (1 - Math.exp(-elapsed / 130));
+  const step = gap * (1 - Math.exp(-elapsed / 150));
   const limit = Math.max(.016, (Math.abs(gap) - .6) * .1) * waited / 16;
   draw(position + Math.max(-limit, Math.min(limit, step)));
   requestDraw();
@@ -218,6 +268,7 @@ function measure() {
   span = Math.max(last, (tour.offsetHeight - view.offsetHeight) / leg);
   const extra = Math.min(0, innerHeight - top - view.offsetHeight);
   view.style.top = (top + extra) + 'px';
+  film?.measure();
   requestDraw();
 }
 
@@ -333,3 +384,12 @@ import('./island-sky.js?v=1').then(({ mountSky }) => {
   sky = mountSky(view.querySelector('.sky'));
   requestDraw();
 }).catch(() => {});
+
+// So is the film layer. Without it the same moves play on the images.
+if (places.every(place => place.inside)) {
+  import('./film.js?v=1').then(({ mountFilm }) => {
+    film = mountFilm(view, places.flatMap(place => [place.outside, place.inside]));
+    film?.measure();
+    requestDraw();
+  }).catch(() => {});
+}
