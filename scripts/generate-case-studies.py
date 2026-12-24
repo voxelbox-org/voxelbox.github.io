@@ -308,7 +308,7 @@ def head(title, description, route):
   <link rel="stylesheet" href="/assets/glass-case-studies-20261128.css?v=layouts20261128">
   <link rel="stylesheet" href="/assets/voxelbox-site-motion.css?v=world1">
   <link rel="stylesheet" href="/assets/css/voxelbox-detail-motion.css?v=1">
-  <script type="module" src="/assets/voxelbox-site-motion.js?v=world2"></script><script type="module" src="/assets/flow.js?v=6"></script>
+  <script type="module" src="/assets/voxelbox-site-motion.js?v=world2"></script><script type="module" src="/assets/flow.js?v=7"></script>
   <link rel="stylesheet" href="/assets/voxel-terrain-site-20261128.css?v=smooth1">
   <link rel="stylesheet" href="/assets/voxel-world-pages-20261129.css?v=panorama1">
   <link rel="stylesheet" href="/assets/voxel-landmarks-20261129.css">
