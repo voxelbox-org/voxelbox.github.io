@@ -9,7 +9,9 @@
 .city-intro h1 span, .city-outro h2 span { color: var(--vb-orange); }
 .city-intro p:not(.eyebrow), .city-outro p { font-size: 19px; line-height: 1.55; max-width: 520px; margin: 0 0 22px; }
 .city-outro { margin-top: 30px; }
-.city-outro .actions { gap: 26px; flex-wrap: wrap; }
+.city-outro .actions, .city-intro .actions { gap: 26px; flex-wrap: wrap; }
+.city-more { font-size: 15px !important; margin-top: 22px !important; }
+.city-more a { text-decoration: underline; text-underline-offset: 4px; }
 .stop { background: #fff; border: 1px solid var(--vb-line); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; }
 .stop img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; background: #ecebe4; }
 .stop > div { padding: 26px 28px 30px; display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
@@ -58,6 +60,12 @@
 }
 .city-night:hover { background: var(--vb-black); color: #fff; }
 
+/* A soft wash of sky behind the words keeps them readable over the rooftops. */
+.city[data-live] :is(.city-intro, .city-outro)::before {
+  content: ""; position: absolute; inset: -90px -160px -90px -220px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, #faf9f6f2 40%, #faf9f600);
+}
+.city[data-dark] :is(.city-intro, .city-outro)::before { background: radial-gradient(closest-side, #0e1019e6 40%, #0e101900); }
 /* After dark the words on the open sky turn light. */
 .city[data-dark] :is(.city-intro, .city-outro) { color: #f4f2ea; }
 .city[data-dark] .city-outro .line { color: #f4f2ea; }
@@ -77,7 +85,7 @@
   .city[data-live] .stop h2 { font-size: 24px; margin-bottom: 6px; }
   .city[data-live] .stop p:not(.eyebrow) { font-size: 14px; line-height: 1.45; margin-bottom: 12px; }
   .city[data-live] .stop .pill { padding: 10px 16px; min-height: 0; font-size: 14px; gap: 10px; }
-  .city[data-live] .city-route { left: 2px; }
+  .city[data-live] .city-route { left: auto; right: 2px; top: 38%; }
   .city-route span { display: none; }
   .city[data-live] .city-night { right: 14px; top: 12px; padding: 8px 12px; }
   .city-tag { font-size: 11px; padding: 6px 9px 6px 8px; }

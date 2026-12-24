@@ -21,8 +21,8 @@
   <script type="module" src="/assets/engine-20261030.js?v=contact1"></script>
   <script type="module" src="/assets/studio-main.js?v=2"></script>
   <script type="module" src="/assets/official-showcase-status-20261108.js"></script>
-  <link rel="stylesheet" href="/assets/flight.css?v=9">
-  <script type="module" src="/assets/flight.js?v=10"></script>
+  <link rel="stylesheet" href="/assets/city.css?v=2">
+  <script type="module" src="/assets/city.js?v=2"></script>
   <script type="module" src="/assets/flow.js?v=8"></script>
 </head>
 <body data-route="home">
@@ -77,72 +77,90 @@
   </div>
 </dialog>
 <main id="main" tabindex="-1">
-<section class="journey" data-tour="home" id="begin" aria-label="VoxelBox islands">
-  <span class="waymark" aria-hidden="true" id="studio-island" style="--stop:0"></span>
-  <span class="waymark" aria-hidden="true" id="automation-lab" style="--stop:1"></span>
-  <span class="waymark" aria-hidden="true" id="arcade" style="--stop:2"></span>
-  <div class="world-view" data-theme="studio">
-    <canvas class="sky" aria-hidden="true"></canvas>
-    <div class="vb-frame flight-layout">
-      <div class="copy-stack">
-      <div class="pitch">
+<section class="city" id="begin" aria-label="The VoxelBox city">
+  <span id="studio-island"></span><span id="automation-lab"></span><span id="arcade"></span>
+  <div class="city-view">
+    <canvas aria-hidden="true"></canvas>
+    <div class="city-tags" aria-hidden="true"></div>
+    <nav class="city-route" aria-label="Buildings"></nav>
+    <button class="city-night" type="button" aria-pressed="false">Night</button>
+    <div class="city-intro">
       <p class="eyebrow">Independent digital studio</p>
       <h1 id="opening-title">We build<br>digital worlds<span>.</span></h1>
-      <p class="lead">We’re VoxelBox, a Maryland studio creating websites, AI tools, and original games.</p>
-      <div class="actions">
-        <a class="pill orange" href="#design">Explore our work <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
-      </div></div>
-      <div class="pitch" hidden>
-        <p class="eyebrow">AI tools &amp; research</p>
-        <h2>Automation<br>Lab<span>.</span></h2>
-        <p class="lead">Visit the control room to try our AI tools, then head up to the observatory to explore our quantum experiments.</p>
-        <div class="actions"><a class="pill orange" href="/automation-lab">Enter the lab <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="pill outline" href="/studio-beta">Studio AI <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
-      </div>
-      <div class="pitch" hidden>
-        <p class="eyebrow">Original games</p>
-        <h2>The<br>Arcade<span>.</span></h2>
-        <p class="lead">Step through the castle gates to meet your party in Lanternmarch, then try a browser game in the arcade hall.</p>
-        <div class="actions"><a class="pill orange" href="/arcade">Enter the arcade <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="pill outline" href="/games">All games <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
-      </div>
-      </div>
-      <div class="islands" role="region" aria-label="VoxelBox islands" aria-roledescription="carousel">
-        <div class="stage">
-        <div class="island" data-label="Studio Island" data-room="Design Loft" data-door="52 41" data-exit="28 47" data-theme="studio">
-          <a class="landing" href="/studio-island" aria-label="Enter Studio Island" draggable="false"><img class="outside" src="/assets/island-workshop-768.webp" srcset="/assets/island-workshop-768.webp 768w, /assets/island-workshop-1480.webp 1480w" sizes="(max-width: 760px) 92vw, (max-width: 1500px) 48vw, 720px" width="1480" height="1057" alt="A sunlit studio above a turquoise waterfall, with an orange roof and a forest." fetchpriority="high" decoding="async"><img class="inside" src="/assets/room-design-loft-768.webp" srcset="/assets/room-design-loft-768.webp 768w, /assets/room-design-loft-1480.webp 1480w" sizes="(max-width: 760px) 92vw, (max-width: 1500px) 48vw, 720px" width="1480" height="1020" alt="" fetchpriority="low" decoding="async"></a>
-
-        </div>
-        <div class="island" data-label="Automation Lab" data-room="Control Room" data-door="52 43" data-exit="52 35" data-theme="lab" hidden>
-          <a class="landing" href="/automation-lab" aria-label="Enter Automation Lab" draggable="false"><img class="outside" src="/assets/island-lab-768.webp" srcset="/assets/island-lab-768.webp 768w, /assets/island-lab-1480.webp 1480w" sizes="(max-width: 760px) 92vw, (max-width: 1500px) 48vw, 720px" width="1480" height="987" alt="A bright observatory above a cliff, with a teal dome and orange radio antenna." fetchpriority="low" decoding="async"><img class="inside" src="/assets/room-control-room-768.webp" srcset="/assets/room-control-room-768.webp 768w, /assets/room-control-room-1480.webp 1480w" sizes="(max-width: 760px) 92vw, (max-width: 1500px) 48vw, 720px" width="1480" height="987" alt="" fetchpriority="low" decoding="async"></a>
-
-        </div>
-        <div class="island" data-label="The Arcade" data-room="Courtyard" data-door="51 50" data-theme="arcade" hidden>
-          <a class="landing" href="/arcade" aria-label="Enter The Arcade" draggable="false"><img class="outside" src="/assets/island-arcade-768.webp" srcset="/assets/island-arcade-768.webp 768w, /assets/island-arcade-1480.webp 1480w" sizes="(max-width: 760px) 92vw, (max-width: 1500px) 48vw, 720px" width="1480" height="987" alt="A voxel castle with purple flags, glowing lanterns, and autumn trees." fetchpriority="low" decoding="async"><img class="inside" src="/assets/room-courtyard-768.webp" srcset="/assets/room-courtyard-768.webp 768w, /assets/room-courtyard-1480.webp 1480w" sizes="(max-width: 760px) 92vw, (max-width: 1500px) 48vw, 720px" width="1480" height="987" alt="" fetchpriority="low" decoding="async"></a>
-
-        </div>
-        </div>
-        <div class="controls" hidden>
-          <button type="button" aria-label="Previous island"><svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-          <a class="entry" href="/studio-island" aria-live="polite" aria-atomic="true"><span><b>01</b> Studio Island</span><svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-          <button type="button" aria-label="Next island"><svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-        </div>
-      </div>
+      <p>We’re VoxelBox, a Maryland studio creating websites, AI tools, and original games. Each project has a building in this city.</p>
+      <div class="actions"><a class="pill orange" href="#design">Explore our work <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      <p class="city-hint" aria-hidden="true">Scroll to walk the streets</p>
     </div>
-    <div class="vb-frame compass" hidden>
-      <a class="prompt" href="#automation-lab" data-end="design">
-        <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6m-7 5 7 7 7-7M12 9v12"/></svg><span>Scroll to explore</span>
-      </a>
-      <nav class="route-line" aria-label="Tour stops">
-        <a class="waypoint" data-go="0" href="#studio-island" aria-current="step"><span>Studio Island</span></a>
-        <a class="waypoint" data-go="1" href="#automation-lab"><span>Automation Lab</span></a>
-        <a class="waypoint" data-go="2" href="#arcade"><span>The Arcade</span></a>
-      </nav>
-      <div class="flight-options">
-        <button type="button" class="night-switch" aria-label="Night sky" title="Night sky" aria-pressed="false"><svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A9.2 9.2 0 0 1 9.5 3.6 9 9 0 1 0 20.5 14.5Z"/></svg><svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m17-7-1.5 1.5m-11 11L5 19M19 19l-1.5-1.5m-11-11L5 5m12 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button>
-        <button type="button" class="motion-switch" aria-label="Pause motion" title="Pause motion" hidden><svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg><svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l13 8-13 8Z"/></svg></button>
+    <article class="stop" data-site="studio" id="city-studio">
+      <img src="/assets/cover-studio.webp" alt="" width="900" height="600" loading="lazy" decoding="async">
+      <div>
+        <p class="eyebrow">Windows AI workbench</p>
+        <h2>VoxelBox Studio</h2>
+        <p>A desktop app that pairs a coding and research assistant with your own project folders.</p>
+        <a class="pill orange" href="/studio-beta">See the beta <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
+    </article>
+    <article class="stop" data-site="nadir" id="city-nadir">
+      <img src="/assets/cover-nadir.webp" alt="" width="900" height="600" loading="lazy" decoding="async">
+      <div>
+        <p class="eyebrow">Interactive website</p>
+        <h2>NADIR</h2>
+        <p>A scroll-driven descent alongside a fictional deep-sea probe, built entirely in the browser.</p>
+        <a class="pill orange" href="/work/nadir">See the project <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </article>
+    <article class="stop" data-site="lanternmarch" id="city-lanternmarch">
+      <img src="/assets/cover-lanternmarch.webp" alt="" width="900" height="600" loading="lazy" decoding="async">
+      <div>
+        <p class="eyebrow">Co-op fantasy game</p>
+        <h2>Lanternmarch</h2>
+        <p>Our co-op fantasy game, made to be played with friends.</p>
+        <a class="pill orange" href="https://lanternmarch.com/">Visit Lanternmarch <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </article>
+    <article class="stop" data-site="commonground" id="city-commonground">
+      <img src="/assets/work-commonground-736w.webp" alt="" width="1104" height="736" loading="lazy" decoding="async">
+      <div>
+        <p class="eyebrow">Multiplayer city builder</p>
+        <h2>CommonGround</h2>
+        <p>A city builder where everyone shares one map and builds it together.</p>
+        <a class="pill orange" href="/work/commonground">See the project <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </article>
+    <article class="stop" data-site="cretaceous" id="city-cretaceous">
+      <img src="/assets/work-cretaceous-736w.webp" alt="" width="1104" height="736" loading="lazy" decoding="async">
+      <div>
+        <p class="eyebrow">Co-op dinosaur park tycoon</p>
+        <h2>Cretaceous Co.</h2>
+        <p>A tycoon game where friends build and run a dinosaur park together.</p>
+        <a class="pill orange" href="/work/cretaceous">See the project <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </article>
+    <article class="stop" data-site="servers" id="city-servers">
+      <img src="/assets/island-arcade-768.webp" alt="" width="768" height="549" loading="lazy" decoding="async">
+      <div>
+        <p class="eyebrow">Community servers</p>
+        <h2>Game servers</h2>
+        <p>Worlds we host for our communities, each with a guide to get you in.</p>
+        <a class="pill orange" href="/servers">Browse the servers <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </article>
+    <article class="stop" data-site="quantum" id="city-quantum">
+      <img src="/assets/island-lab-768.webp" alt="" width="768" height="549" loading="lazy" decoding="async">
+      <div>
+        <p class="eyebrow">Study site</p>
+        <h2>Quantum Lab</h2>
+        <p>A hands-on place to find out what two qubits can tell us.</p>
+        <a class="pill orange" href="/quantum-lab">Open the lab <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </article>
+    <div class="city-outro">
+      <h2>There’s room for one more block<span>.</span></h2>
+      <p>Tell us what you’d like to see built next.</p>
+      <div class="actions"><a class="pill orange" href="/contact">Contact us <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="line" href="/work">All our work <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      <p class="city-more">Or visit the islands: <a href="/studio-island">Studio Island</a>, <a href="/automation-lab">Automation Lab</a>, <a href="/arcade">The Arcade</a></p>
     </div>
   </div>
-  <div class="vb-frame unassisted"><a class="line" href="/studio-island">Studio Island <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="line" href="/automation-lab">Automation Lab <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="line" href="/arcade">The Arcade <svg class="vb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
 </section>
 
 <div class="onward">

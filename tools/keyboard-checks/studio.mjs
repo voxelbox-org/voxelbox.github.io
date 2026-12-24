@@ -8,11 +8,6 @@ const routes = ['/', '/home', ...islands, '/games', '/work', '/about', '/contact
 const browser = await (process.env.WEBKIT ? webkit : chromium).launch();
 const failures = [];
 
-// Buttons, keys and swipes fly the camera to the next stop; wait for it to land.
-const landed = page => page.waitForFunction(() =>
-  !document.querySelector('.world-view').hasAttribute('data-flying') &&
-  document.querySelectorAll('.island:not([hidden])').length === 1);
-
 async function preview(width, options = {}) {
   const page = await browser.newPage({ baseURL, viewport: { width, height: 850 }, ...options });
   page.setDefaultTimeout(7000);
@@ -68,15 +63,9 @@ try {
     await page.goto('/');
     assert.ok(await page.locator('.feed-note').isVisible());
     assert.ok(await page.locator('[data-motion]').isHidden());
-    await page.locator('[aria-label="Next island"]').click();
-    await landed(page);
-    await page.locator('[aria-label="Next island"]').press('ArrowRight');
-    await landed(page);
-    await page.waitForFunction(() => document.querySelector('.island:not([inert]) img')?.naturalWidth > 0);
-    assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'The Arcade');
-    await page.locator('[aria-label="Next island"]').press('ArrowRight');
-    await landed(page);
-    assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'Studio Island');
+    // With reduced motion the city is a plain list of its project cards.
+    assert.ok(await page.locator('.city canvas').isHidden());
+    assert.equal(await page.locator('.city .stop:visible').count(), 7);
     await page.locator('.menu-toggle').click();
     await page.locator('dialog a[href="#systems"]').click();
     assert.ok(page.url().endsWith('#systems'));
@@ -107,10 +96,17 @@ try {
   };
   let discoveries = 0;
   for (const [index, island] of islands.entries()) {
+    // The home page leads to each island by name, at the end of the city walk.
     await traveler.goto('/');
-    await visit(index);
-    if (index === 0) await traveler.locator('.night-switch').click();
-    await traveler.locator('.island:not([inert]) .landing').click();
+    // The islands keep the night sky for the rest of the visit once it is chosen.
+    if (index === 0) await traveler.evaluate(() => sessionStorage.setItem('voxelbox-night', 'true'));
+    await traveler.evaluate(() => {
+      const city = document.querySelector('.city');
+      scrollTo(0, city.offsetTop + city.offsetHeight - innerHeight);
+    });
+    // Without the live city the closing words are simply on the page.
+    await traveler.waitForFunction(() => !document.querySelector('.city-outro').inert);
+    await traveler.locator('.city-more a[href="' + island + '"]').click();
     await traveler.waitForURL(baseURL + island);
     await traveler.locator('.world-view[data-night]').waitFor();
     // The page transition swallows clicks until it has finished.
@@ -146,20 +142,27 @@ try {
   await page.goto('/');
   await page.locator('[data-world-status=paladise][data-state=online]').waitFor();
   assert.match(await page.locator('[data-world-status=paladise]').innerText(), /2 players/);
-  const bounds = await page.locator('.stage').boundingBox();
-  await page.mouse.move(bounds.x + 250, bounds.y + 100);
-  await page.mouse.down();
-  await page.mouse.move(bounds.x + 80, bounds.y + 110, { steps: 5 });
-  await page.mouse.up();
-  await landed(page);
-  assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'Automation Lab');
-  await page.locator('[aria-label="Previous island"]').click();
-  await landed(page);
-  assert.equal(await page.locator('.island:visible').getAttribute('data-label'), 'Studio Island');
+  // Where the browser can draw it, the city is live: a marker walks the
+  // camera to its building and that project's card opens.
+  if (await page.locator('.city[data-live]').count()) {
+    await page.locator('.city-route button').nth(2).click();
+    await page.waitForFunction(() => document.querySelector('#city-lanternmarch').inert === false);
+    assert.equal(await page.locator('.city .stop:not([inert])').count(), 1);
+    assert.ok(await page.locator('#city-lanternmarch a').isVisible());
+    await page.locator('.city-night').click();
+    assert.equal(await page.locator('.city-night').getAttribute('aria-pressed'), 'true');
+    console.log('City walk passed');
+  } else {
+    assert.equal(await page.locator('.city .stop:visible').count(), 7);
+    console.log('WebGL unavailable, city listed');
+  }
+  await page.evaluate(() => scrollTo(0, 0));
   await page.locator('.menu-toggle').click();
   await page.locator('[data-motion]').click();
   await page.reload();
   assert.equal(await page.locator('html').getAttribute('data-motion-on'), null);
+  assert.equal(await page.locator('.city[data-live]').count(), 0);
+  assert.equal(await page.locator('.city .stop:visible').count(), 7);
   if (await page.locator('[data-watch]').isVisible()) {
     await page.locator('[data-watch]').click();
     await page.waitForFunction(() => document.querySelector('video').currentTime > 0);
@@ -173,7 +176,7 @@ try {
   const staticPage = await preview(390, { javaScriptEnabled: false });
   await staticPage.goto('/');
   assert.ok(await staticPage.locator('.vb-nav').isVisible());
-  assert.equal(await staticPage.locator('.island:visible').count(), 1);
+  assert.equal(await staticPage.locator('.city .stop:visible').count(), 7);
   for (const island of islands) {
     await staticPage.goto(island);
     assert.equal(await staticPage.locator('.unassisted article:visible').count(), 2);
