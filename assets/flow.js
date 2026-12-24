@@ -1,14 +1,18 @@
 // Every main page is animated the whole way down, not only as it arrives:
-// the home page below its tour, and Work, Games, Studio and Contact in full. Each piece follows the page position: it eases in, then keeps
+// the home page below its tour, and every other page in full. Each piece follows the page position: it eases in, then keeps
 // drifting at its own depth while it is on screen, so pictures and words slide
 // past each other like the layers of the tour above. Pictures lean toward the
 // pointer, the chart fills as it comes in, a line under the header tracks the
 // page, and the footer is uncovered from beneath. Without this script, or
 // with motion paused, every piece is simply in place.
 const sheet = document.querySelector('.onward') || document.querySelector('main');
-const PIECES = '.section-head, .project, .also, .detail, .desk, .clip, .chart, .feed-note, .server, .game, .photo, .strip, .filters, .field';
+const PIECES = '.section-head, .project, .also, .detail, .desk, .clip, .chart, .feed-note, .server, .game, .photo, .strip, .filters, .field, '
+  // The same on the case studies, the server guides and the other inner pages.
+  + '.sec-head, .card, .fact, .cs-prose, .mod, .server-card, .cs, .panel, .step, .cta';
 const PICTURES = '.desk, .clip, .chart, .photo';
+// A piece inside another piece rides along with it and is not moved twice.
 const pieces = sheet ? [...sheet.querySelectorAll(PIECES)]
+  .filter(el => !el.parentElement.closest(PIECES))
   .map(el => ({ el, top: 0, tall: 0, reach: 1, wait: 0, now: 1, to: 1, depth: 0, lean: null, set: '', away: false })) : [];
 const motion = () => document.documentElement.hasAttribute('data-motion-on');
 const clamp = n => Math.max(0, Math.min(1, n));
@@ -80,9 +84,12 @@ function measure() {
     if (narrow) piece.depth = el.matches('.project') ? 0 : piece.depth * .45;
   }
   // The footer waits under the page and is uncovered by its last screen, as
-  // long as it fits on the screen whole.
+  // long as it fits on the screen whole and the page above is wide enough to
+  // hide all of it.
   const footer = document.querySelector('.studio-footer');
-  const fits = motion() && footer && footer.offsetHeight < height - (header?.offsetHeight || 0) - 60;
+  const page = document.querySelector('main');
+  const fits = motion() && footer && page && page.offsetWidth >= document.documentElement.clientWidth - 1
+    && footer.offsetHeight < height - (header?.offsetHeight || 0) - 60;
   document.documentElement.toggleAttribute('data-reveal', !!fits);
   request();
 }
@@ -245,7 +252,8 @@ function prime() {
   Promise.race([ready, new Promise(done => setTimeout(done, 4000))]).then(() => requestAnimationFrame(step));
 }
 
-if (pieces.length) {
+// A page with no pieces to move still gets the line and the footer.
+if (sheet) {
   header?.append(progress);
   for (const piece of pieces) if (piece.el.matches(PICTURES)) leaning(piece.el, piece);
   sheet.querySelectorAll('.cover').forEach(el => leaning(el));

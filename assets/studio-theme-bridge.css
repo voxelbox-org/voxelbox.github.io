@@ -352,3 +352,11 @@ html body[data-flagship] main .ld-connect-note {
 html body[data-flagship="work-detail"] main .ld-work-hero { border: 1px solid #deded7 !important; }
 html body[data-flagship] main .contact-band::after { display: none !important; }
 html body[data-flagship] main .contact-band { padding-bottom: clamp(22px, 3vw, 36px) !important; }
+/* The header stays with the reader here as on the main pages, so the line
+   under it can track the page. */
+@media (min-height: 581px), (orientation: portrait) {
+  .studio-header { position: sticky; top: 0; }
+}
+/* While the footer waits underneath, the page above it must be solid paper,
+   which these pages otherwise leave to the body behind them. */
+html[data-reveal] body[data-flagship] main { background: var(--vb-paper) !important; }
