@@ -2,7 +2,8 @@
 // the home page below its tour, and every other page in full. Each piece follows the page position: it eases in, then keeps
 // drifting at its own depth while it is on screen, so pictures and words slide
 // past each other like the layers of the tour above. Pictures lean toward the
-// pointer, the chart fills as it comes in, a line under the header tracks the
+// pointer, a soft light follows it across the page, the chart fills as it
+// comes in, a line under the header tracks the
 // page, and the footer is uncovered from beneath. Without this script, or
 // with motion paused, every piece is simply in place.
 const sheet = document.querySelector('.onward') || document.querySelector('main');
@@ -55,6 +56,12 @@ const bars = sheet ? [...sheet.querySelectorAll('.chart label')].map(label => {
 
 const opening = sheet && !sheet.matches('.onward') ? sheet.querySelector(OPENING) : null;
 const lead = { end: 0, set: '' };
+
+// A soft warm light trails the pointer across the page.
+const glow = document.createElement('i');
+glow.className = 'page-glow';
+glow.setAttribute('aria-hidden', 'true');
+const light = { x: 0, y: 0, on: 0, toX: 0, toY: 0, toOn: 0, set: '' };
 
 const header = document.querySelector('.studio-header');
 const progress = document.createElement('i');
@@ -132,6 +139,8 @@ function update(now) {
     }
     progress.style.transform = '';
     if (lead.set) opening.style.opacity = opening.style.translate = lead.set = '';
+    light.on = light.toOn = 0;
+    if (light.set) glow.style.opacity = glow.style.transform = light.set = '';
     return;
   }
   document.documentElement.setAttribute('data-flow', '');
@@ -205,6 +214,26 @@ function update(now) {
     }
   }
 
+  if (light.on || light.toOn) {
+    // The light lags a little behind the pointer, like a lamp being carried.
+    const trail = 1 - Math.exp(-step / 200);
+    const gap = Math.abs(light.toX - light.x) + Math.abs(light.toY - light.y) + Math.abs(light.toOn - light.on) * 100;
+    if (gap < .5) {
+      light.x = light.toX; light.y = light.toY; light.on = light.toOn;
+    } else {
+      light.x += (light.toX - light.x) * trail;
+      light.y += (light.toY - light.y) * trail;
+      light.on += (light.toOn - light.on) * trail;
+      moving = true;
+    }
+    const set = light.on ? 'translate3d(' + light.x.toFixed(1) + 'px,' + light.y.toFixed(1) + 'px,0)' + light.on.toFixed(3) : '';
+    if (set !== light.set) {
+      light.set = set;
+      glow.style.opacity = light.on ? Math.max(.004, light.on).toFixed(3) : '';
+      glow.style.transform = light.on ? 'translate3d(' + light.x.toFixed(1) + 'px,' + light.y.toFixed(1) + 'px,0)' : '';
+    }
+  }
+
   progress.style.transform = 'scaleX(' + clamp(y / room).toFixed(4) + ')';
   last = moving ? now : 0;
   if (moving) request();
@@ -217,17 +246,19 @@ function request() {
 // The first time a browser meets a new kind of drawing (a rounded picture
 // that is fading, a layer moving by part of a pixel) the graphics driver stops
 // to build a shader for it, and on a first visit that pause landed mid-scroll
-// as a dropped frame. So as soon as the page has loaded, a copy of everything
-// below the tour is drawn behind the page, a screen at a time, both arriving
+// as a dropped frame. So as soon as the page has loaded, a copy of it (on the
+// home page, of everything below the tour) is drawn behind the page, a screen at a time, both arriving
 // and settled, and those pauses are spent while the page is still.
 function prime() {
-  if (!motion() || scrollY > 40 || !sheet.offsetHeight || !sheet.matches('.onward')) return;
+  if (!motion() || scrollY > 40 || !sheet.offsetHeight) return;
   const box = document.createElement('div');
   box.inert = true;
   box.setAttribute('aria-hidden', 'true');
   box.style.cssText = 'position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict';
   const copy = sheet.cloneNode(true);
-  copy.querySelectorAll('video, audio, iframe, canvas, script, dialog').forEach(el => el.remove());
+  copy.querySelectorAll('video, audio, iframe, canvas, script, dialog, object, embed').forEach(el => el.remove());
+  // A copied choice must not take the tick away from the real one.
+  copy.querySelectorAll('[name]').forEach(el => el.removeAttribute('name'));
   // Nothing else on the page may mistake the copy for the real thing, so it
   // loses its ids and every data hook except the two the styles rely on.
   copy.querySelectorAll('*').forEach(el => {
@@ -280,6 +311,28 @@ function prime() {
 // A page with no pieces to move still gets the line and the footer.
 if (sheet) {
   header?.append(progress);
+  document.body.append(glow);
+  // Marked so the browser readies it at load, not on the first scroll.
+  opening?.classList.add('leading');
+  addEventListener('pointermove', event => {
+    if (!pointer.matches || !motion() || event.pointerType === 'touch') return;
+    // Only over the page itself, not the header, the tour or the footer.
+    const over = sheet.contains(event.target);
+    if (over) {
+      light.toX = event.clientX;
+      light.toY = event.clientY;
+      // It comes up where the pointer is, not from wherever it last was.
+      if (!light.on && !light.toOn) { light.x = light.toX; light.y = light.toY; }
+    }
+    if (!over && !light.toOn) return;
+    light.toOn = over ? 1 : 0;
+    request();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => {
+    if (!light.toOn) return;
+    light.toOn = 0;
+    request();
+  });
   for (const piece of pieces) {
     if (piece.el.matches(PICTURES)) leaning(piece.el, piece);
     else if (piece.el.matches(CARDS)) leaning(piece.el, piece, .3, 5);
