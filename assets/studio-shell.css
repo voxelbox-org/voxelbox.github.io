@@ -163,6 +163,18 @@ dialog.studio-menu {
   position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
   background: var(--vb-orange); transform-origin: 0 50%; transform: scaleX(0);
 }
+/* The top of a page is readied to sink back, so the first scroll is not held up. */
+[data-motion-on] .leading { will-change: translate, opacity; }
+/* A soft warm light trails the pointer across the page. */
+.page-glow {
+  position: fixed; left: -340px; top: -340px; width: 680px; height: 680px; z-index: 20;
+  border-radius: 50%; pointer-events: none; will-change: transform, opacity;
+  /* Too faint to see at rest, but drawn, so its first real appearance costs nothing. */
+  opacity: .004; transform: translate3d(50vw, 50vh, 0);
+  background: radial-gradient(closest-side, #ff622516, #ff622509 55%, #ff622500);
+}
+html:not([data-motion-on]) .page-glow { display: none; }
+@media print { .page-glow { display: none; } }
 /* The footer waits under the page and its last screen slides off it. */
 [data-reveal] main { position: relative; z-index: 1; background: var(--vb-paper); box-shadow: 0 26px 60px -30px #0009; }
 [data-reveal] .studio-footer { position: sticky; bottom: 0; z-index: 0; }
