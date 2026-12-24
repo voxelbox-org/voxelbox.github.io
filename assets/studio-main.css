@@ -96,8 +96,13 @@ h3 { font-size: clamp(24px, 2vw, 32px); letter-spacing: -.054em; line-height: 1.
 .clip, .desk { border-radius: var(--round); overflow: hidden; position: relative; }
 .clip { background: #111; }
 .clip video, .clip img { aspect-ratio: 1.55; object-fit: contain; }
-.clip img { object-fit: cover; opacity: .83; }
+/* The still is dimmed by a tint laid over it, not by making the picture
+   itself see-through: a see-through picture in a rounded frame needs a shader
+   of its own, and building it cost a dropped frame on a first visit. */
+.clip img { object-fit: cover; }
+.clip:has(> img)::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #1111112b; pointer-events: none; }
 .clip [data-watch] {
+  z-index: 2;
   display: flex; gap: 12px; align-items: center; position: absolute; inset: 0;
   background: white; border-radius: 40px; font-weight: 700; width: max-content; height: max-content;
   padding: 16px 22px; margin: auto;
@@ -259,8 +264,10 @@ h3 { font-size: clamp(24px, 2vw, 32px); letter-spacing: -.054em; line-height: 1.
 @media (prefers-reduced-motion: no-preference) {
   html[data-motion-on] { scroll-behavior: smooth; }
   [data-motion-on] :is(.pill, .vb-icon, .controls button, .clip [data-watch]) { transition: background .2s, color .2s, transform .2s; }
-  [data-motion-on] .cover img { transition: transform .5s cubic-bezier(.2,.7,.3,1); }
-  [data-motion-on] .project a:is(:hover,:focus-visible) img { transform: scale(1.045); }
+  /* The whole frame lifts. Zooming the picture inside its rounded frame made
+     the browser build a shader mid-scroll, as cards passed under the mouse. */
+  [data-motion-on] .cover { transition: transform .5s cubic-bezier(.2,.7,.3,1); }
+  [data-motion-on] .project a:is(:hover,:focus-visible) .cover { transform: translateY(-6px); }
   [data-motion-on] .island { animation: appear .32s ease-out; }
   [data-motion-on] .island img { animation: drift 7s ease-in-out infinite; }
 }
