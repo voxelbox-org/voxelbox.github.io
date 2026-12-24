@@ -167,7 +167,7 @@ export function mountFilm(view, images, redraw) {
 
   let alive = true, shown = false;
   let width = 0, height = 0, ratio = 1;
-  let pace = 0;
+  let pace = 0, paced = 0;
   const frames = new Map();   // image -> where it sits in the view when still
   const prints = new Map();   // image -> its texture and the file it came from
 
@@ -259,7 +259,7 @@ export function mountFilm(view, images, redraw) {
   }
 
   function clear() {
-    pace = 0;
+    pace = paced = 0;
     if (!shown || !alive) return;
     shown = false;
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -272,8 +272,14 @@ export function mountFilm(view, images, redraw) {
     const ready = shot.layers.map(([image]) => frames.get(image) && print(image));
     if (ready.some(texture => !texture)) return false;
 
-    // Blur follows how fast the camera is really moving, like a shutter.
-    pace += (Math.min(1, (shot.speed || 0) / 1.1) - pace) * .2;
+    // Blur follows how fast the camera is really moving, like a shutter, and
+    // by the clock, so it eases the same on any screen. A camera that has
+    // stopped leaves a sharp picture: see blurred() below.
+    const now = performance.now();
+    const want = Math.min(1, (shot.speed || 0) / 1.1);
+    pace += (want - pace) * (1 - Math.exp(-Math.min(64, paced ? now - paced : 16) / 75));
+    if (!want && pace < .01) pace = 0;
+    paced = now;
 
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(layer.made);
@@ -299,7 +305,7 @@ export function mountFilm(view, images, redraw) {
       gl.uniform1f(layer.at.uScale, pose.scale);
       gl.uniform1f(layer.at.uTurn, (pose.turn || 0) * Math.PI / 180);
       gl.uniform2f(layer.at.uFocus, (pivotX - art[0]) / (art[2] - art[0]), (pivotY - art[1]) / (art[3] - art[1]));
-      gl.uniform1f(layer.at.uBlur, (pose.blur || 0) * (.12 + 1.25 * pace));
+      gl.uniform1f(layer.at.uBlur, (pose.blur || 0) * (.03 + 1.34 * pace));
       gl.uniform1f(layer.at.uAlpha, pose.opacity);
       gl.uniform1f(layer.at.uGain, pose.gain || 1);
       gl.uniform1f(layer.at.uIris, pose.iris ?? 9);
@@ -327,5 +333,7 @@ export function mountFilm(view, images, redraw) {
     image.addEventListener('load', () => develop(image));
     develop(image);
   }
-  return { measure, render, clear };
+  // True while the last shot still carries blur from a move that has ended.
+  const blurred = () => shown && pace > 0;
+  return { measure, render, clear, blurred };
 }

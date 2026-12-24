@@ -268,7 +268,11 @@ function update(now) {
   if (Math.abs(gap) < .0012 && Math.abs(velocity) < .012) {
     view.removeAttribute('data-flying');
     lastFrame = velocity = 0;
-    return draw(raw);
+    draw(raw);
+    // The camera has stopped, but the last frame may still be smeared by
+    // the move. Keep drawing until the picture is sharp.
+    if (film?.blurred()) requestDraw();
+    return;
   }
   lastFrame = now;
   // A damped spring, so the camera has weight: each notch of the wheel bends
@@ -424,7 +428,7 @@ import('./island-sky.js?v=1').then(({ mountSky }) => {
 
 // So is the film layer. Without it the same moves play on the images.
 if (places.every(place => place.inside)) {
-  import('./film.js?v=4').then(({ mountFilm }) => {
+  import('./film.js?v=5').then(({ mountFilm }) => {
     const art = places.flatMap(place => [place.outside, place.inside]);
     film = mountFilm(view, art, requestDraw);
     film?.measure();
