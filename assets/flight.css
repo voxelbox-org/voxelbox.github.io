@@ -60,7 +60,7 @@ html[data-motion-on] { scroll-behavior: auto; }
 .landing .inside { position: absolute; inset: 0; width: 100%; }
 .journey:not([data-ready]) .inside { display: none; }
 .stage :is(.island, .outside, .inside) { will-change: transform, opacity; backface-visibility: hidden; }
-.copy-stack { will-change: opacity; }
+.copy-stack { will-change: opacity, transform; }
 .flight-layout .controls { gap: 14px; margin-top: 20px; position: relative; z-index: 2; }
 .entry, .flight-layout .controls button, .flight-options button {
   border: 1px solid var(--rule); color: var(--heading);
@@ -325,11 +325,6 @@ html:has(.discovery[open]) { overflow: hidden; }
 .film { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .stage[data-film] :is(.landing img, .scene-lights) { opacity: 0 !important; }
 .stage[data-film]::before { display: none; }
-[data-motion-on] .copy-stack {
-  transform: translateY(calc(var(--away, 0) * -22px));
-  filter: blur(calc(var(--away, 0) * 7px));
-}
-
 /* The page below the tour is one sheet that slides up over the pinned world,
    so the tour ends by being covered, not by a line across the page. */
 .onward { position: relative; z-index: 4; background: var(--vb-paper); }
@@ -341,15 +336,6 @@ html:has(.discovery[open]) { overflow: hidden; }
   box-shadow: 0 -1px 0 #fff, 0 -28px 70px -24px #18191838;
 }
 .journey[data-tour="home"][data-ready] .world-view { border-bottom: 0; }
-[data-motion-on] .journey[data-tour="home"] .world-view {
-  transform-origin: 50% 24%;
-  transform: scale(calc(1 - .05 * var(--cover, 0)));
-}
-[data-motion-on] .journey[data-tour="home"] .flight-layout { opacity: calc(1 - .55 * var(--cover, 0)); }
+.journey[data-tour="home"] .world-view { transform-origin: 50% 24%; will-change: transform; }
 /* Pieces of the sheet arrive with the scroll. */
-[data-flow] .onward .flowing {
-  opacity: var(--flow);
-  transform: translate3d(0, calc((1 - var(--flow)) * 64px), 0) scale(calc(.96 + .04 * var(--flow)));
-  filter: blur(calc((1 - var(--flow)) * 10px));
-  will-change: transform, opacity, filter;
-}
+[data-flow] .onward .flowing { will-change: transform, opacity; }
