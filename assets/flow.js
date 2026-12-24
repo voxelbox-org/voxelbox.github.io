@@ -1,14 +1,15 @@
-// The page below the home tour is animated the whole way down, not only as
-// it arrives. Each piece follows the page position: it eases in, then keeps
+// Every main page is animated the whole way down, not only as it arrives:
+// the home page below its tour, and Work, Games, Studio and Contact in full. Each piece follows the page position: it eases in, then keeps
 // drifting at its own depth while it is on screen, so pictures and words slide
 // past each other like the layers of the tour above. Pictures lean toward the
 // pointer, the chart fills as it comes in, a line under the header tracks the
 // page, and the footer is uncovered from beneath. Without this script, or
 // with motion paused, every piece is simply in place.
-const sheet = document.querySelector('.onward');
-const PIECES = '.section-head, .project, .also, .detail, .desk, .clip, .chart, .feed-note, .server';
+const sheet = document.querySelector('.onward') || document.querySelector('main');
+const PIECES = '.section-head, .project, .also, .detail, .desk, .clip, .chart, .feed-note, .server, .game, .photo, .strip, .filters, .field';
+const PICTURES = '.desk, .clip, .chart, .photo';
 const pieces = sheet ? [...sheet.querySelectorAll(PIECES)]
-  .map(el => ({ el, top: 0, tall: 0, reach: 1, wait: 0, now: 1, to: 1, depth: 0, lean: null, set: '' })) : [];
+  .map(el => ({ el, top: 0, tall: 0, reach: 1, wait: 0, now: 1, to: 1, depth: 0, lean: null, set: '', away: false })) : [];
 const motion = () => document.documentElement.hasAttribute('data-motion-on');
 const clamp = n => Math.max(0, Math.min(1, n));
 const ease = n => n * n * (3 - 2 * n);
@@ -56,6 +57,9 @@ function measure() {
   const narrow = innerWidth < 760;
   const rows = new Map();
   for (const piece of pieces) {
+    // A piece a filter has put away takes no part until it is back.
+    piece.away = !piece.el.offsetParent;
+    if (piece.away) continue;
     // Read the resting place, not where the motion has it right now.
     let top = 0;
     for (let el = piece.el; el; el = el.offsetParent) top += el.offsetTop;
@@ -71,7 +75,7 @@ function measure() {
     // How near the piece is: pictures hang back, words come forward, and
     // the cards of one row each ride a little differently.
     const el = piece.el;
-    piece.depth = el.matches('.desk, .clip, .chart') ? -.075 : el.matches('.detail') ? .04
+    piece.depth = el.matches(PICTURES) ? -.075 : el.matches('.detail') ? .04
       : el.matches('.project') ? [0, -.055, .035][place % 3] : 0;
     if (narrow) piece.depth = el.matches('.project') ? 0 : piece.depth * .45;
   }
@@ -131,6 +135,10 @@ function update(now) {
   }
 
   for (const piece of pieces) {
+    if (piece.away) {
+      still(piece);
+      continue;
+    }
     piece.to = clamp((y + height - piece.top) / piece.reach - piece.wait);
     const gap = piece.to - piece.now;
     if (Math.abs(gap) < .002) piece.now = piece.to;
@@ -181,7 +189,7 @@ function request() {
 // below the tour is drawn behind the page, a screen at a time, both arriving
 // and settled, and those pauses are spent while the page is still.
 function prime() {
-  if (!motion() || scrollY > 40 || !sheet.offsetHeight) return;
+  if (!motion() || scrollY > 40 || !sheet.offsetHeight || !sheet.matches('.onward')) return;
   const box = document.createElement('div');
   box.inert = true;
   box.setAttribute('aria-hidden', 'true');
@@ -239,13 +247,15 @@ function prime() {
 
 if (pieces.length) {
   header?.append(progress);
-  for (const piece of pieces) if (piece.el.matches('.desk, .clip, .chart')) leaning(piece.el, piece);
+  for (const piece of pieces) if (piece.el.matches(PICTURES)) leaning(piece.el, piece);
   sheet.querySelectorAll('.cover').forEach(el => leaning(el));
   // Start where the page already is, so nothing sweeps in on load.
   measure();
   for (const piece of pieces) piece.now = clamp((scrollY + height - piece.top) / piece.reach - piece.wait);
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', measure);
+  // A filter can put pieces away or bring them back without resizing the page.
+  sheet.addEventListener('click', event => { if (event.target.closest('.filters')) setTimeout(measure); });
   addEventListener('load', measure);
   new ResizeObserver(measure).observe(sheet);
   new MutationObserver(measure).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion-on'] });
