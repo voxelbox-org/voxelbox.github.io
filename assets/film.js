@@ -64,8 +64,9 @@ void main() {
   color = mix(vec3(dot(color, vec3(.299, .587, .114))), color, mix(1., 1.19, uNight));
   color = mix(color, vec3(1., .97, .9), clamp(uGain - 1., 0., 1.) * .85) * max(1., uGain * .5 + .5);
   vec4 art = vec4(clamp(color, 0., 1.) * sum.a, sum.a);
-  art += vec4(uBack.rgb, 1.) * uBack.a * (1. - art.a);
   float reach = length((vUv - uFocus) * vec2(uShape, 1.));
+  // The backing is a soft pool of colour, never the square of the picture.
+  art += vec4(uBack.rgb, 1.) * uBack.a * (1. - art.a) * (1. - smoothstep(.2, .47, reach));
   float opening = 1. - smoothstep(uIris - .09, uIris, reach);
   float edge = smoothstep(uIris - .2, uIris - .04, reach) * opening;
   art.rgb += vec3(1., .93, .78) * edge * uRim * .55 * art.a;

@@ -385,7 +385,7 @@ import('./island-sky.js?v=1').then(({ mountSky }) => {
 
 // So is the film layer. Without it the same moves play on the images.
 if (places.every(place => place.inside)) {
-  import('./film.js?v=2').then(({ mountFilm }) => {
+  import('./film.js?v=3').then(({ mountFilm }) => {
     film = mountFilm(view, places.flatMap(place => [place.outside, place.inside]));
     film?.measure();
     requestDraw();
