@@ -153,6 +153,25 @@ try {
     assert.ok(await page.locator('#city-lanternmarch a').isVisible());
     await page.locator('.city-night').click();
     assert.equal(await page.locator('.city-night').getAttribute('aria-pressed'), 'true');
+    await page.locator('.city-night').click();
+    assert.equal(await page.locator('.city-night').getAttribute('aria-pressed'), 'false');
+    // On the opening view a building's name walks the camera to it, and by the
+    // end of the walk night has fallen, which the button then says.
+    await page.goto('/work');
+    await page.goto('/');
+    await page.locator('.city-intro:not([inert])').waitFor();
+    // The names sway with the camera, so this clicks where one is just now.
+    const name = page.locator('.city-tag', { hasText: 'Cretaceous Co.' });
+    await page.waitForFunction(() => [...document.querySelectorAll('.city-tag')].some(tag => tag.textContent === 'Cretaceous Co.' && +tag.style.opacity > .5));
+    const spot = await name.boundingBox();
+    await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
+    await page.waitForFunction(() => document.querySelector('#city-cretaceous').inert === false);
+    assert.equal(await page.locator('.city-night').getAttribute('aria-pressed'), 'false');
+    await page.evaluate(() => {
+      const city = document.querySelector('.city');
+      scrollTo(0, city.offsetTop + city.offsetHeight - innerHeight);
+    });
+    await page.locator('.city-night[aria-pressed=true]').waitFor();
     console.log('City walk passed');
   } else {
     assert.equal(await page.locator('.city .stop:visible').count(), 7);
