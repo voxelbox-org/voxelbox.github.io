@@ -291,17 +291,58 @@ for (const [x, z, size] of [[-52, -112, 15], [18, -126, 22], [86, -104, 13], [-1
   for (let i = 0; i < 6; i++) tree(x + (rand() - .5) * size * .85, z + size * (.27 + rand() * .1), .6);
 }
 
-// Each lane moves at one speed, so nothing drives through the car ahead.
-const EDGE = SHORE - 1.2;
-const cars = [];
+// Traffic lights stand on the two corners of each junction without a lamp.
+// Every junction gives each road its turn, with a pause between to clear.
+const EDGE = SHORE - 1.2, CYCLE = 11, GREEN = 3.7;
+const signals = [];
+const LIGHTS = { go: hex('#4fd07a'), slow: hex('#ffc13d'), stop: hex('#ff4a34') };
+for (let i = -REACH; i < REACH; i++) for (let j = -REACH; j < REACH; j++) {
+  const x = (i + .5) * PITCH, z = (j + .5) * PITCH, one = { offset: (i + j) & 1 ? CYCLE / 2 : 0, lenses: [] };
+  for (const corner of [-2.3, 2.3]) {
+    box(still, x + corner, SLAB, z + corner, .12, 1.7, .12, '#3b3c38'); box(still, x + corner, SLAB + 1.7, z + corner, .32, .8, .32, '#24272c');
+    for (const along of [true, false]) one.lenses.push({ along, x: x + corner, z: z + corner, id: box(moving, 0, 0, 0, 1, 1, 1, '#ff4a34', 3) });
+  }
+  signals.push(one);
+}
+function signal(along, offset, time) {
+  const at = (time + offset + (along ? 0 : CYCLE / 2)) % CYCLE;
+  return at < GREEN ? 'go' : at < GREEN + 1 ? 'slow' : 'stop';
+}
+const lanes = [];
 for (let i = -REACH; i < REACH; i++) for (const along of [true, false]) for (const way of [-1, 1]) {
-  const lane = (i + .5) * PITCH + way * (along ? .95 : -.95), speed = 4 + rand() * 3.4, count = rand() < .3 ? 1 : 2;
+  const lane = (i + .5) * PITCH + way * (along ? .95 : -.95), count = 1 + Math.floor(rand() * 2.6), cars = [];
   for (let n = 0; n < count; n++) {
     const bus = rand() < .14, color = bus ? pick(['#ff6225', '#3f6fd0']) : pick(['#ff6225', '#24272c', '#f4f1ea', '#3f6fd0', '#f0b429', '#c9483b', '#58a79b']);
-    cars.push({ along, lane, way, speed, bus, start: EDGE * 2 * (n / count) + rand() * EDGE * .7,
+    // Everyone sets off from the middle of a block, clear of the junctions.
+    const block = Math.floor((n + rand() * .8) / count * (REACH * 2 - 1)) - REACH + 1;
+    cars.push({ at: block * PITCH, pace: 0, top: 4.5 + rand() * 3, long: bus ? 3.4 : 1.9, bus,
       wheels: box(moving, 0, 0, 0, 1, 1, 1, '#17181b'), body: box(moving, 0, 0, 0, 1, 1, 1, color), cab: box(moving, 0, 0, 0, 1, 1, 1, bus ? '#2b3a48' : '#22282e'),
       roof: box(moving, 0, 0, 0, 1, 1, 1, color), lamp: box(moving, 0, 0, 0, 1, 1, 1, '#fff1c4', 3), tail: box(moving, 0, 0, 0, 1, 1, 1, '#e0341f', 3),
       beam: box(beams, 0, 0, 0, 1, 1, 1, '#ffe7b0', 7, along ? (way > 0 ? 0 : 1) : (way > 0 ? 2 : 3)) });
+  }
+  lanes.push({ i, along, way, lane, cars });
+}
+// Cars slow for a red light and for whoever is in front.
+function drive(time, step) {
+  for (const { i, along, way, cars } of lanes) for (const car of cars) {
+    const nose = car.at + car.long / 2;
+    let room = 1e3;
+    for (const other of cars) if (other !== car) {
+      const gap = (((other.at - car.at) % (EDGE * 2)) + EDGE * 2) % (EDGE * 2);
+      room = Math.min(room, gap - (other.long + car.long) / 2 - .8);
+    }
+    // The next junction ahead, and where to stop for it.
+    const next = Math.floor((nose + 3.3) / PITCH + .5) + .5, stop = next * PITCH - 3.7 - nose;
+    if (Math.abs(next) < REACH) {
+      const cross = way * next - .5, offset = (i + cross) & 1 ? CYCLE / 2 : 0;
+      // A light that changes too late to stop for is driven through.
+      if (signal(along, offset, time) !== 'go' && stop > car.pace * car.pace / 22 - .1) room = Math.min(room, stop);
+    }
+    const want = Math.min(car.top, Math.sqrt(2 * 7 * Math.max(0, room)));
+    car.braking = want < car.pace - .05 || car.pace < .1;
+    car.pace += clamp(want - car.pace, -14 * step, 4 * step);
+    car.at += Math.min(car.pace * step, Math.max(0, room));
+    if (car.at > EDGE) car.at -= EDGE * 2;
   }
 }
 // Boats pass along the shore.
@@ -338,6 +379,25 @@ for (let i = 0; i < 9; i++) {
   const parts = [];
   for (let j = 0; j < 4; j++) parts.push({ id: box(moving, 0, 0, 0, 4 + rand() * 5, 1.2 + rand() * 1.4, 3 + rand() * 3, '#ffffff', 6), dx: (j - 1.5) * 2.8, dy: rand() * .9, dz: (rand() - .5) * 2.4 });
   clouds.push({ parts, x: (rand() - .5) * SHORE * 2.6, y: 24 + rand() * 14, z: -SHORE * (1 + rand() * .9), speed: .5 + rand() * .7 });
+}
+
+// Winter brings snow, and the holidays a tree to the square by the building
+// site. Both follow the visitor's calendar.
+const today = new Date(), month = today.getMonth();
+const winter = month === 11 || month < 2, festive = month === 11 || (month === 0 && today.getDate() < 7);
+if (festive) {
+  const x = WORKS.at[0], z = WORKS.at[2] + PITCH - 1;
+  box(still, x, SLAB, z, 2.6, .5, 2.6, '#c9483b'); box(still, x, SLAB + .5, z, .7, .9, .7, '#6b5a45');
+  [4.6, 3.8, 3, 2.2, 1.3].forEach((wide, i) => {
+    const y = SLAB + 1.3 + i * 1.25;
+    box(still, x, y, z, wide, .95, wide, '#3f7d46', 2.25); box(still, x, y + .95, z, wide * .7, .3, wide * .7, '#4b8c50', 2.25);
+    for (let k = 0; k < 8; k++) {
+      const turn = (k + i * .5) / 8 * Math.PI * 2, reach = wide / 2 / Math.max(Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn)));
+      box(still, x + Math.cos(turn) * reach, y + .2 + (k % 2) * .3, z + Math.sin(turn) * reach, .24, .24, .24, ['#ff6225', '#ffd36b', '#7ff0ea', '#e87fa8'][(k + i) % 4], 4);
+    }
+  });
+  box(still, x, SLAB + 7.5, z, .3, 1.1, .3, '#ffd36b', 3); box(still, x, SLAB + 7.9, z, 1, .3, .3, '#ffd36b', 3);
+  for (const [dx, dz, color] of [[-2, 1.6, '#3f6fd0'], [2.1, 1.3, '#ff6225'], [1.4, 2.3, '#f4f1ea']]) { box(still, x + dx, SLAB, z + dz, .9, .7, .9, color); box(still, x + dx, SLAB, z + dz, .22, .74, .94, '#ffd36b'); }
 }
 
 // ---- The route ---------------------------------------------------------
@@ -381,6 +441,14 @@ function shoot(t) {
 
 // ---- Drawing -----------------------------------------------------------
 const SUN = [-.501, .601, .622];
+const RISE = `uniform float uRise;
+// On arrival the town grows out of the ground, block by block from the middle.
+float grown(vec2 at) {
+  vec2 block = floor((at + ${PITCH / 2}.) / ${PITCH}.);
+  float t = clamp((uRise - .15 - length(block) * .17 - fract(sin(dot(block, vec2(12.9, 78.2))) * 437.5) * .3) / .75, 0., 1.) - 1.;
+  return max(0., 1. + 2.3 * t * t * t + 1.3 * t * t);
+}
+`;
 const VERTEX = `#version 300 es
 layout(location=0) in vec3 aPos;
 layout(location=1) in vec3 aNor;
@@ -389,13 +457,16 @@ layout(location=3) in vec3 iSize;
 layout(location=4) in vec3 iCol;
 layout(location=5) in vec2 iKind;
 uniform mat4 uCam; uniform mat4 uSun;
-uniform vec2 uShift;
+uniform vec2 uShift; uniform float uStill;
+${RISE}flat out float vStill;
 out vec3 vAt; out vec3 vIn; out vec3 vShade;
 flat out vec3 vNor; flat out vec3 vCol; flat out vec2 vKind; flat out vec3 vSize; flat out float vBase;
 void main() {
   vec3 at = iPos + aPos * iSize;
   vAt = at; vIn = aPos + .5; vNor = aNor; vCol = iCol; vKind = iKind; vSize = iSize; vBase = iPos.y - iSize.y * .5;
   vShade = (uSun * vec4(at + aNor * .07, 1.)).xyz * .5 + .5;
+  vStill = step(float(gl_InstanceID), uStill);
+  if (at.y > .16 && iKind.x != 6.) at.y = .16 + (at.y - .16) * grown(iPos.xz);
   gl_Position = uCam * vec4(at, 1.);
   gl_Position.xy += uShift * gl_Position.w;
 }`;
@@ -403,8 +474,9 @@ const FRAGMENT = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vAt; in vec3 vIn; in vec3 vShade;
 flat in vec3 vNor; flat in vec3 vCol; flat in vec2 vKind; flat in vec3 vSize; flat in float vBase;
-uniform vec3 uEye; uniform vec3 uSky; uniform float uNight; uniform float uTime; uniform sampler2DShadow uShade; uniform float uSoft;
-out vec4 color;
+uniform vec3 uEye; uniform vec3 uSky; uniform float uNight; uniform float uTime; uniform sampler2DShadow uShade; uniform float uSoft; uniform float uDusk; uniform float uSnow;
+flat in float vStill;
+${RISE}out vec4 color;
 const vec3 SUN = vec3(${SUN});
 float hash(vec2 p) { p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 void main() {
@@ -476,12 +548,23 @@ void main() {
       col *= mix(.86, 1.04, step(min(rim.x, rim.y), .22));
     }
   }
+  if (uSnow > 0. && vStill > .5 && kind < 3.) {
+    // Snow settles on whatever faces up, and is swept from the roads.
+    vec2 patch_ = floor(vAt.xz * 2.);
+    float lies = n.y > .5 ? .5 + .3 * hash(patch_ + 3.) : side && kind != 0. ? .8 * step(vSize.y - vIn.y * vSize.y, .1 + .1 * hash(floor(face * 2.))) * step(.6, vSize.y) : 0.;
+    if (kind == 0.) {
+      vec2 road = abs(mod(vAt.xz, ${PITCH}.) - ${PITCH / 2}.);
+      float street = min(road.x, road.y);
+      if (street < 2.) lies *= step(1.7, street) * .7;
+    }
+    col = mix(col, vec3(.89, .925, .99), lies * uSnow);
+  }
   float shade = 1.;
   if (n.y > -.5 && dot(n, SUN) > 0. && kind != 6.) {
     if (vShade.x > 0. && vShade.x < 1. && vShade.y > 0. && vShade.y < 1.) {
       shade = 0.;
       for (int i = 0; i < 4; i++) shade += texture(uShade, vec3(vShade.xy + vec2(i & 1, i >> 1) * uSoft - uSoft * .5, vShade.z - .0008));
-      shade *= .25;
+      shade = mix(1., shade * .25, smoothstep(.6, 1., grown(vAt.xz)));
     }
     // Now and then a cloud's shadow crosses town.
     vec2 drift = vAt.xz * .045 - vec2(uTime * .035, 0.);
@@ -490,7 +573,7 @@ void main() {
   float sun = max(dot(n, SUN), 0.) * shade;
   vec3 air = mix(vec3(.63, .66, .74), vec3(.70, .75, .83), n.y * .5 + .5);
   if (kind == 6.) { air = vec3(.90, .93, .97); sun *= .25; }
-  vec3 day = col * (air + sun * vec3(.56, .45, .27)) + gleam * .22;
+  vec3 day = col * (air + sun * mix(vec3(.56, .45, .27), vec3(.95, .42, .12), uDusk)) + gleam * .22;
   // After dark: moonlight, a pool of light under every lamp, and floodlights
   // on each project's building.
   vec3 dark = col * (vec3(.115, .145, .26) + sun * vec3(.10, .13, .21));
@@ -527,13 +610,14 @@ void main() {
 }`;
 const SKY_FRAGMENT = `#version 300 es
 precision highp float;
-in vec3 vRay; uniform vec3 uSky; uniform float uNight; uniform float uTime; uniform float uMoon;
+in vec3 vRay; uniform vec3 uSky; uniform float uNight; uniform float uTime; uniform float uMoon; uniform float uDusk;
 out vec4 color;
 float hash(vec2 p) { p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 void main() {
   vec3 ray = normalize(vRay);
   float up = clamp(ray.y, 0., 1.);
   vec3 top = mix(vec3(.50, .74, .88), vec3(.025, .035, .09), uNight);
+  top = mix(top, vec3(.36, .30, .52), uDusk * .75);
   vec3 col = mix(uSky, top, 1. - exp(-up * 3.1));
   if (uNight > .02 && ray.y > 0.) {
     vec2 p = vec2(atan(ray.x, -ray.z), asin(ray.y)) * 62., cell = floor(p), part = fract(p) - .5;
@@ -548,6 +632,23 @@ void main() {
   }
   color = vec4(col, 1.);
 }`;
+// Snowflakes are loose squares in a box that travels with the camera.
+const SNOW_VERTEX = `#version 300 es
+uniform mat4 uCam; uniform vec3 uEye; uniform vec2 uShift; uniform float uTime; uniform float uScale;
+out float vFade;
+float hash(float n) { return fract(sin(n * 91.345) * 47453.5453); }
+void main() {
+  float id = float(gl_VertexID);
+  vec3 span = vec3(56., 40., 56.), at = vec3(hash(id + 1.), hash(id + 2.3), hash(id + 5.7)) * span;
+  at += vec3(uTime * .7 + sin(uTime * .6 + id) * .8, -uTime * (1.7 + hash(id + 9.) * 1.3), cos(uTime * .5 + id * 1.7) * .7);
+  at = mod(at - uEye, span) - span * .5;
+  vFade = smoothstep(1.5, 5., length(at)) * (1. - smoothstep(18., 27., length(at)));
+  gl_Position = uCam * vec4(at + uEye, 1.);
+  gl_Position.xy += uShift * gl_Position.w;
+  gl_PointSize = clamp(uScale * (.045 + .05 * hash(id + 4.)) / gl_Position.w, 1.5, 9.);
+}`;
+const SNOW_FRAGMENT = `#version 300 es
+precision mediump float; in float vFade; out vec4 color; void main() { color = vec4(1., 1., 1., vFade * .85); }`;
 const SHADE_FRAGMENT = `#version 300 es
 precision mediump float; out vec4 color; void main() { color = vec4(1.); }`;
 
@@ -572,7 +673,7 @@ function multiply(out, a, b) {
   }
 }
 
-let gl = null, city = null, sky = null, buffer = null, beamBuffer = null, movingData = null, cityArray = null, beamArray = null, skyArray = null;
+let gl = null, city = null, sky = null, buffer = null, beamBuffer = null, movingData = null, cityArray = null, beamArray = null, skyArray = null, snow = null;
 const proj = new Float32Array(16), look = new Float32Array(16), both = new Float32Array(16), fromSun = new Float32Array(16);
 const beamData = new Float32Array(beams);
 function build(vertex, fragment) {
@@ -582,7 +683,7 @@ function build(vertex, fragment) {
     return shader;
   });
   gl.linkProgram(program);
-  // Asked for only once all three are under way, so they can build side by side.
+  // Asked for only once all of them are under way, so they can build side by side.
   return () => ready(program, parts);
 }
 function ready(program, parts) {
@@ -601,7 +702,9 @@ function start() {
   gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return false;
   let shade;
-  [city, sky, shade] = [[VERTEX, FRAGMENT], [SKY_VERTEX, SKY_FRAGMENT], [VERTEX, SHADE_FRAGMENT]].map(pair => build(...pair)).map(done => done());
+  const wanted = [[VERTEX, FRAGMENT], [SKY_VERTEX, SKY_FRAGMENT], [VERTEX, SHADE_FRAGMENT]];
+  if (winter) wanted.push([SNOW_VERTEX, SNOW_FRAGMENT]);
+  [city, sky, shade, snow] = wanted.map(pair => build(...pair)).map(done => done());
   if (!city || !sky || !shade) { gl = null; return false; }
   // A cube: six faces, each with its own flat normal.
   const cube = [];
@@ -653,7 +756,7 @@ function start() {
   gl.viewport(0, 0, fine, fine);
   gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.useProgram(shade.program);
-  gl.uniformMatrix4fv(shade.uCam, false, fromSun);
+  gl.uniformMatrix4fv(shade.uCam, false, fromSun); gl.uniform1f(shade.uRise, 99);
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
   gl.bindVertexArray(cityArray);
   gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, still.length / 11);
@@ -663,6 +766,7 @@ function start() {
   gl.useProgram(city.program);
   gl.uniformMatrix4fv(city.uSun, false, fromSun);
   gl.uniform1i(city.uShade, 0); gl.uniform1f(city.uSoft, 1.3 / fine);
+  gl.uniform1f(city.uSnow, winter ? 1 : 0); gl.uniform1f(city.uStill, still.length / 11 - .5);
   return true;
 }
 
@@ -671,18 +775,24 @@ function place(id, x, y, z, sx, sy, sz, data = movingData) {
   data[at] = x; data[at + 1] = y + sy / 2; data[at + 2] = z;
   data[at + 3] = sx; data[at + 4] = sy; data[at + 5] = sz;
 }
-function stir(time) {
-  for (const car of cars) {
-    const run = ((car.start + time * car.speed) % (EDGE * 2)) - EDGE, far = run * car.way, { along, way, bus } = car;
+function stir(time, step) {
+  drive(time, step);
+  for (const one of signals) for (const lens of one.lenses) {
+    const now = signal(lens.along, one.offset, time), at = lens.id * 11;
+    place(lens.id, lens.x, SLAB + (now === 'go' ? 1.76 : now === 'slow' ? 2 : 2.24), lens.z, lens.along ? .38 : .2, .2, lens.along ? .2 : .38);
+    movingData.set(LIGHTS[now], at + 6);
+  }
+  for (const { along, way, lane, cars } of lanes) for (const car of cars) {
+    const run = car.at, far = run * way, { bus, long } = car;
     // `ahead` is measured from the middle of the car toward its nose.
     const put = (id, ahead, y, long, tall, wide, data) => along
-      ? place(id, far + ahead * way, y, car.lane, long, tall, wide, data) : place(id, car.lane, y, far + ahead * way, wide, tall, long, data);
-    const long = bus ? 3.4 : 1.9, tall = bus ? .5 : .36, wide = bus ? .95 : .82;
+      ? place(id, far + ahead * way, y, lane, long, tall, wide, data) : place(id, lane, y, far + ahead * way, wide, tall, long, data);
+    const tall = bus ? .5 : .36, wide = bus ? .95 : .82;
     put(car.wheels, 0, .02, long * .86, .24, wide + .06);
     put(car.body, 0, .2, long, tall, wide);
     put(car.cab, bus ? 0 : -.12, .2 + tall, bus ? 3.3 : 1.05, bus ? .45 : .32, wide * .9);
     put(car.roof, bus ? 0 : -.12, .2 + tall + (bus ? .45 : .32), bus ? 3.4 : .95, bus ? .22 : .07, wide * .9);
-    put(car.lamp, long / 2, .32, .08, .14, wide * .84); put(car.tail, -long / 2, .34, .08, .12, wide * .84);
+    put(car.lamp, long / 2, .32, .08, .14, wide * .84); put(car.tail, -long / 2, .34, .08, car.braking ? .2 : .09, wide * .84);
     // No beam reaches out past the tunnel's end.
     const reach = Math.min(5, Math.max(.1, EDGE - run - 1));
     put(car.beam, long / 2 + reach / 2, .16, reach, .02, 2.6, beamData);
@@ -745,7 +855,7 @@ const tags = order.map((name, i) => {
   route.append(dot);
   return { name, card, tag, dot, shown: -1, set: '' };
 });
-const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: 0, choice: null, sharp: 1, best: 0, settled: false, hover: -1, mx: 0, my: 0, aim: false, px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
+const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: 0, choice: null, sharp: 1, best: 0, settled: false, hover: -1, mx: 0, my: 0, aim: false, arrive: false, px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
 
 function visit(i) {
   const site = SITES[order[i]];
@@ -871,7 +981,7 @@ function draw(now) {
   // Night falls on its own at the end of the walk, or when asked for.
   const falls = lastLeg ? smooth(.15, .75, e) : 0, dusk = state.choice === null ? falls : state.choice;
   label(state.choice === null ? falls > .5 : !!state.choice);
-  state.night += (dusk - state.night) * (1 - Math.exp(-step / .5));
+  state.night += (dusk - state.night) * (1 - Math.exp(-step / 1.1));
   root.toggleAttribute('data-dark', state.night > .5);
 
   const narrow = state.wide < 760, aspect = state.wide / state.tall;
@@ -893,10 +1003,12 @@ function draw(now) {
   // The building moves aside to leave room for its card.
   const shiftX = narrow ? 0 : -.3 * open + .34 * closing, shiftY = narrow ? .34 * open - .42 * closing : 0;
 
-  stir(state.time);
+  stir(state.time, step);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferSubData(gl.ARRAY_BUFFER, still.length * 4, movingData);
-  const n = state.night, tint = [mix(.935, .085, n), mix(.948, .10, n), mix(.935, .19, n)];
+  // Between day and night the horizon burns orange for a moment.
+  const n = state.night, glow = Math.pow(4 * n * (1 - n), 1.4) * .8;
+  const tint = [[.935, .085, 1], [.948, .10, .60], [.935, .19, .38]].map(([day, dark, dusk]) => mix(mix(day, dark, n), dusk, glow));
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.useProgram(city.program);
@@ -904,7 +1016,8 @@ function draw(now) {
   gl.uniform2f(city.uShift, shiftX, shiftY);
   gl.uniform3fv(city.uEye, eye);
   gl.uniform3fv(city.uSky, tint);
-  gl.uniform1f(city.uNight, n);
+  gl.uniform1f(city.uNight, n); gl.uniform1f(city.uDusk, glow);
+  gl.uniform1f(city.uRise, state.arrive ? state.time : 99);
   gl.uniform1f(city.uTime, state.time);
   gl.bindVertexArray(cityArray);
   gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, (still.length + moving.length) / 11);
@@ -915,7 +1028,7 @@ function draw(now) {
   ray.ahead = [-look[2], -look[6], -look[10]];
   gl.uniform3fv(sky.uRight, ray.right); gl.uniform3fv(sky.uUp, ray.up); gl.uniform3fv(sky.uAhead, ray.ahead);
   gl.uniform2f(sky.uShift, shiftX, shiftY);
-  gl.uniform3fv(sky.uSky, tint); gl.uniform1f(sky.uNight, n); gl.uniform1f(sky.uTime, state.time);
+  gl.uniform3fv(sky.uSky, tint); gl.uniform1f(sky.uNight, n); gl.uniform1f(sky.uDusk, glow); gl.uniform1f(sky.uTime, state.time);
   // On a narrow screen the closing words need the moon's part of the sky.
   gl.uniform1f(sky.uMoon, narrow ? 1 - closing : 1);
   gl.bindVertexArray(skyArray);
@@ -927,6 +1040,15 @@ function draw(now) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
     gl.bindVertexArray(beamArray);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, beamData.length / 11);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+  if (snow) {
+    gl.useProgram(snow.program);
+    gl.uniformMatrix4fv(snow.uCam, false, both); gl.uniform3fv(snow.uEye, eye); gl.uniform2f(snow.uShift, shiftX, shiftY);
+    gl.uniform1f(snow.uTime, state.time); gl.uniform1f(snow.uScale, canvas.height / lens);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.bindVertexArray(skyArray);
+    gl.drawArrays(gl.POINTS, 0, narrow ? 700 : 1500);
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
   point(eye, shiftX, shiftY, open < .1 && closing < .1);
@@ -941,7 +1063,7 @@ function draw(now) {
     if (w > 6 && (quiet < 1 || over || aside)) {
       const sx = ((both[0] * x + both[4] * y + both[8] * z + both[12]) / w + shiftX) * .5 + .5;
       const sy = .5 - ((both[1] * x + both[5] * y + both[9] * z + both[13]) / w + shiftY) * .5;
-      const fade = over ? 1 : clamp((w - 6) / 10) * (aside ? smooth(.5, .56, sx) : 1 - quiet) * (1 - smooth(130, 180, w));
+      const fade = over ? 1 : clamp((w - 6) / 10) * (aside ? smooth(.5, .56, sx) * (state.arrive ? smooth(1.7, 2.3, state.time) : 1) : 1 - quiet) * (1 - smooth(130, 180, w));
       if (sx > -.1 && sx < 1.1 && sy > 0 && sy < 1 && fade > .03) {
         set = 'translate3d(' + (sx * state.wide).toFixed(1) + 'px,' + (sy * state.tall).toFixed(1) + 'px,0) translate(-50%,-100%)|' + fade.toFixed(2);
       }
@@ -972,6 +1094,8 @@ function turn() {
     tags.forEach(item => { item.shown = -1; });
     return;
   }
+  // Only someone arriving at the top sees the town go up.
+  if (!state.time) state.arrive = scrollY < 60;
   // Pictures are fetched and decoded now, so no card stalls the walk as it opens.
   for (const card of cards) {
     const img = card.querySelector('img');
@@ -980,6 +1104,15 @@ function turn() {
   measure();
 }
 
+// How busy our servers are right now, when the page's status feed knows.
+const busy = root.querySelector('.city-live');
+function playing() {
+  const worlds = Object.values(window.voxelboxWorlds || {}).filter(world => world?.state === 'online');
+  const players = worlds.reduce((sum, world) => sum + (Number.isInteger(world.players) && world.players > 0 ? world.players : 0), 0);
+  busy.hidden = !worlds.length;
+  busy.textContent = worlds.length + (worlds.length === 1 ? ' world' : ' worlds') + ' online' + (players ? ' · ' + players + ' playing now' : '');
+}
+if (busy) { addEventListener('voxelbox-worlds', playing); playing(); }
 if (start()) {
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', measure);
