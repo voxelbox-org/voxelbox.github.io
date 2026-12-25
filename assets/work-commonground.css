@@ -1,0 +1,9 @@
+/* CommonGround work page: show the whole city, with a compact card over its corner. */
+html body[data-flagship="work-detail"] .ld-map .ld-work-hero > figure.ld-image[class]::after { content: none; }
+@media (min-width: 861px) {
+  body[data-flagship="work-detail"] .ld-map .ld-map-card { width: min(100%, 33rem); padding: clamp(1.5rem, 2.6vw, 2.5rem); }
+  body[data-flagship="work-detail"] .ld-map .ld-map-card h1 { font-size: clamp(2.4rem, 4.2vw, 3.7rem); }
+}
+@media (max-width: 860px) {
+  html body[data-flagship="work-detail"] .ld-map .ld-work-hero { padding-top: 0 !important; }
+}
