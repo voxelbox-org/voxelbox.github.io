@@ -174,6 +174,12 @@ try {
       scrollTo(0, city.offsetTop + city.offsetHeight - innerHeight);
     });
     await page.locator('.city-night[aria-pressed=true]').waitFor();
+    // Visitors can finish the last building, and it is still there next time.
+    const builder = page.locator('.city-build');
+    assert.equal(await builder.textContent(), 'Add a floor');
+    await builder.click();
+    assert.equal(await builder.textContent(), 'Add another floor');
+    assert.match(await page.evaluate(() => localStorage.getItem('voxelbox-tower')), /^1,\d$/);
     console.log('City walk passed');
   } else {
     assert.equal(await page.locator('.city .stop:visible').count(), 7);
