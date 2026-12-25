@@ -149,6 +149,13 @@ try {
   // Where the browser can draw it, the city is live: a marker walks the
   // camera to its building and that project's card opens.
   if (await page.locator('.city[data-live]').count()) {
+    // The train can be boarded and left again, by button or by keyboard.
+    const train = page.locator('.city-ride');
+    await train.click();
+    assert.equal(await train.textContent(), 'Get off');
+    await page.waitForFunction(() => document.querySelector('.city-intro').inert);
+    await page.keyboard.press('Escape');
+    assert.equal(await train.textContent(), 'Ride the train');
     await page.locator('.city-route button').nth(2).click();
     await page.waitForFunction(() => document.querySelector('#city-lanternmarch').inert === false);
     assert.equal(await page.locator('.city .stop:not([inert])').count(), 1);
