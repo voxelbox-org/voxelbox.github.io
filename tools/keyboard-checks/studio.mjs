@@ -158,6 +158,15 @@ try {
     await page.waitForFunction(() => document.querySelector('.city-intro').inert);
     await page.keyboard.press('Escape');
     assert.equal(await train.textContent(), 'Ride the train');
+    // At the wheel of the van the arrow keys steer, and don't scroll the page.
+    const van = page.locator('.city-drive');
+    await van.click();
+    assert.equal(await van.textContent(), 'Park the van');
+    assert.match(await page.locator('.city-note').textContent(), /First parcel: /);
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    await page.keyboard.press('Escape');
+    assert.equal(await van.textContent(), 'Drive a van');
     // A postcard of the view can be saved.
     const [card] = await Promise.all([page.waitForEvent('download'), page.locator('.city-postcard').click()]);
     assert.equal(card.suggestedFilename(), 'voxelbox-postcard.jpg');
