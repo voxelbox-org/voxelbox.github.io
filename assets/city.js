@@ -31,6 +31,18 @@ const rand = () => {
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
   return ((t ^ t >>> 14) >>> 0) / 4294967296;
 };
+// The city keeps the visitor's calendar and clock: snow in winter, blossom in
+// spring, fireflies on summer nights, falling leaves in autumn, and lights on
+// for anyone who comes by after dark.
+const today = new Date(), month = today.getMonth(), season = ['winter', 'spring', 'summer', 'autumn'][Math.floor((month + 1) % 12 / 3)];
+const winter = season === 'winter', evening = today.getHours() >= { winter: 17, spring: 19, summer: 21, autumn: 19 }[season] || today.getHours() < 6;
+const newYear = (month === 11 && today.getDate() === 31) || (month === 0 && today.getDate() === 1);
+const LEAVES = { winter: ['#6fae5c', '#7dba63', '#5c9a50', '#88c26b'], spring: ['#f2b3c6', '#8ccb6c', '#eb9db8', '#f6cbd8'], summer: ['#6fae5c', '#7dba63', '#5c9a50', '#88c26b'], autumn: ['#d9772f', '#e3a03a', '#b8502c', '#a3a549'] }[season];
+// Hedges, lawns and roof gardens turn with the trees; projects keep their colours.
+const TURN = { spring: { '#7dba63': '#f0b0c6', '#8fc073': '#a9d886', '#5c9a50': '#eb9db8', '#a9cf86': '#b9df95' }, autumn: { '#7dba63': '#d68a3a', '#8fc073': '#d0a04c', '#5c9a50': '#b8502c', '#a9cf86': '#cdb56c' } }[season] || {};
+let wild = true;
+// What drifts through the air: two colours, how fast it falls and how much of it.
+const AIR = { winter: ['#ffffff', '#ffffff', 1, 1500, 1], spring: ['#f7b9cc', '#fbdde6', .4, 420, 1.3], summer: ['#ffe27a', '#d9ff8a', 0, 1500, 1.5], autumn: ['#d9772f', '#e3a03a', .55, 320, 1.6] }[season];
 const pick = list => list[Math.floor(rand() * list.length)];
 
 // Kinds of block: 0 ground, 1 building with windows, 2 plain, 3 glows at
@@ -38,7 +50,7 @@ const pick = list => list[Math.floor(rand() * list.length)];
 // added to a kind means floodlights pick it out after dark.
 const still = [], moving = [], beams = [];
 const box = (list, x, y, z, sx, sy, sz, color, kind = 2, seed = rand()) => {
-  const [r, g, b] = typeof color === 'string' ? hex(color) : color;
+  const [r, g, b] = typeof color === 'string' ? hex(wild && TURN[color] || color) : color;
   list.push(x, y + sy / 2, z, sx, sy, sz, r, g, b, kind, seed);
   return list.length / 11 - 1;
 };
@@ -204,7 +216,7 @@ for (const [name, site] of [...Object.entries(SITES), ['works', WORKS]]) {
 }
 const live = [];
 function tree(x, z, y = SLAB) {
-  const tall = .9 + rand() * .8, wide = 1.1 + rand() * .7, leaf = pick(['#6fae5c', '#7dba63', '#5c9a50', '#88c26b']);
+  const tall = .9 + rand() * .8, wide = 1.1 + rand() * .7, leaf = pick(LEAVES);
   box(still, x, y, z, .32, tall, .32, '#6b5a45');
   box(still, x, y + tall, z, wide, wide * .8, wide, leaf);
   box(still, x, y + tall + wide * .8, z, wide * .6, wide * .35, wide * .6, leaf);
@@ -230,11 +242,12 @@ for (let gx = -REACH; gx <= REACH; gx++) for (let gz = -REACH; gz <= REACH; gz++
   }
   if (what) {
     const site = what === 'works' ? WORKS : SITES[what];
-    site.at = [cx, SLAB, cz];
+    site.at = [cx, SLAB, cz]; wild = false;
     site.build((x, y, z, sx, sy, sz, color, kind = 2, seed) => box(still, cx + x, SLAB + y, cz + z, sx, sy, sz, color, kind < 3 ? kind + .25 : kind, seed),
       (x, y, z, sx, sy, sz, color, kind, lift, pace, hung) => {
         live.push({ id: box(moving, cx + x, SLAB + y, cz + z, sx, sy, sz, color, kind === 2 ? 2.25 : kind), y: SLAB + y, tall: sy, lift, pace, hung });
       });
+    wild = true;
     continue;
   }
   if (rand() < .16) {
@@ -436,10 +449,8 @@ for (let i = 0; i < 9; i++) {
   clouds.push({ parts, x: (rand() - .5) * SHORE * 2.6, y: 24 + rand() * 14, z: -SHORE * (1 + rand() * .9), speed: .5 + rand() * .7 });
 }
 
-// Winter brings snow, and the holidays a tree to the square by the building
-// site. Both follow the visitor's calendar.
-const today = new Date(), month = today.getMonth();
-const winter = month === 11 || month < 2, festive = month === 11 || (month === 0 && today.getDate() < 7);
+// The holidays bring a tree to the square by the building site.
+const festive = month === 11 || (month === 0 && today.getDate() < 7);
 if (festive) {
   const x = WORKS.at[0], z = WORKS.at[2] + PITCH - 1;
   box(still, x, SLAB, z, 2.6, .5, 2.6, '#c9483b'); box(still, x, SLAB + .5, z, .7, .9, .7, '#6b5a45');
@@ -717,23 +728,29 @@ void main() {
   }
   color = vec4(col, 1.);
 }`;
-// Snowflakes are loose squares in a box that travels with the camera.
+// Snowflakes, petals, leaves and fireflies are loose squares in a box that
+// travels with the camera.
 const SNOW_VERTEX = `#version 300 es
-uniform mat4 uCam; uniform vec3 uEye; uniform vec2 uShift; uniform float uTime; uniform float uScale;
-out float vFade;
+uniform mat4 uCam; uniform vec3 uEye; uniform vec2 uShift; uniform float uTime; uniform float uScale; uniform float uNight; uniform float uFall; uniform float uSize;
+out float vFade; out float vTone;
 float hash(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 void main() {
   float id = float(gl_VertexID);
   vec3 span = vec3(56., 40., 56.), at = vec3(hash(id + 1.), hash(id + 2.3), hash(id + 5.7)) * span;
-  at += vec3(uTime * .7 + sin(uTime * .6 + id) * .8, -uTime * (1.7 + hash(id + 9.) * 1.3), cos(uTime * .5 + id * 1.7) * .7);
+  at += vec3(uTime * .7 * step(.01, uFall) + sin(uTime * .6 + id) * (2.2 - uFall * 1.4), sin(uTime * .8 + id * 2.) * (1. - uFall) - uTime * (1.7 + hash(id + 9.) * 1.3) * uFall, cos(uTime * .5 + id * 1.7) * (2. - uFall * 1.3));
+  float low = hash(id + 2.3) * 8.5 + .4 + sin(uTime * .8 + id * 2.) * .5;
   at = mod(at - uEye, span) - span * .5;
+  if (uFall < .01) at.y = low - uEye.y;
   vFade = smoothstep(1.5, 5., length(at)) * (1. - smoothstep(18., 27., length(at)));
+  vTone = hash(id + 7.);
+  // Fireflies come out after dark, keep low, and blink.
+  if (uFall < .01) vFade *= uNight * smoothstep(.1, .9, sin(uTime * (1. + vTone) + id * 3.));
   gl_Position = uCam * vec4(at + uEye, 1.);
   gl_Position.xy += uShift * gl_Position.w;
-  gl_PointSize = clamp(uScale * (.045 + .05 * hash(id + 4.)) / gl_Position.w, 1.5, 9.);
+  gl_PointSize = clamp(uSize * uScale * (.045 + .05 * hash(id + 4.)) / gl_Position.w, 1.5, 9.);
 }`;
 const SNOW_FRAGMENT = `#version 300 es
-precision mediump float; in float vFade; out vec4 color; void main() { color = vec4(1., 1., 1., vFade * .85); }`;
+precision mediump float; in float vFade; in float vTone; uniform vec3 uTint; uniform vec3 uOther; out vec4 color; void main() { color = vec4(vTone < .5 ? uTint : uOther, vFade * .85); }`;
 // A firework climbs as a short trail, then bursts into falling squares.
 const SPARK_VERTEX = `#version 300 es
 uniform mat4 uCam; uniform vec2 uShift; uniform vec3 uFrom; uniform float uAge; uniform float uSeed; uniform float uScale;
@@ -784,7 +801,7 @@ function multiply(out, a, b) {
   }
 }
 
-let gl = null, city = null, sky = null, buffer = null, beamBuffer = null, movingData = null, cityArray = null, beamArray = null, skyArray = null, snow = null, spark = null;
+let gl = null, city = null, sky = null, buffer = null, beamBuffer = null, movingData = null, cityArray = null, beamArray = null, skyArray = null, air = null, spark = null;
 const blocks = [];
 const proj = new Float32Array(16), look = new Float32Array(16), both = new Float32Array(16), fromSun = new Float32Array(16);
 const beamData = new Float32Array(beams);
@@ -814,9 +831,8 @@ function start() {
   gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return false;
   let shade;
-  const wanted = [[VERTEX, FRAGMENT], [SKY_VERTEX, SKY_FRAGMENT], [VERTEX, SHADE_FRAGMENT], [SPARK_VERTEX, SPARK_FRAGMENT]];
-  if (winter) wanted.push([SNOW_VERTEX, SNOW_FRAGMENT]);
-  [city, sky, shade, spark, snow] = wanted.map(pair => build(...pair)).map(done => done());
+  const wanted = [[VERTEX, FRAGMENT], [SKY_VERTEX, SKY_FRAGMENT], [VERTEX, SHADE_FRAGMENT], [SPARK_VERTEX, SPARK_FRAGMENT], [SNOW_VERTEX, SNOW_FRAGMENT]];
+  [city, sky, shade, spark, air] = wanted.map(pair => build(...pair)).map(done => done());
   if (!city || !sky || !shade) { gl = null; return false; }
   // A cube: six faces, each with its own flat normal.
   const cube = [];
@@ -1009,12 +1025,40 @@ const tags = order.map((name, i) => {
   route.append(dot);
   return { name, card, tag, dot, shown: -1, set: '' };
 });
-const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: 0, choice: null, sharp: 1, best: 0, settled: false, hover: -1, mx: 0, my: 0, aim: false, arrive: false, shows: 0, nextShow: 0, riding: false, boarded: 0, ride: 0, look: 0, spin: 0, drag: null, dragged: false, eye: [0, 0, 0], shift: [0, 0], px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
+const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: +evening, choice: null, sharp: 1, best: 0, settled: false, hover: -1, mx: 0, my: 0, aim: false, arrive: false, shows: 0, nextShow: 0, riding: false, boarded: 0, ride: 0, look: 0, spin: 0, drag: null, dragged: false, photo: false, eye: [0, 0, 0], shift: [0, 0], px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
 
 // Anyone can ride the train round the town. Scrolling on gets off again.
 const rideButton = document.createElement('button');
 rideButton.type = 'button'; rideButton.className = 'city-ride'; rideButton.textContent = 'Ride the train';
 nightButton.after(rideButton);
+// A picture of the city as it looks right now, framed like a postcard.
+const cardButton = document.createElement('button');
+cardButton.type = 'button'; cardButton.className = 'city-postcard'; cardButton.textContent = 'Postcard';
+rideButton.after(cardButton);
+async function postcard() {
+  // Taken straight after drawing, while the picture is still there to copy.
+  const upright = canvas.height > canvas.width, wide = upright ? 1000 : 1500, tall = upright ? 1500 : 1000, edge = 44, foot = 110, card = document.createElement('canvas'), pen = card.getContext('2d');
+  card.width = wide; card.height = tall;
+  const w = wide - edge * 2, h = tall - edge - foot, scale = Math.min(canvas.width / w, canvas.height / h), sw = w * scale, sh = h * scale;
+  pen.fillStyle = '#faf9f6'; pen.fillRect(0, 0, wide, tall);
+  // An upright picture is taken from the lower part, where the town is.
+  pen.drawImage(canvas, (canvas.width - sw) / 2, (canvas.height - sh) * (upright ? .9 : .5), sw, sh, edge, edge, w, h);
+  const face = getComputedStyle(root).fontFamily;
+  pen.textBaseline = 'middle'; pen.fillStyle = '#1b1c1a'; pen.font = (upright ? '700 34px ' : '700 40px ') + face; pen.fillText('Greetings from VoxelBox', edge, tall - foot / 2);
+  pen.textAlign = 'right'; pen.font = '700 26px ' + face; pen.fillText('voxelbox.org', wide - edge - 34, tall - foot / 2);
+  pen.fillStyle = '#ff6225'; pen.fillRect(wide - edge - 20, tall - foot / 2 - 10, 20, 20);
+  const blob = await new Promise(done => card.toBlob(done, 'image/jpeg', .92));
+  if (!blob) return;
+  const file = new File([blob], 'voxelbox-postcard.jpg', { type: 'image/jpeg' });
+  // Phones offer their own way to save or send it.
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (error) { if (error.name === 'AbortError') return; }
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file); link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
 function board(on) {
   state.riding = on; state.boarded = scrollY; state.look = 0;
   rideButton.textContent = on ? 'Get off' : 'Ride the train';
@@ -1175,8 +1219,8 @@ function draw(now) {
   });
   const opening = index === 0 ? (1 - smooth(.05, .4, e)) * afoot : 0, closing = lastLeg ? smooth(.55, .9, e) * afoot : 0;
   show(intro, opening);
-  // Between stops there is room for the train's button; a card needs the space.
-  rideButton.hidden = open > .05;
+  // Between stops there is room for these buttons; a card needs the space.
+  rideButton.hidden = cardButton.hidden = open > .05;
   show(outro, Math.max(closing, warm));
   // Names stay out of the way of any words on screen.
   const quiet = Math.max(open / .6, opening, closing);
@@ -1186,8 +1230,8 @@ function draw(now) {
   }
 
   // Night falls on its own at the end of the walk, or when asked for.
-  const falls = lastLeg ? smooth(.15, .75, e) : 0, dusk = state.choice === null ? falls : state.choice;
-  label(state.choice === null ? falls > .5 : !!state.choice);
+  const falls = lastLeg ? smooth(.15, .75, e) : 0, dusk = state.choice === null ? Math.max(falls, +evening) : state.choice;
+  label(dusk > .5);
   state.night += (dusk - state.night) * (1 - Math.exp(-step / 1.1));
   root.toggleAttribute('data-dark', state.night > .5);
 
@@ -1257,19 +1301,20 @@ function draw(now) {
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, beamData.length / 11);
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
-  if (snow) {
-    gl.useProgram(snow.program);
-    gl.uniformMatrix4fv(snow.uCam, false, both); gl.uniform3fv(snow.uEye, eye); gl.uniform2f(snow.uShift, shiftX, shiftY);
-    gl.uniform1f(snow.uTime, state.time); gl.uniform1f(snow.uScale, canvas.height / lens);
+  if (air && (AIR[2] || n > .02)) {
+    gl.useProgram(air.program);
+    gl.uniformMatrix4fv(air.uCam, false, both); gl.uniform3fv(air.uEye, eye); gl.uniform2f(air.uShift, shiftX, shiftY);
+    gl.uniform1f(air.uTime, state.time); gl.uniform1f(air.uScale, canvas.height / lens);
+    gl.uniform1f(air.uNight, n); gl.uniform1f(air.uFall, AIR[2]); gl.uniform1f(air.uSize, AIR[4]); gl.uniform3fv(air.uTint, hex(AIR[0])); gl.uniform3fv(air.uOther, hex(AIR[1]));
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.bindVertexArray(skyArray);
-    gl.drawArrays(gl.POINTS, 0, narrow ? 700 : 1500);
+    gl.drawArrays(gl.POINTS, 0, Math.round(AIR[3] * (narrow ? .47 : 1)));
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
   // Fireworks go up over the finished walk: a short show, then now and again.
-  if (closing > .6 && n > .6) {
+  if ((closing > .6 || (newYear && opening > .6)) && n > .6) {
     if (state.time > state.nextShow) { launch(); state.shows++; state.nextShow = state.time + (state.shows < 8 ? .5 + Math.random() : 6 + Math.random() * 4); }
-  } else if (closing < .1) { state.shows = 0; state.nextShow = 0; }
+  } else if (closing < .1 && !(newYear && opening > .1)) { state.shows = 0; state.nextShow = 0; }
   while (sparks.length && state.time - sparks[0].born > 3.4) sparks.shift();
   if (spark && sparks.length) {
     gl.useProgram(spark.program);
@@ -1282,6 +1327,7 @@ function draw(now) {
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
+  if (state.photo) { state.photo = false; postcard(); }
   state.eye = eye; state.shift = [shiftX, shiftY];
   point(eye, shiftX, shiftY, open < .1 && closing < .1);
 
@@ -1391,6 +1437,7 @@ if (start()) {
   }, { passive: true });
   view.addEventListener('pointerleave', () => { state.aim = false; });
   rideButton.addEventListener('click', () => board(!state.riding));
+  cardButton.addEventListener('click', () => { state.photo = true; request(); });
   addEventListener('keydown', event => { if (event.key === 'Escape' && state.riding) board(false); });
   // Dragging sideways turns the opening view, or the passenger's head.
   canvas.addEventListener('pointerdown', event => {
