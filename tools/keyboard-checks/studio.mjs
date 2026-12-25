@@ -10,6 +10,8 @@ const failures = [];
 
 async function preview(width, options = {}) {
   const page = await browser.newPage({ baseURL, viewport: { width, height: 850 }, ...options });
+  // The city opens after dark in the evening, so every check runs at midday.
+  await page.addInitScript(() => { Date.prototype.getHours = () => 12; });
   page.setDefaultTimeout(7000);
   // Leaving a page before its arrival transition ends skips that transition.
   // The browser reports the skip, and it is not a fault in the page.
@@ -156,6 +158,9 @@ try {
     await page.waitForFunction(() => document.querySelector('.city-intro').inert);
     await page.keyboard.press('Escape');
     assert.equal(await train.textContent(), 'Ride the train');
+    // A postcard of the view can be saved.
+    const [card] = await Promise.all([page.waitForEvent('download'), page.locator('.city-postcard').click()]);
+    assert.equal(card.suggestedFilename(), 'voxelbox-postcard.jpg');
     await page.locator('.city-route button').nth(2).click();
     await page.waitForFunction(() => document.querySelector('#city-lanternmarch').inert === false);
     assert.equal(await page.locator('.city .stop:not([inert])').count(), 1);
