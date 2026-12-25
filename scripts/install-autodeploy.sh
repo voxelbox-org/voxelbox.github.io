@@ -69,7 +69,7 @@ rsync -rlt --checksum --chown="\$owner" --chmod=D755,F644 \\
   --backup --backup-dir="\$SITE_DIR/.backups/autodeploy-\$stamp" \\
   --exclude='.git/' --exclude='.github/' --exclude='.claude/' --exclude='.backups/' \\
   --exclude='/docs/' --exclude='/scripts/' --exclude='/tools/' \\
-  --exclude='/assets/showcase-status/current.json' --exclude='*.md' --exclude='.gitignore' \\
+  --exclude='/assets/showcase-status/' --exclude='*.md' --exclude='.gitignore' \\
   --itemize-changes "\$CHECKOUT/" "\$SITE_DIR/" | sed 's/^/  /'
 echo "\$commit" > "\$STATE_DIR/deployed"
 echo "Deployed \$commit (overwritten files saved under .backups/autodeploy-\$stamp if any)"

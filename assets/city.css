@@ -19,6 +19,9 @@
 .stop h2 { font-size: clamp(30px, 2.6vw, 40px); line-height: 1.05; letter-spacing: -.045em; margin: 0 0 12px; }
 .stop p:not(.eyebrow) { font-size: 16px; line-height: 1.55; margin: 0 0 24px; color: #4b4c47; }
 .stop .pill { margin-top: auto; }
+.stop .city-live { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--vb-black); margin: -8px 0 20px; }
+.stop .city-live[hidden] { display: none; }
+.stop .city-live::before { content: ""; width: 8px; height: 8px; background: #2f9e55; }
 
 /* ---- The live view ---- */
 .city[data-live] .city-view {

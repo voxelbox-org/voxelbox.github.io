@@ -144,6 +144,8 @@ try {
   await page.goto('/');
   await page.locator('[data-world-status=paladise][data-state=online]').waitFor();
   assert.match(await page.locator('[data-world-status=paladise]').innerText(), /2 players/);
+  // The city's Game servers card carries the same numbers.
+  assert.equal(await page.locator('#city-servers .city-live').textContent(), '1 world online · 2 playing now');
   // Where the browser can draw it, the city is live: a marker walks the
   // camera to its building and that project's card opens.
   if (await page.locator('.city[data-live]').count()) {

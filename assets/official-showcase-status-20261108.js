@@ -2,6 +2,9 @@ const cards = [...document.querySelectorAll('[data-world-status]')];
 const interval = 30_000;
 
 function render(worlds) {
+  // The city's Game servers card shows the same numbers.
+  window.voxelboxWorlds = worlds;
+  dispatchEvent(new Event('voxelbox-worlds'));
   for (const card of cards) {
     const world = worlds[card.dataset.worldStatus];
     const state = ['online', 'offline'].includes(world?.state) ? world.state : 'unknown';
