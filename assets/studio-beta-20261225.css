@@ -1,0 +1,22 @@
+/* App pictures and layout for /studio-beta. */
+body[data-route="studio-beta"] .app-shot { margin: 0; }
+body[data-route="studio-beta"] .app-shot img { display: block; width: 100%; height: auto; border: 1px solid #deded7; border-radius: 14px; box-shadow: 0 18px 50px #17131b1f; }
+body[data-route="studio-beta"] .app-shot--hero { margin-top: clamp(32px, 4vw, 56px); }
+body[data-route="studio-beta"] .app-shot figcaption { margin-top: 14px; color: #525451; font-size: .9rem; }
+body[data-route="studio-beta"] .page-hero .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+body[data-route="studio-beta"] .app-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+body[data-route="studio-beta"] .app-row + .app-row { margin-top: clamp(48px, 7vw, 96px); }
+body[data-route="studio-beta"] .app-mods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+body[data-route="studio-beta"] #signup .app-signup { align-items: start; gap: clamp(28px, 5vw, 56px); }
+body[data-route="studio-beta"] .sec-head { margin-bottom: clamp(28px, 3.5vw, 44px); }
+body[data-route="studio-beta"] :is(#signup, #inside) { scroll-margin-top: 90px; }
+@media (min-width: 861px) {
+  body[data-route="studio-beta"] #signup .app-signup { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+  body[data-route="studio-beta"] .app-row--flip { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+  body[data-route="studio-beta"] .app-row--flip > figure { order: -1; }
+}
+@media (max-width: 860px) {
+  body[data-route="studio-beta"] .app-row { grid-template-columns: minmax(0, 1fr); }
+  body[data-route="studio-beta"] .app-mods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { body[data-route="studio-beta"] .app-mods { grid-template-columns: minmax(0, 1fr); } }
