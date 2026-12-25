@@ -39,7 +39,7 @@
 .city[data-live] .city-tags { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .city-tag {
   position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; visibility: hidden; opacity: 0; white-space: nowrap;
-  font: 700 13px/1 inherit; letter-spacing: -.01em; color: var(--vb-black); background: #fff; border: 1px solid var(--vb-black);
+  font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1; letter-spacing: -.01em; color: var(--vb-black); background: #fff; border: 1px solid var(--vb-black);
   border-radius: 100px; padding: 8px 13px 8px 11px; display: flex; align-items: center; gap: 8px; will-change: transform, opacity;
 }
 .city-tag::before { content: ""; width: 7px; height: 7px; background: var(--vb-orange); }
@@ -65,6 +65,7 @@
   content: ""; position: absolute; inset: -90px -160px -90px -220px; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, #faf9f6f2 40%, #faf9f600);
 }
+.city[data-live] .city-outro::before { inset: -120px -200px -170px -260px; }
 .city[data-dark] :is(.city-intro, .city-outro)::before { background: radial-gradient(closest-side, #0e1019e6 40%, #0e101900); }
 /* After dark the words on the open sky turn light. */
 .city[data-dark] :is(.city-intro, .city-outro) { color: #f4f2ea; }
@@ -86,6 +87,9 @@
   .city[data-live] .stop p:not(.eyebrow) { font-size: 14px; line-height: 1.45; margin-bottom: 12px; }
   .city[data-live] .stop .pill { padding: 10px 16px; min-height: 0; font-size: 14px; gap: 10px; }
   .city[data-live] .city-route { left: auto; right: 2px; top: 38%; }
+  /* The closing links stop short of the markers. */
+  .city[data-live] .city-more { padding-right: 26px; }
+  .city[data-live] .city-intro::before { inset: -80px -60px -100px; }
   .city-route span { display: none; }
   .city[data-live] .city-night { right: 14px; top: 12px; padding: 8px 12px; }
   .city-tag { font-size: 11px; padding: 6px 9px 6px 8px; }
@@ -95,4 +99,20 @@
   .city[data-live] .stop img { width: 40%; aspect-ratio: auto; }
   .city[data-live] :is(.city-intro, .city-outro) { margin-top: -150px; }
   .city[data-live] .city-intro h1, .city[data-live] .city-outro h2 { font-size: 44px; }
+}
+/* A phone on its side: everything has to fit in a few hundred pixels. */
+@media (max-height: 480px) and (min-width: 761px) {
+  .city[data-live] .stop { top: 12px; bottom: 12px; margin: 0; }
+  .city[data-live] .stop img { width: 34%; height: 100%; }
+  .city[data-live] .stop > div { padding: 16px 18px; justify-content: center; }
+  .city[data-live] .stop .eyebrow { margin-bottom: 8px; font-size: 10px; }
+  .city[data-live] .stop h2 { font-size: 24px; margin-bottom: 6px; }
+  .city[data-live] .stop p:not(.eyebrow) { font-size: 14px; line-height: 1.4; margin-bottom: 14px; }
+  .city[data-live] .stop .pill { margin-top: 0; padding: 10px 16px; min-height: 0; font-size: 14px; }
+  .city[data-live] :is(.city-intro, .city-outro) { top: 16px; margin: 0; }
+  .city[data-live] .city-intro h1, .city[data-live] .city-outro h2 { font-size: 34px; margin-bottom: 10px; }
+  .city[data-live] :is(.city-intro, .city-outro) p:not(.eyebrow) { font-size: 15px; line-height: 1.45; margin-bottom: 12px; }
+  .city[data-live] .city-hint { display: none; }
+  .city[data-live] .city-night { top: 12px; right: calc(var(--vb-gutter) + 46vw + 12px); padding: 8px 12px; }
+  .city[data-live] .city-route { gap: 0; }
 }
