@@ -161,6 +161,18 @@ try {
     // A postcard of the view can be saved.
     const [card] = await Promise.all([page.waitForEvent('download'), page.locator('.city-postcard').click()]);
     assert.equal(card.suggestedFilename(), 'voxelbox-postcard.jpg');
+    // The hunt for the golden cubes gives a clue, and sound is only fetched when asked for.
+    assert.equal(await page.locator('.city-gold').textContent(), 'Cubes 0/7');
+    await page.locator('.city-gold').click();
+    assert.match(await page.locator('.city-note').textContent(), /^One /);
+    const sound = page.locator('.city-sound');
+    if (await sound.count()) {
+      assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(one => one.name.includes('city-sound'))), false);
+      await Promise.all([page.waitForResponse(/city-sound\.js/), sound.click()]);
+      assert.equal(await sound.textContent(), 'Mute');
+      await sound.click();
+      assert.equal(await sound.textContent(), 'Sound');
+    }
     await page.locator('.city-route button').nth(2).click();
     await page.waitForFunction(() => document.querySelector('#city-lanternmarch').inert === false);
     assert.equal(await page.locator('.city .stop:not([inert])').count(), 1);

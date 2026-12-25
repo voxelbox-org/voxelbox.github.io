@@ -478,6 +478,40 @@ const tower = { done: 0, color: Math.floor(Math.random() * PAINT.length), parts:
     tower.parts.push({ floor: 3, x: x - 1.6 + dx, y: SLAB + 8.3 + dy, z: z + dz, wide, tall, deep, id: box(moving, 0, -50, 0, 0, 0, 0, color, kind) });
   for (const part of tower.parts) part.up = 0;
 }
+// Seven golden cubes are hidden around town. The browser remembers which have
+// been found, and finding them all turns the trains to gold.
+const GOLD = '#ffc21f';
+const golds = [
+  { hint: 'One is on the roof where the code gets written.', at: () => [SITES.studio.at[0] + 1, 10.4, SITES.studio.at[2] + .3] },
+  { hint: 'A dinosaur is wearing one as a hat.', at: () => [SITES.cretaceous.at[0] + 2.7, 12.9, SITES.cretaceous.at[2] - .8] },
+  { hint: 'One has been left on the doorstep of the game servers.', at: () => [SITES.servers.at[0] - 2.9, .5, SITES.servers.at[2] + 4.6] },
+  { hint: 'One sits above the light that guides the boats in. The train passes it.', at: () => [SHORE + 13, 12.6, -30] },
+  { hint: 'One hangs beneath the orange balloon.', at: time => { const { turn, pace, far, high } = balloons[0], a = turn + time * pace; return [Math.cos(a) * far, high + Math.sin(time * .4 + turn) * 1.2 - 4.1, Math.sin(a) * far]; } },
+  { hint: 'One is balanced on the crane, where the walk ends.', at: () => [WORKS.at[0] - 4.6, 16.8, WORKS.at[2] - 1.8] },
+  { hint: 'One is riding on the front of a train.', at: time => { const [x, z] = onLoop(ride(time, trains[0].start)); return [x, DECK + 1.75, z]; } },
+].map(gold => ({ ...gold, got: false, gone: 0, spot: [0, 0, 0], id: box(moving, 0, -50, 0, 0, 0, 0, GOLD, 4, .3) }));
+const crumbs = Array.from({ length: 12 }, () => box(moving, 0, -50, 0, 0, 0, 0, GOLD, 4, .3));
+let burst = null, gilded = false;
+const left = () => golds.filter(gold => !gold.got).length;
+try { for (const n of (localStorage.getItem('voxelbox-gold') || '').split(',')) if (golds[+n] && n !== '') golds[+n].got = true; } catch { /* Nothing is remembered where storage is turned off. */ }
+function glint(time) {
+  golds.forEach((gold, i) => {
+    if (gold.got) { place(gold.id, 0, -50, 0, 0, 0, 0); return; }
+    // Turning on the spot: the cube narrows one way as it widens the other.
+    const spin = Math.abs(Math.cos(time * 1.6 + i)), [x, y, z] = gold.spot = gold.at(time);
+    place(gold.id, x, y + Math.sin(time * 2 + i) * .12, z, .5 + spin * .5, .95, 1 - spin * .5);
+  });
+  const age = burst ? time - burst.born : 9;
+  crumbs.forEach((id, i) => {
+    const turn = i * 2.4, far = age * 3.2, size = age < 1.1 ? .34 * (1 - age / 1.1) : 0;
+    if (size) place(id, burst.at[0] + Math.cos(turn) * far, burst.at[1] + .5 + age * (3 + i % 3) - age * age * 4, burst.at[2] + Math.sin(turn) * far, size, size, size);
+    else place(id, 0, -50, 0, 0, 0, 0);
+  });
+  if (!gilded && !left()) {
+    gilded = true;
+    for (const { cars } of trains) for (const car of cars) { movingData.set(hex(GOLD), car.belt * 11 + 6); movingData.set(hex(GOLD), car.roof * 11 + 6); movingData.set(hex('#ffe08a'), car.body * 11 + 6); for (const id of [car.belt, car.roof, car.body]) movingData[id * 11 + 9] = 2.25; }
+  }
+}
 // A new floor comes down from the crane as a small block and opens out.
 function raise(step) {
   for (const part of tower.parts) {
@@ -967,6 +1001,7 @@ function stir(time, step) {
   }
   raise(step);
   surface(time);
+  glint(time);
   for (const boat of boats) {
     const far = (((boat.start + time * boat.speed) % 300) - 150) * boat.way, roll = Math.sin(time * .9 + boat.start) * .1;
     for (const part of boat.parts) boat.along ? place(part.id, far + part.far, part.y + roll, boat.lane, part.l, part.t, part.w) : place(part.id, boat.lane, part.y + roll, far + part.far, part.w, part.t, part.l);
@@ -1025,7 +1060,7 @@ const tags = order.map((name, i) => {
   route.append(dot);
   return { name, card, tag, dot, shown: -1, set: '' };
 });
-const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: +evening, choice: null, sharp: 1, best: 0, settled: false, hover: -1, mx: 0, my: 0, aim: false, arrive: false, shows: 0, nextShow: 0, riding: false, boarded: 0, ride: 0, look: 0, spin: 0, drag: null, dragged: false, photo: false, eye: [0, 0, 0], shift: [0, 0], px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
+const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: +evening, choice: null, sharp: 1, best: 0, settled: false, hover: -1, gold: -1, mx: 0, my: 0, aim: false, arrive: false, shows: 0, nextShow: 0, riding: false, boarded: 0, ride: 0, look: 0, spin: 0, drag: null, dragged: false, photo: false, party: 0, eye: [0, 0, 0], shift: [0, 0], px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
 
 // Anyone can ride the train round the town. Scrolling on gets off again.
 const rideButton = document.createElement('button');
@@ -1059,6 +1094,89 @@ async function postcard() {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
+// How the hunt for the golden cubes is going. Pressing it gives a clue.
+const goldButton = document.createElement('button'), note = document.createElement('p');
+goldButton.type = 'button'; goldButton.className = 'city-gold';
+note.className = 'city-note'; note.setAttribute('role', 'status');
+nightButton.before(goldButton); view.append(note);
+let clue = -1, hush = 0;
+function say(words) {
+  note.textContent = words; note.toggleAttribute('data-on', true);
+  clearTimeout(hush); hush = setTimeout(() => note.removeAttribute('data-on'), 5200);
+}
+function tally() {
+  goldButton.textContent = 'Cubes ' + (golds.length - left()) + '/' + golds.length;
+  goldButton.setAttribute('aria-label', (golds.length - left()) + ' of ' + golds.length + ' golden cubes found. ' + (left() ? 'Get a clue' : 'Every cube is found'));
+}
+tally();
+goldButton.addEventListener('click', () => {
+  if (!left()) { say('You found every golden cube, so the trains run in gold.'); return; }
+  // Each press moves on to the next cube still out there.
+  do clue = (clue + 1) % golds.length; while (golds[clue].got);
+  say(golds[clue].hint);
+});
+// Which golden cube is at this point of the picture, if one can be seen there.
+function goldAt(x, y, reach) {
+  let found = -1, nearest = 1e9;
+  golds.forEach((gold, i) => {
+    if (gold.got) return;
+    const [gx, base, gz] = gold.spot, gy = base + .5, w = both[3] * gx + both[7] * gy + both[11] * gz + both[15];
+    if (w < 1 || w > nearest) return;
+    const sx = (((both[0] * gx + both[4] * gy + both[8] * gz + both[12]) / w + state.shift[0]) * .5 + .5) * state.wide;
+    const sy = (.5 - ((both[1] * gx + both[5] * gy + both[9] * gz + both[13]) / w + state.shift[1]) * .5) * state.tall;
+    // A cube far away is small, so a near miss still counts.
+    if (Math.max(Math.abs(sx - x), Math.abs(sy - y)) > Math.max(reach, state.tall * proj[5] * .3 / w)) return;
+    if (!hidden(gx, gy, gz)) { found = i; nearest = w; }
+  });
+  return found;
+}
+// Whether a building stands between the camera and a point.
+function hidden(x, y, z) {
+  const to = [x, y, z], way = to.map((n, k) => n - state.eye[k] || 1e-6), stop = 1 - .8 / Math.hypot(...way);
+  for (let at = 0; at < still.length; at += 11) {
+    let enter = 0, leave = stop;
+    for (let k = 0; k < 3 && enter < leave; k++) {
+      const half = still[at + 3 + k] / 2, a = (still[at + k] - half - state.eye[k]) / way[k], b = (still[at + k] + half - state.eye[k]) / way[k];
+      enter = Math.max(enter, Math.min(a, b)); leave = Math.min(leave, Math.max(a, b));
+    }
+    if (enter < leave) return true;
+  }
+  return false;
+}
+function collect(i) {
+  golds[i].got = true; burst = { at: golds[i].spot, born: state.time };
+  try { localStorage.setItem('voxelbox-gold', golds.map((gold, n) => gold.got ? n : '').filter(n => n !== '').join(',')); } catch { /* As above. */ }
+  tally();
+  sound?.found(golds.length - left());
+  if (left()) say('You found a golden cube. ' + left() + ' to go.');
+  else {
+    // The last one is worth a show, wherever it was found.
+    say('That was the last golden cube. The trains now run in gold.');
+    state.choice = 1; state.party = state.time + 11; state.shows = 0; state.nextShow = state.time + 1.4;
+  }
+}
+
+// The city's sound is off until someone asks for it, and fetched only then.
+const Audio = window.AudioContext || window.webkitAudioContext;
+const soundButton = document.createElement('button');
+soundButton.type = 'button'; soundButton.className = 'city-sound'; soundButton.textContent = 'Sound';
+if (Audio) goldButton.after(soundButton);
+let audio = null, sound = null, loud = false;
+function hear() {
+  soundButton.textContent = loud ? 'Mute' : 'Sound';
+  if (!audio) return;
+  // Nothing plays for a city that is off screen or standing still.
+  const play = loud && state.on && state.seen && !document.hidden;
+  (play ? audio.resume() : audio.suspend()).catch(() => {});
+}
+soundButton.addEventListener('click', async () => {
+  loud = !loud;
+  // Browsers only allow sound that starts from the press itself.
+  audio ||= new Audio();
+  hear();
+  if (sound || !loud) return;
+  try { const { sounds } = await import('./city-sound.js?v=1'); sound ||= sounds(audio, season); } catch { loud = false; hear(); }
+});
 function board(on) {
   state.riding = on; state.boarded = scrollY; state.look = 0;
   rideButton.textContent = on ? 'Get off' : 'Ride the train';
@@ -1154,14 +1272,17 @@ function point(eye, shiftX, shiftY, free) {
       if (enter < leave && enter < nearest) { nearest = enter; found = i; }
     });
   }
-  if (found === state.hover) return;
-  state.hover = found;
-  canvas.style.cursor = found < 0 ? '' : 'pointer';
+  const gold = state.aim && state.drag === null ? goldAt(state.mx, state.my, 14) : -1;
+  if (found === state.hover && gold === state.gold) return;
+  state.hover = found; state.gold = gold;
+  canvas.style.cursor = found < 0 && gold < 0 ? '' : 'pointer';
 }
 
 const sparks = [];
 function launch(from = [endX - 22 + Math.random() * 44, 12 + Math.random() * 7, endZ - 30 - Math.random() * 24]) {
-  if (sparks.length < 7) sparks.push({ from, born: state.time, seed: Math.random() * 9, tint: hex(['#ff7a3d', '#ffd36b', '#7ff0ea', '#ff8fc0', '#9db8ff'][Math.floor(Math.random() * 5)]) });
+  if (sparks.length >= 7) return;
+  sound?.firework();
+  sparks.push({ from, born: state.time, seed: Math.random() * 9, tint: hex(['#ff7a3d', '#ffd36b', '#7ff0ea', '#ff8fc0', '#9db8ff'][Math.floor(Math.random() * 5)]) });
 }
 // After dark, a click on open sky or street sends one up from there.
 function launchAt() {
@@ -1221,6 +1342,7 @@ function draw(now) {
   show(intro, opening);
   // Between stops there is room for these buttons; a card needs the space.
   rideButton.hidden = cardButton.hidden = open > .05;
+  root.toggleAttribute('data-card', open > .05);
   show(outro, Math.max(closing, warm));
   // Names stay out of the way of any words on screen.
   const quiet = Math.max(open / .6, opening, closing);
@@ -1312,9 +1434,11 @@ function draw(now) {
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
   // Fireworks go up over the finished walk: a short show, then now and again.
-  if ((closing > .6 || (newYear && opening > .6)) && n > .6) {
-    if (state.time > state.nextShow) { launch(); state.shows++; state.nextShow = state.time + (state.shows < 8 ? .5 + Math.random() : 6 + Math.random() * 4); }
-  } else if (closing < .1 && !(newYear && opening > .1)) { state.shows = 0; state.nextShow = 0; }
+  const party = state.time < state.party;
+  if ((closing > .6 || (newYear && opening > .6) || party) && n > .6) {
+    // Finding the last cube sets them off in front of the camera.
+    if (state.time > state.nextShow) { launch(party ? [0, 1, 2].map(i => i === 1 ? clamp(eye[1] + 8 + Math.random() * 8, 16, 60) : eye[i] + ray.ahead[i] * 48 + ray.right[i] / (lens * aspect) * (Math.random() - .5) * 40) : undefined); state.shows++; state.nextShow = state.time + (state.shows < 8 ? .5 + Math.random() : 6 + Math.random() * 4); }
+  } else if (closing < .1 && !party && !(newYear && opening > .1)) { state.shows = 0; state.nextShow = 0; }
   while (sparks.length && state.time - sparks[0].born > 3.4) sparks.shift();
   if (spark && sparks.length) {
     gl.useProgram(spark.program);
@@ -1327,6 +1451,7 @@ function draw(now) {
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
+  if (sound && loud) sound.listen({ time: state.time, step, high: eye[1], shore: smooth(SHORE - 26, SHORE, Math.max(Math.abs(eye[0]), Math.abs(eye[2]))) * (1 - smooth(20, 60, eye[1])), night: n, riding, rail: ride(state.time, trains[0].start) });
   if (state.photo) { state.photo = false; postcard(); }
   state.eye = eye; state.shift = [shiftX, shiftY];
   point(eye, shiftX, shiftY, open < .1 && closing < .1);
@@ -1375,7 +1500,7 @@ function request() {
 function turn() {
   const want = motion() && !!gl;
   if (want === state.on) return;
-  state.on = want;
+  state.on = want; hear();
   root.toggleAttribute('data-live', want);
   if (!want) {
     state.riding = false; state.ride = 0; rideButton.textContent = 'Ride the train';
@@ -1426,8 +1551,8 @@ if (start()) {
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', measure);
   addEventListener('load', measure);
-  document.addEventListener('visibilitychange', () => { state.last = 0; request(); });
-  new IntersectionObserver(([entry]) => { state.seen = entry.isIntersecting; state.last = 0; request(); }).observe(root);
+  document.addEventListener('visibilitychange', () => { state.last = 0; hear(); request(); });
+  new IntersectionObserver(([entry]) => { state.seen = entry.isIntersecting; state.last = 0; hear(); request(); }).observe(root);
   new MutationObserver(turn).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion-on'] });
   view.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
@@ -1458,7 +1583,10 @@ if (start()) {
     if (state.dragged) { state.dragged = false; return; }
     const box = canvas.getBoundingClientRect();
     state.mx = event.clientX - box.left; state.my = event.clientY - box.top;
-    if (state.hover >= 0) visit(state.hover);
+    // Fingers are given more room than a mouse.
+    const gold = goldAt(state.mx, state.my, event.pointerType === 'mouse' ? 14 : 24);
+    if (gold >= 0) collect(gold);
+    else if (state.hover >= 0) visit(state.hover);
     else if (state.night > .5) launchAt();
   });
   nightButton.addEventListener('click', () => {
