@@ -73,12 +73,15 @@ const SITES = {
     b(0, 0, 3.55, 1.6, 2.1, .12, '#24221f'); b(-2.6, 2.6, 2.9, 1, .5, 1, '#5fa55a'); b(2.6, 2.6, 2.9, 1, .5, 1, '#5fa55a');
     b(-3.6, 0, 4.2, .35, 1.1, .35, '#6b5a45'); b(-3.6, 1.1, 4.2, 1.3, 1.3, 1.3, '#6fae5c'); b(3.6, 0, 4.2, .35, 1.1, .35, '#6b5a45'); b(3.6, 1.1, 4.2, 1.3, 1.3, 1.3, '#6fae5c');
   } },
-  cretaceous: { grid: [2, 2], side: -1, top: 9.5, build(b) {
+  cretaceous: { grid: [2, 2], side: -1, top: 10.5, build(b) {
     b(0, 0, -.8, 6.6, 3.2, 5, '#e3dbc6', 1); b(0, 3.2, -.8, 4.6, 1.3, 3.4, '#d6cdb5');
     b(-3.3, 0, 3.6, 1.3, 6, 1.3, '#6b5a45'); b(3.3, 0, 3.6, 1.3, 6, 1.3, '#6b5a45'); b(0, 6, 3.6, 8.2, 1.2, 1.5, '#4c3f30'); b(0, 6.25, 4.4, 4.4, .7, .15, '#ff6225', 3);
     // The park's mascot stands on the roof.
-    b(0, 5.3, -.8, 2.8, 1.4, 1.2, '#4f8f4a'); b(-.9, 4.5, -.5, .5, .8, .5, '#447d40'); b(.9, 4.5, -.5, .5, .8, .5, '#447d40'); b(-.9, 4.5, -1.1, .5, .8, .5, '#447d40'); b(.9, 4.5, -1.1, .5, .8, .5, '#447d40');
-    b(1.5, 6.2, -.8, .7, 1.9, .7, '#4f8f4a'); b(2.1, 7.7, -.8, 1.3, .7, .8, '#58a052'); b(-1.9, 5.6, -.8, 1.2, .7, .7, '#4f8f4a'); b(-2.9, 5.4, -.8, 1, .45, .45, '#447d40');
+    b(-.3, 5.9, -.8, 3.6, 1.9, 1.7, '#4f8f4a'); b(-.3, 7.8, -.8, 2.4, .5, 1.1, '#58a052');
+    for (const [x, z] of [[-1.5, -.2], [.9, -.2], [-1.5, -1.4], [.9, -1.4]]) b(x, 4.5, z, .7, 1.4, .6, '#447d40');
+    b(1.9, 7, -.8, .9, 2.6, .9, '#4f8f4a'); b(2.7, 9.2, -.8, 1.9, 1, 1.1, '#58a052'); b(3.5, 9, -.8, .5, .45, .9, '#447d40');
+    b(2.9, 9.75, -.25, .28, .28, .12, '#181918'); b(-2.6, 6.6, -.8, 1.4, 1, 1, '#4f8f4a'); b(-3.7, 6.3, -.8, 1.2, .7, .7, '#447d40'); b(-4.6, 6.1, -.8, .9, .4, .4, '#3d7239');
+    for (const x of [-1.2, -.3, .6]) b(x, 8.3, -.8, .5, .5, .3, '#ff6225');
     b(0, 0, 1.75, 1.5, 2.1, .12, '#2a211a');
   } },
   servers: { grid: [-1, 2], side: 1, top: 10.5, build(b) {
@@ -123,6 +126,11 @@ for (let gx = -REACH; gx <= REACH; gx++) for (let gz = -REACH; gz <= REACH; gz++
     continue;
   }
   box(still, cx, 0, cz, HALF * 2, SLAB, HALF * 2, '#ecebe4');
+  // A street lamp on two corners of every block; they come on after dark.
+  for (const [x, z] of [[-4.7, 4.7], [4.7, -4.7]]) {
+    box(still, cx + x, SLAB, cz + z, .14, 2.3, .14, '#3b3c38');
+    box(still, cx + x, SLAB + 2.3, cz + z, .42, .26, .42, '#ffe2a6', 3);
+  }
   if (what) {
     const site = SITES[what];
     site.at = [cx, SLAB, cz];
@@ -166,6 +174,21 @@ for (let i = 0; i < 38; i++) {
   const color = pick(['#ff6225', '#181918', '#f4f1ea', '#3f6fd0', '#f0b429', '#8a8f98']);
   cars.push({ along, lane, way, speed: 4 + rand() * 4, start: rand() * EDGE * 2,
     body: box(moving, 0, 0, 0, 1, 1, 1, color), cab: box(moving, 0, 0, 0, 1, 1, 1, '#22282e'), lamp: box(moving, 0, 0, 0, 1, 1, 1, '#fff1c4', 3) });
+}
+// People walk the pavement around their block.
+const people = [];
+for (let i = 0; i < 70; i++) {
+  const gx = Math.floor(rand() * (REACH * 2 + 1)) - REACH, gz = Math.floor(rand() * (REACH * 2 + 1)) - REACH;
+  people.push({ x: gx * PITCH, z: gz * PITCH, pace: (.7 + rand() * .7) * (rand() < .5 ? 1 : -1), start: rand() * 40,
+    body: box(moving, 0, 0, 0, .3, .55, .3, pick(['#ff6225', '#3f6fd0', '#181918', '#5fa55a', '#8f6bff', '#c9483b', '#f0b429'])),
+    head: box(moving, 0, 0, 0, .26, .26, .26, pick(['#e8c39e', '#c99873', '#8d5f3f', '#f1d3b3'])) });
+}
+// Two hot-air balloons drift slowly round the edge of town.
+const balloons = [];
+for (const [color, band, far, high, pace, turn] of [['#ff6225', '#f4f1ea', 44, 25, .045, 0], ['#3f6fd0', '#f0b429', 58, 31, -.03, 2.4]]) {
+  balloons.push({ far, high, pace, turn,
+    top: box(moving, 0, 0, 0, 2.2, .9, 2.2, color), body: box(moving, 0, 0, 0, 3.2, 2.6, 3.2, color), band: box(moving, 0, 0, 0, 3.3, .5, 3.3, band),
+    neck: box(moving, 0, 0, 0, 1.8, .8, 1.8, color), basket: box(moving, 0, 0, 0, .9, .7, .9, '#6b5a45'), flame: box(moving, 0, 0, 0, .35, .4, .35, '#ffb347', 4) });
 }
 const clouds = [];
 for (let i = 0; i < 9; i++) {
@@ -373,6 +396,26 @@ function stir(time) {
     const at = item.bob * 11;
     movingData[at + 1] = SLAB + item.y + .6 + Math.sin(time * item.pace) * item.lift;
   }
+  const lap = 4.62 * 8;
+  for (const one of people) {
+    // Once round the block is four sides; a small bounce on each step.
+    const run = (((one.start + time * one.pace) % lap) + lap) % lap, side = Math.floor(run / (lap / 4)), along = run % (lap / 4) - 4.62;
+    const x = one.x + (side === 0 ? along : side === 1 ? 4.62 : side === 2 ? -along : -4.62);
+    const z = one.z + (side === 0 ? -4.62 : side === 1 ? along : side === 2 ? 4.62 : -along);
+    const hop = Math.abs(Math.sin(time * 7 * one.pace + one.start)) * .07;
+    place(one.body, x, SLAB + hop, z, .3, .55, .3);
+    place(one.head, x, SLAB + .55 + hop, z, .26, .26, .26);
+  }
+  for (const one of balloons) {
+    const turn = one.turn + time * one.pace, x = Math.cos(turn) * one.far, z = Math.sin(turn) * one.far;
+    const y = one.high + Math.sin(time * .4 + one.turn) * 1.2;
+    place(one.top, x, y + 2.6, z, 2.2, .9, 2.2);
+    place(one.body, x, y, z, 3.2, 2.6, 3.2);
+    place(one.band, x, y + .9, z, 3.3, .5, 3.3);
+    place(one.neck, x, y - .8, z, 1.8, .8, 1.8);
+    place(one.flame, x, y - 1.5, z, .35, .4, .35);
+    place(one.basket, x, y - 2.6, z, .9, .7, .9);
+  }
 }
 // ---- The page ----------------------------------------------------------
 const tags = order.map((name, i) => {
@@ -471,7 +514,9 @@ function draw(now) {
 
   const narrow = state.wide < 760, aspect = state.wide / state.tall;
   perspective(proj, (aspect < 1 ? 66 : 48) * Math.PI / 180, aspect, .3, 420);
-  const eye = [cam.eye[0] + state.px * 1.6 * (1 - open * .6), cam.eye[1] - state.py * .9 * (1 - open * .6), cam.eye[2]];
+  // The camera is hand-held: it sways a little even when the page is still.
+  const sway = Math.sin(state.time * .31) * .5, rise = Math.sin(state.time * .23 + 1) * .2;
+  const eye = [cam.eye[0] + sway + state.px * 1.6 * (1 - open * .6), cam.eye[1] + rise - state.py * .9 * (1 - open * .6), cam.eye[2] + Math.cos(state.time * .19) * .35];
   if (aspect < 1) {
     // A tall screen stands further back so the building still fits.
     for (let i = 0; i < 3; i++) eye[i] = cam.at[i] + (eye[i] - cam.at[i]) * mix(1, 1.45, open);

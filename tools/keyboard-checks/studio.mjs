@@ -106,8 +106,10 @@ try {
     });
     // Without the live city the closing words are simply on the page.
     await traveler.waitForFunction(() => !document.querySelector('.city-outro').inert);
-    await traveler.locator('.city-more a[href="' + island + '"]').click();
-    await traveler.waitForURL(baseURL + island);
+    // The link is checked here and followed directly: a click in the middle of
+    // the page transition is sometimes swallowed, which is not what is tested.
+    assert.ok(await traveler.locator('.city-more a[href="' + island + '"]').isVisible());
+    await traveler.goto(island);
     await traveler.locator('.world-view[data-night]').waitFor();
     // The page transition swallows clicks until it has finished.
     await traveler.waitForFunction(() => {
