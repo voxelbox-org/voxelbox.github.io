@@ -11,6 +11,7 @@ The apex and /home share index.html. The studio pages use studio-main.css and st
 | /work | Project grid with category filters | The filters show six projects, two websites, one AI tool, and three games. |
 | /about | Studio story and team link | Check the team, community and Lanternmarch destinations. |
 | /games | Featured game and six more browser games | Start the clip on demand. Original Camp is part of Lanternmarch. |
+| /work/nadir | Pinned descent through four pictures, a floodlight switch, then real screens of the site | Scroll the descent and check the depth reads 0, 200, 1,000 and 10,935 m at the four stops. Press Floodlights. Repeat on a phone and with motion paused. |
 | /contact | Project options and inquiry form | Only enable submission when the form handler is ready. Check the email alternative without scripts. |
 | /case-studies | Spotlight dossier and a separate case directory | An index of refractive folios fans open |
 | /case-studies/community-game-servers | Console and hosting control board | Network rings gather around each hosting milestone |
@@ -23,7 +24,6 @@ The apex and /home share index.html. The studio pages use studio-main.css and st
 | /case-studies/studio-site | Console and a window wall | Nested windows turn across the design milestones |
 | /case-studies/the-fleet | Portal with sticky operator rail and concentric units | Operator rings rotate in layered formation |
 | /case-studies/voxelburg | Skyline masthead and stepped neighborhood spread | Refractions stack over the town simulation |
-| /work/nadir | Dive station with the project screenshot beside the title | Deep-water caustics lead into the dive screenshot |
 | /work/commonground | City-builder feature with its image in a wide stage | City blocks align in a glass plane before the game capture |
 | /work/cretaceous | Photo-led park feature with an overlapping title panel | Layered fossil glints reveal the park screenshot |
 | /servers | Directory with a dedicated host introduction and asymmetric world panels | An orbital selector opens the directory one world at a time |

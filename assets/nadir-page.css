@@ -1,0 +1,74 @@
+/* The NADIR project page: a descent past four drawings of the probe, then the site itself. */
+.dive { display: grid; background: #04141f; color: #fff; --stage: calc(100svh - var(--vb-bar)); }
+.dive > * { grid-area: 1 / 1; min-width: 0; }
+.dive-stage { position: sticky; top: var(--vb-bar); height: var(--stage); min-height: 420px; overflow: hidden; }
+.dive-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 34%; }
+.dive-stage picture + picture img { opacity: 0; }
+.dive-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #032333e0, #03233399 32%, #03233300 62%); }
+.dive-depth {
+  position: absolute; z-index: 1; right: max(var(--vb-gutter), (100% - 1360px) / 2); bottom: clamp(20px, 4vh, 48px); margin: 0;
+  font-size: clamp(56px, 8.4vw, 148px); font-weight: 700; line-height: .9; letter-spacing: -.065em; font-variant-numeric: tabular-nums;
+}
+.dive-depth small { font-size: .36em; letter-spacing: -.03em; margin-left: .22em; }
+/* The room at the end holds the seafloor in place for a moment. */
+.dive-copy { position: relative; z-index: 1; padding-bottom: 30svh; }
+.dive-stop { min-height: var(--stage); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: 40px; }
+.dive-stop > * { max-width: min(480px, 40vw); }
+.dive-stop h1 { font-size: clamp(76px, 10.4vw, 176px); max-width: none; }
+.dive-stop h1 span { color: var(--vb-orange); }
+.dive-stop h2 { font-size: clamp(36px, 3.9vw, 64px); }
+.dive-stop p { margin-top: 22px; font-size: clamp(18px, 1.4vw, 22px); line-height: 1.5; color: #e6f3f6; }
+.dive-stop .actions { max-width: none; }
+.dive :focus-visible { outline-color: #fff; }
+.dive .line:hover .vb-icon { color: #ff9161; }
+.dive .orange:hover { background: #ff9161; color: #141411; }
+
+.lamp { position: relative; border-radius: var(--round); overflow: hidden; background: #04141f; aspect-ratio: 1.5; }
+.lamp img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+.lamp img + img { opacity: 0; }
+.lamp[data-lit] img + img { opacity: 1; }
+[data-motion-on] .lamp img + img { transition: opacity .45s ease-out; }
+.lamp button {
+  position: absolute; left: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px);
+  display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 12px 22px;
+  border-radius: 100px; background: #fff; color: #181918; font-weight: 700;
+}
+.lamp button:hover { background: #ffd0b5; }
+.lamp button::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #8b8c87; }
+.lamp[data-lit] button::before { background: #ff6225; box-shadow: 0 0 0 4px #ff622540; }
+.lamp button[hidden] { display: none; }
+
+.screens { padding-block: var(--space); }
+.screens-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .289fr); gap: var(--gap); }
+.screens figure img { border-radius: var(--round); }
+.screens figcaption { margin-top: 14px; color: var(--dim); }
+.made { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8%; margin: clamp(40px, 4.4vw, 72px) 0 0; }
+.made > div { border-top: 1px solid var(--vb-line); padding-block: 24px 30px; }
+.made dt { font-size: clamp(20px, 1.6vw, 25px); font-weight: 700; letter-spacing: -.045em; }
+.made dd { margin: 8px 0 0; color: var(--dim); max-width: 52ch; }
+
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .dive-stage img { object-position: 50% 0; }
+  .dive-stage::after { background: linear-gradient(0deg, #021824f0, #021824c4 38%, #02182400 66%, #02182400 84%, #02182480); }
+  .dive-depth { bottom: auto; top: 18px; font-size: clamp(34px, 9.5vw, 72px); }
+  .dive-stop { justify-content: flex-end; padding-block: 40px clamp(32px, 6vh, 72px); }
+  .dive-stop > * { max-width: 34ch; }
+  .dive-stop h1 { font-size: clamp(68px, 21vw, 150px); }
+  .dive-stop p { margin-top: 14px; font-size: 17px; }
+  .dive-stop .actions { margin-top: 20px; }
+}
+@media (max-width: 760px) {
+  .made { grid-template-columns: minmax(0, 1fr); }
+  .screens-row { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .screens-row figure + figure { width: 62%; }
+}
+/* Too short to hold the header still, so the picture starts at the very top. */
+@media (max-height: 580px) and (orientation: landscape) {
+  .dive { --stage: 100svh; }
+  .dive-stage { top: 0; min-height: 0; }
+  .dive-stop h1 { font-size: 72px; }
+  .dive-stop h2 { font-size: 32px; }
+  .dive-stop p { font-size: 16px; margin-top: 12px; }
+  .dive-depth { font-size: 48px; }
+}
+@media (scripting: none) { .dive-depth { display: none; } }
