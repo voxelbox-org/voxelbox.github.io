@@ -3,7 +3,7 @@
    voxel city the page scrolls through. */
 .city { --city-top: var(--vb-bar); position: relative; }
 .city-view { padding: clamp(40px, 6vw, 90px) var(--vb-gutter); display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
-.city canvas, .city-tags, .city-route, .city-night, .city-hint, .city-build, .city-ride, .city-postcard, .city-gold, .city-sound, .city-note { display: none; }
+.city canvas, .city-tags, .city-route, .city-night, .city-hint, .city-build, .city-ride, .city-drive, .city-postcard, .city-gold, .city-sound, .city-note { display: none; }
 .city-intro, .city-outro { grid-column: 1 / -1; max-width: 760px; }
 .city-intro h1, .city-outro h2 { font-size: clamp(40px, 5.6vw, 84px); line-height: 1; letter-spacing: -.055em; margin: 0 0 24px; }
 .city-intro h1 span, .city-outro h2 span { color: var(--vb-orange); }
@@ -56,7 +56,7 @@
 .city-route span { position: absolute; left: 34px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 13px; font-weight: 700; background: var(--vb-black); color: #fff; padding: 6px 10px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .15s; }
 .city-route button:is(:hover, :focus-visible) span { opacity: 1; }
 
-.city[data-live] :is(.city-night, .city-ride, .city-postcard, .city-gold, .city-sound) {
+.city[data-live] :is(.city-night, .city-ride, .city-drive, .city-postcard, .city-gold, .city-sound) {
   display: block; position: absolute; z-index: 3; right: var(--vb-gutter); top: 22px; cursor: pointer;
   font: 700 12px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase;
   color: var(--vb-black); background: #fff; border: 1px solid var(--vb-black); border-radius: 100px; padding: 10px 16px;
@@ -73,9 +73,13 @@
 }
 .city[data-live] .city-note[data-on] { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
 .city[data-live] .city-ride { top: 66px; }
-.city[data-live] .city-postcard { top: 110px; }
-.city[data-live] :is(.city-ride, .city-postcard)[hidden] { display: none; }
-:is(.city-night, .city-ride, .city-postcard, .city-gold, .city-sound):hover { background: var(--vb-black); color: #fff; }
+.city[data-live] .city-drive { top: 110px; }
+.city[data-live] .city-postcard { top: 154px; }
+/* At the wheel the picture is held and steered, not scrolled. */
+.city[data-drive] canvas { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.city[data-drive] .city-tag { pointer-events: none; }
+.city[data-live] :is(.city-ride, .city-drive, .city-postcard)[hidden] { display: none; }
+:is(.city-night, .city-ride, .city-drive, .city-postcard, .city-gold, .city-sound):hover { background: var(--vb-black); color: #fff; }
 
 .city[data-live] .city-build { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
 .city-build::before { content: ""; width: 14px; height: 14px; background: var(--vb-orange); box-shadow: inset 0 0 0 3px #fff6; transition: transform .2s; }
@@ -116,15 +120,18 @@
   .city[data-live] .city-build { font-size: 16px; }
   .city[data-live] .city-more { margin-top: 6px !important; }
   .city-route span { display: none; }
-  .city[data-live] :is(.city-night, .city-ride, .city-postcard, .city-gold, .city-sound) { right: 14px; top: 12px; padding: 8px 12px; }
+  .city[data-live] :is(.city-night, .city-ride, .city-drive, .city-postcard, .city-gold, .city-sound) { right: 14px; top: 12px; padding: 8px 12px; }
   /* On a phone the train's button keeps clear of the words above. */
   .city[data-live] .city-ride { top: auto; bottom: 18px; }
-  .city[data-live] .city-postcard { top: auto; bottom: 58px; }
+  .city[data-live] .city-drive { top: auto; bottom: 58px; }
+  .city[data-live] .city-postcard { top: auto; bottom: 98px; }
   .city[data-live] :is(.city-night, .city-sound) { min-width: 0; }
   .city[data-live] .city-sound { top: auto; right: auto; left: 14px; bottom: 18px; }
   .city[data-live] .city-gold { top: auto; right: auto; left: 14px; bottom: 58px; }
   .city[data-card] :is(.city-sound, .city-gold) { display: none !important; }
-  .city[data-live] .city-note { bottom: 104px; }
+  .city[data-live] .city-note { bottom: 142px; }
+  /* Clear of the open card, which fills the bottom of a phone. */
+  .city[data-card] .city-note { bottom: auto; top: 56px; }
   .city-tag { font-size: 11px; padding: 6px 9px 6px 8px; }
 }
 @media (max-height: 620px) and (min-width: 761px) {
@@ -150,7 +157,8 @@
   .city[data-live] .city-more { margin-top: 2px !important; }
   .city[data-live] .city-night { top: 12px; right: calc(var(--vb-gutter) + 46vw + 12px); padding: 8px 12px; }
   .city[data-live] .city-ride { top: 12px; padding: 8px 12px; }
-  .city[data-live] .city-postcard { top: 50px; padding: 8px 12px; }
+  .city[data-live] .city-drive { top: 50px; padding: 8px 12px; }
+  .city[data-live] .city-postcard { top: 88px; padding: 8px 12px; }
   .city[data-live] :is(.city-sound, .city-gold) { right: calc(var(--vb-gutter) + 46vw + 12px); padding: 8px 12px; }
   .city[data-live] .city-sound { top: 50px; }
   .city[data-live] .city-gold { top: 88px; }

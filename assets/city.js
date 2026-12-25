@@ -335,14 +335,21 @@ for (let i = -REACH; i < REACH; i++) for (const along of [true, false]) for (con
   }
   lanes.push({ i, along, way, lane, cars });
 }
+// The van a visitor can drive. Traffic treats it like anyone else on the road.
+const van = { on: false, x: 0, z: 0, dir: Math.PI, pace: 0 };
 // Cars slow for a red light and for whoever is in front.
 function drive(time, step) {
-  for (const { i, along, way, cars } of lanes) for (const car of cars) {
+  for (const { i, along, way, lane, cars } of lanes) for (const car of cars) {
     const nose = car.at + car.long / 2;
     let room = 1e3;
     for (const other of cars) if (other !== car) {
       const gap = (((other.at - car.at) % (EDGE * 2)) + EDGE * 2) % (EDGE * 2);
       room = Math.min(room, gap - (other.long + car.long) / 2 - .8);
+    }
+    // Only from in front, though: a nudge from the side doesn't hold anyone up.
+    if (van.on && Math.abs((along ? van.z : van.x) - lane) < .95) {
+      const gap = (along ? van.x : van.z) * way - car.at;
+      if (gap > 0) room = Math.min(room, gap - car.long / 2 - 1.7);
     }
     // The next junction ahead, and where to stop for it.
     const next = Math.floor((nose + 3.3) / PITCH + .5) + .5, stop = next * PITCH - 3.7 - nose;
@@ -512,6 +519,58 @@ function glint(time) {
     for (const { cars } of trains) for (const car of cars) { movingData.set(hex(GOLD), car.belt * 11 + 6); movingData.set(hex(GOLD), car.roof * 11 + 6); movingData.set(hex('#ffe08a'), car.body * 11 + 6); for (const id of [car.belt, car.roof, car.body]) movingData[id * 11 + 9] = 2.25; }
   }
 }
+// The van itself, facing its own way: drawn apart from the rest of the city so
+// that it can turn freely. Its headlights' beam comes last.
+const vanBoxes = [];
+for (const x of [-.44, .44]) for (const z of [-.62, .66]) box(vanBoxes, x, 0, z, .16, .4, .42, '#17181b', 2, .5);
+for (const [x, y, z, wide, tall, long, color, kind] of [[0, .18, 0, .92, .34, 2.1, '#ff6225', 2.25], [0, .52, -.3, .92, .66, 1.5, '#ff6225', 2.25], [0, .52, .62, .88, .42, .36, '#2b3a48', 2], [0, .94, .56, .9, .1, .4, '#f4f1ea', 2.25],
+  [0, .6, -.3, .95, .3, .7, '#f4f1ea', 2.25], [0, 1.18, -.35, .7, .42, .7, '#c9955c', 2.25], [0, 1.6, -.35, .72, .02, .14, '#f4f1ea', 2.25], [0, 1.19, -.35, .14, .42, .72, '#f4f1ea', 2.25],
+  [-.32, .28, 1.05, .2, .14, .06, '#fff1c4', 3], [.32, .28, 1.05, .2, .14, .06, '#fff1c4', 3], [-.36, .3, -1.05, .14, .16, .06, '#e0341f', 3], [.36, .3, -1.05, .14, .16, .06, '#e0341f', 3]]) box(vanBoxes, x, y, z, wide, tall, long, color, kind, .5);
+box(vanBoxes, 0, .16, 3.6, 2.6, .02, 5, '#ffe7b0', 7, 2);
+// Where the parcel goes: a ring of lights on the road outside that project.
+const ring = Array.from({ length: 10 }, () => box(moving, 0, -50, 0, 0, 0, 0, '#ff6225', 4, .3));
+const arrow = [[1, .5], [.7, .4], [.35, .4]].map(() => box(moving, 0, -50, 0, 0, 0, 0, '#ff6225', 4, .3));
+const TOP = 9, ROADS = 60;
+// Turns the wheel and moves the van on. Returns how hard it bumped something.
+function steer(turn, push, step) {
+  const want = push > 0 ? TOP : push < 0 ? (van.pace > .5 ? 0 : -3.5) : 0;
+  van.pace += clamp(want - van.pace, -(push ? 16 : 7) * step, 8 * step);
+  // Even crawling along a kerb it can still be turned round.
+  if (Math.abs(van.pace) > .2) van.dir -= turn * 2.5 * Math.sign(van.pace) * clamp(Math.abs(van.pace) / 3.2, .5, 1) * step;
+  van.x += Math.sin(van.dir) * van.pace * step; van.z += Math.cos(van.dir) * van.pace * step;
+  let bump = 0;
+  // Pushed back out of whatever it hit, it loses the speed that went into it
+  // and is turned to run alongside.
+  const shove = (dx, dz) => {
+    van.x += dx; van.z += dz;
+    const far = Math.hypot(dx, dz); if (!far) return;
+    const nx = dx / far, nz = dz / far, into = -(Math.sin(van.dir) * nx + Math.cos(van.dir) * nz) * Math.sign(van.pace);
+    if (into <= 0) return;
+    bump = Math.max(bump, into * Math.abs(van.pace));
+    van.pace *= 1 - into * Math.min(1, 9 * step);
+    const way = Math.sign((Math.sin(van.dir) * nz - Math.cos(van.dir) * nx) * van.pace);
+    // The driver's own steering comes first.
+    if (into < .92 && way * turn * van.pace <= 0) van.dir += way * into * 3 * step;
+  };
+  const R = .62, wall = HALF + R;
+  for (const { along, way, lane, cars } of lanes) for (const car of cars) {
+    const x = along ? car.at * way : lane, z = along ? lane : car.at * way, hx = along ? car.long / 2 : .45, hz = along ? .45 : car.long / 2;
+    const px = van.x - x, pz = van.z - z, ox = hx + R - Math.abs(px), oz = hz + R - Math.abs(pz);
+    if (ox > 0 && oz > 0) ox < oz ? shove(Math.sign(px || 1) * ox, 0) : shove(0, Math.sign(pz || 1) * oz);
+  }
+  const bx = van.x - Math.round(van.x / PITCH) * PITCH, bz = van.z - Math.round(van.z / PITCH) * PITCH, ox = wall - Math.abs(bx), oz = wall - Math.abs(bz);
+  if (ox > 0 && oz > 0) ox < oz ? shove(Math.sign(bx) * ox, 0) : shove(0, Math.sign(bz) * oz);
+  // Each road ends at the tunnel, which is for through traffic only.
+  if (Math.abs(van.x) > ROADS) shove(Math.sign(van.x) * ROADS - van.x, 0);
+  if (Math.abs(van.z) > ROADS) shove(0, Math.sign(van.z) * ROADS - van.z);
+  return bump;
+}
+const doorstep = name => [SITES[name].at[0], SITES[name].at[2] + PITCH / 2];
+function signpost(time, name) {
+  const [x, z] = name ? doorstep(name) : [0, 0], y = name ? 3.4 + Math.sin(time * 3) * .3 : -50;
+  ring.forEach((id, i) => { const turn = i / ring.length * Math.PI * 2 + time * .6; place(id, x + Math.cos(turn) * 1.8, name ? .03 : -50, z + Math.sin(turn) * 1.8, .42, .1, .42); });
+  arrow.forEach((id, i) => place(id, x, y + [.8, .4, 0][i], z, [1.5, 1, .5][i], .4, [1.5, 1, .5][i]));
+}
 // A new floor comes down from the crane as a small block and opens out.
 function raise(step) {
   for (const part of tower.parts) {
@@ -581,14 +640,16 @@ layout(location=3) in vec3 iSize;
 layout(location=4) in vec3 iCol;
 layout(location=5) in vec2 iKind;
 uniform mat4 uCam; uniform mat4 uSun;
-uniform vec2 uShift; uniform float uStill;
+uniform vec2 uShift; uniform float uStill; uniform vec3 uMove;
 ${RISE}flat out float vStill;
 out vec3 vAt; out vec3 vIn; out vec3 vShade;
 flat out vec3 vNor; flat out vec3 vCol; flat out vec2 vKind; flat out vec3 vSize; flat out float vBase;
 void main() {
-  vec3 at = iPos + aPos * iSize;
-  vAt = at; vIn = aPos + .5; vNor = aNor; vCol = iCol; vKind = iKind; vSize = iSize; vBase = iPos.y - iSize.y * .5;
-  vShade = (uSun * vec4(at + aNor * .07, 1.)).xyz * .5 + .5;
+  // Only the van is moved and turned here; for everything else this is nothing.
+  mat3 spin = mat3(cos(uMove.z), 0., -sin(uMove.z), 0., 1., 0., sin(uMove.z), 0., cos(uMove.z));
+  vec3 at = spin * (iPos + aPos * iSize) + vec3(uMove.x, 0., uMove.y), nor = spin * aNor;
+  vAt = at; vIn = aPos + .5; vNor = nor; vCol = iCol; vKind = iKind; vSize = iSize; vBase = iPos.y - iSize.y * .5;
+  vShade = (uSun * vec4(at + nor * .07, 1.)).xyz * .5 + .5;
   vStill = uStill;
   if (at.y > .16 && iKind.x != 6.) at.y = .16 + (at.y - .16) * grown(iPos.xz);
   gl_Position = uCam * vec4(at, 1.);
@@ -835,7 +896,7 @@ function multiply(out, a, b) {
   }
 }
 
-let gl = null, city = null, sky = null, buffer = null, beamBuffer = null, movingData = null, cityArray = null, beamArray = null, skyArray = null, air = null, spark = null;
+let gl = null, city = null, sky = null, buffer = null, beamBuffer = null, movingData = null, cityArray = null, beamArray = null, skyArray = null, vanArray = null, vanBeam = null, air = null, spark = null;
 const blocks = [];
 const proj = new Float32Array(16), look = new Float32Array(16), both = new Float32Array(16), fromSun = new Float32Array(16);
 const beamData = new Float32Array(beams);
@@ -929,6 +990,9 @@ function start() {
     blocks.push(group);
   }
   [beamArray, beamBuffer] = boxes(beamData);
+  let vanStore;
+  [vanArray, vanStore] = boxes(new Float32Array(vanBoxes));
+  vanBeam = gl.createVertexArray(); gl.bindVertexArray(vanBeam); read(vanStore, vanBoxes.length * 4 - 44);
   skyArray = gl.createVertexArray();
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.depthFunc(gl.LEQUAL);
 
@@ -1060,7 +1124,7 @@ const tags = order.map((name, i) => {
   route.append(dot);
   return { name, card, tag, dot, shown: -1, set: '' };
 });
-const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: +evening, choice: null, sharp: 1, best: 0, settled: false, hover: -1, gold: -1, mx: 0, my: 0, aim: false, arrive: false, shows: 0, nextShow: 0, riding: false, boarded: 0, ride: 0, look: 0, spin: 0, drag: null, dragged: false, photo: false, party: 0, eye: [0, 0, 0], shift: [0, 0], px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
+const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: +evening, choice: null, sharp: 1, best: 0, settled: false, hover: -1, gold: -1, mx: 0, my: 0, aim: false, arrive: false, shows: 0, nextShow: 0, riding: false, boarded: 0, ride: 0, look: 0, spin: 0, drag: null, dragged: false, photo: false, party: 0, driving: false, wheel: 0, hold: null, eye: [0, 0, 0], shift: [0, 0], px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
 
 // Anyone can ride the train round the town. Scrolling on gets off again.
 const rideButton = document.createElement('button');
@@ -1130,18 +1194,25 @@ function goldAt(x, y, reach) {
   });
   return found;
 }
-// Whether a building stands between the camera and a point.
-function hidden(x, y, z) {
-  const to = [x, y, z], way = to.map((n, k) => n - state.eye[k] || 1e-6), stop = 1 - .8 / Math.hypot(...way);
+// How far along the line between two points the first building stands, from 0
+// to 1; 1 is a clear view. Posts and twigs can be left out.
+function clearTo(from, to, slim = 0) {
+  const way = to.map((n, k) => n - from[k] || 1e-6);
+  let first = 1;
   for (let at = 0; at < still.length; at += 11) {
-    let enter = 0, leave = stop;
+    if (still[at + 3] < slim && still[at + 5] < slim) continue;
+    let enter = 0, leave = first;
     for (let k = 0; k < 3 && enter < leave; k++) {
-      const half = still[at + 3 + k] / 2, a = (still[at + k] - half - state.eye[k]) / way[k], b = (still[at + k] + half - state.eye[k]) / way[k];
+      const half = still[at + 3 + k] / 2, a = (still[at + k] - half - from[k]) / way[k], b = (still[at + k] + half - from[k]) / way[k];
       enter = Math.max(enter, Math.min(a, b)); leave = Math.min(leave, Math.max(a, b));
     }
-    if (enter < leave) return true;
+    if (enter < leave) first = enter;
   }
-  return false;
+  return first;
+}
+function hidden(x, y, z) {
+  const to = [x, y, z], far = Math.hypot(...to.map((n, k) => n - state.eye[k]));
+  return clearTo(state.eye, to) < 1 - .8 / far;
 }
 function collect(i) {
   golds[i].got = true; burst = { at: golds[i].spot, born: state.time };
@@ -1152,9 +1223,10 @@ function collect(i) {
   else {
     // The last one is worth a show, wherever it was found.
     say('That was the last golden cube. The trains now run in gold.');
-    state.choice = 1; state.party = state.time + 11; state.shows = 0; state.nextShow = state.time + 1.4;
+    celebrate();
   }
 }
+function celebrate() { state.choice = 1; state.party = state.time + 11; state.shows = 0; state.nextShow = state.time + 1.4; }
 
 // The city's sound is off until someone asks for it, and fetched only then.
 const Audio = window.AudioContext || window.webkitAudioContext;
@@ -1175,9 +1247,54 @@ soundButton.addEventListener('click', async () => {
   audio ||= new Audio();
   hear();
   if (sound || !loud) return;
-  try { const { sounds } = await import('./city-sound.js?v=1'); sound ||= sounds(audio, season); } catch { loud = false; hear(); }
+  try { const { sounds } = await import('./city-sound.js?v=2'); sound ||= sounds(audio, season); } catch { loud = false; hear(); }
 });
+// Anyone can take the van out and deliver a parcel to each project's door.
+const driveButton = document.createElement('button');
+driveButton.type = 'button'; driveButton.className = 'city-drive'; driveButton.textContent = 'Drive a van';
+rideButton.after(driveButton);
+const held = new Set(), chase = { dir: Math.PI, arm: 6 };
+const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+let rounds = [], bumped = 0;
+const titleOf = name => tags.find(item => item.name === name).tag.textContent;
+// The nearest door still waiting for its parcel comes next.
+function nextStop() {
+  const far = name => { const [x, z] = doorstep(name); return Math.abs(x - van.x) + Math.abs(z - van.z); };
+  rounds.sort((a, b) => far(a) - far(b));
+}
+function takeWheel(on) {
+  if (on === state.driving) return;
+  if (on && state.riding) board(false);
+  state.driving = van.on = on; state.boarded = scrollY; state.hold = null; held.clear();
+  driveButton.textContent = on ? 'Park the van' : 'Drive a van';
+  root.toggleAttribute('data-drive', on);
+  if (on) {
+    // Set off from a stretch of road with nobody on it.
+    const cars = lanes.flatMap(({ along, way, lane, cars }) => cars.map(car => along ? [car.at * way, lane] : [lane, car.at * way]));
+    const spots = [0, 14, -14, 28, -28, 42, -42].flatMap(z => [7.95, -6.05, 21.95].map(x => [x, z]));
+    [van.x, van.z] = spots.find(([x, z]) => cars.every(car => Math.hypot(car[0] - x, car[1] - z) > 4.5)) || spots[0];
+    van.dir = chase.dir = Math.PI; van.pace = 0; chase.arm = 6;
+    rounds = [...order]; nextStop();
+    say((matchMedia('(pointer: coarse)').matches ? 'Press and hold where you want to go, or near the bottom to reverse.' : 'Use the arrow keys, or hold the mouse where you want to go.') + ' First parcel: ' + titleOf(rounds[0]) + '.');
+  }
+  request();
+}
+function drivenBy(step) {
+  let turn = 0, push = 0;
+  if (state.hold) { turn = clamp((state.hold[0] / state.wide - .5) * 3.4, -1, 1); push = state.hold[1] > state.tall * .82 ? -1 : 1; }
+  else { turn = held.has('right') - held.has('left'); push = held.has('up') - held.has('down'); }
+  const bump = steer(turn, push, step);
+  if (bump > 2.5 && state.time > bumped) { sound?.bump(bump / TOP); bumped = state.time + .5; }
+  const [x, z] = doorstep(rounds[0]);
+  if (Math.hypot(van.x - x, van.z - z) > 2.6) return;
+  const done = rounds.shift(), at = order.length - rounds.length;
+  burst = { at: [x, 1, z], born: state.time };
+  sound?.found(at);
+  if (rounds.length) { nextStop(); say('Delivered to ' + titleOf(done) + '. Next parcel: ' + titleOf(rounds[0]) + '.'); }
+  else { rounds = [...order.filter(name => name !== done), done]; say('All ' + order.length + ' parcels delivered. Nice driving!'); celebrate(); }
+}
 function board(on) {
+  if (on) takeWheel(false);
   state.riding = on; state.boarded = scrollY; state.look = 0;
   rideButton.textContent = on ? 'Get off' : 'Ride the train';
   request();
@@ -1313,13 +1430,28 @@ function draw(now) {
   const index = legs.indexOf(leg), lastLeg = index === legs.length - 1;
   if (state.riding && Math.abs(scrollY - state.boarded) > 80) board(false);
   state.ride = clamp(state.ride + (state.riding ? step : -step) / 2.2);
-  const riding = ease(state.ride), afoot = 1 - smooth(0, .4, state.ride);
+  if (state.driving && Math.abs(scrollY - state.boarded) > 80) takeWheel(false);
+  state.wheel = clamp(state.wheel + (state.driving ? step : -step) / 2);
+  const riding = ease(state.ride), wheel = ease(state.wheel), afoot = 1 - smooth(0, .4, Math.max(state.ride, state.wheel));
   if (riding) {
     // The way on and off rises over the rooftops.
     const { eye, ahead } = aboard(state.time, state.wide < state.tall), dx = ahead[0] - eye[0], dz = ahead[2] - eye[2], c = Math.cos(state.look), s = Math.sin(state.look);
     const at = [eye[0] + dx * c - dz * s, ahead[1], eye[2] + dx * s + dz * c];
     for (let i = 0; i < 3; i++) { cam.eye[i] = mix(cam.eye[i], eye[i], riding); cam.at[i] = mix(cam.at[i], at[i], riding); }
     cam.eye[1] += Math.sin(Math.PI * riding) * 14;
+  }
+
+  if (state.driving) drivenBy(step);
+  if (wheel) {
+    // The camera follows behind, and comes in close when a wall is in the way.
+    const swing = Math.atan2(Math.sin(van.dir - chase.dir), Math.cos(van.dir - chase.dir));
+    chase.dir += swing * (1 - Math.exp(-step / .22));
+    const s = Math.sin(chase.dir), c = Math.cos(chase.dir), from = [van.x, 1.6, van.z], arm = state.wide < state.tall ? 8.4 : 7.8;
+    const eye = [van.x - s * arm, 4.2, van.z - c * arm], room = Math.max(.3, clearTo(from, eye, .7) - .06) * arm;
+    chase.arm = room < chase.arm ? mix(chase.arm, room, 1 - Math.exp(-step / .05)) : mix(chase.arm, room, 1 - Math.exp(-step / .5));
+    const near = chase.arm / arm, at = [van.x + s * 3, 1.1, van.z + c * 3];
+    for (let i = 0; i < 3; i++) { cam.eye[i] = mix(cam.eye[i], mix(from[i], eye[i], near), wheel); cam.at[i] = mix(cam.at[i], at[i], wheel); }
+    cam.eye[1] += (1 - near) * 1.4 * wheel + Math.sin(Math.PI * wheel) * 14;
   }
 
   // How open each card is.
@@ -1341,7 +1473,7 @@ function draw(now) {
   const opening = index === 0 ? (1 - smooth(.05, .4, e)) * afoot : 0, closing = lastLeg ? smooth(.55, .9, e) * afoot : 0;
   show(intro, opening);
   // Between stops there is room for these buttons; a card needs the space.
-  rideButton.hidden = cardButton.hidden = open > .05;
+  rideButton.hidden = driveButton.hidden = cardButton.hidden = open > .05;
   root.toggleAttribute('data-card', open > .05);
   show(outro, Math.max(closing, warm));
   // Names stay out of the way of any words on screen.
@@ -1361,7 +1493,7 @@ function draw(now) {
   let lens = Math.tan((aspect < 1 ? 33 : 24) * Math.PI / 180);
   // The camera is hand-held: it sways a little even when the page is still.
   const sway = Math.sin(state.time * .31) * .5, rise = Math.sin(state.time * .23 + 1) * .2;
-  const eye = [cam.eye[0] + sway + state.px * 1.6 * (1 - open * .6), cam.eye[1] + rise - state.py * .9 * (1 - open * .6), cam.eye[2] + Math.cos(state.time * .19) * .35];
+  const loose = 1 - wheel, eye = [cam.eye[0] + (sway + state.px * 1.6 * (1 - open * .6)) * loose, cam.eye[1] + (rise - state.py * .9 * (1 - open * .6)) * loose, cam.eye[2] + Math.cos(state.time * .19) * .35 * loose];
   if (aspect < 1) {
     // A tall screen stands further back so the building still fits, but never
     // behind the houses across the street; a wider lens makes up the rest.
@@ -1376,6 +1508,7 @@ function draw(now) {
   // The building moves aside to leave room for its card.
   const shiftX = narrow ? 0 : -.3 * open + .34 * closing, shiftY = narrow ? .34 * open - .42 * closing : 0;
 
+  signpost(state.time, state.driving ? rounds[0] : null);
   stir(state.time, step);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, movingData);
@@ -1395,6 +1528,11 @@ function draw(now) {
   gl.uniform1f(city.uStill, 0);
   gl.bindVertexArray(cityArray);
   gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, moving.length / 11);
+  if (state.wheel) {
+    gl.uniform3f(city.uMove, van.x, van.z, van.dir);
+    gl.bindVertexArray(vanArray); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, vanBoxes.length / 11 - 1);
+    gl.uniform3f(city.uMove, 0, 0, 0);
+  }
   // Nearest first, so whatever they hide costs next to nothing.
   gl.uniform1f(city.uStill, 1);
   for (const one of blocks) one.far = one.last ? 1e9 : Math.hypot((one.low[0] + one.high[0]) / 2 - eye[0], (one.low[2] + one.high[2]) / 2 - eye[2]);
@@ -1421,6 +1559,11 @@ function draw(now) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
     gl.bindVertexArray(beamArray);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, beamData.length / 11);
+    if (state.wheel) {
+      gl.uniform3f(city.uMove, van.x, van.z, van.dir);
+      gl.bindVertexArray(vanBeam); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, 1);
+      gl.uniform3f(city.uMove, 0, 0, 0);
+    }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
   if (air && (AIR[2] || n > .02)) {
@@ -1451,10 +1594,10 @@ function draw(now) {
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
-  if (sound && loud) sound.listen({ time: state.time, step, high: eye[1], shore: smooth(SHORE - 26, SHORE, Math.max(Math.abs(eye[0]), Math.abs(eye[2]))) * (1 - smooth(20, 60, eye[1])), night: n, riding, rail: ride(state.time, trains[0].start) });
+  if (sound && loud) sound.listen({ time: state.time, step, high: eye[1], shore: smooth(SHORE - 26, SHORE, Math.max(Math.abs(eye[0]), Math.abs(eye[2]))) * (1 - smooth(20, 60, eye[1])), night: n, riding, engine: state.driving ? Math.abs(van.pace) / TOP : -1, rail: ride(state.time, trains[0].start) });
   if (state.photo) { state.photo = false; postcard(); }
   state.eye = eye; state.shift = [shiftX, shiftY];
-  point(eye, shiftX, shiftY, open < .1 && closing < .1);
+  point(eye, shiftX, shiftY, open < .1 && closing < .1 && !wheel);
 
   // From the train the buildings line up, so a name behind another is left out.
   const clear = new Set();
@@ -1483,6 +1626,16 @@ function draw(now) {
         set = 'translate3d(' + (sx * state.wide).toFixed(1) + 'px,' + (sy * state.tall).toFixed(1) + 'px,0) translate(-50%,-100%)|' + fade.toFixed(2);
       }
     }
+    if (wheel) {
+      // At the wheel only the next stop is named, at the edge if it's out of view.
+      set = '';
+      if (state.driving && item.name === rounds[0]) {
+        const [dx, dz] = doorstep(item.name), dw = both[3] * dx + both[7] * 5 + both[11] * dz + both[15], side = narrow ? 80 : 110;
+        let sx = (both[0] * dx + both[4] * 5 + both[8] * dz + both[12]) / Math.abs(dw), sy = -(both[1] * dx + both[5] * 5 + both[9] * dz + both[13]) / Math.abs(dw);
+        if (dw < 1) { sx = sx < 0 ? -1 : 1; sy = 0; }
+        set = 'translate3d(' + clamp((sx * .5 + .5) * state.wide, side, state.wide - side).toFixed(1) + 'px,' + clamp((sy * .5 + .5) * state.tall, state.tall * .24, state.tall * .5).toFixed(1) + 'px,0) translate(-50%,-100%)|' + wheel.toFixed(2);
+      }
+    }
     if (!set && warm) set = 'translate3d(60px,90px,0) translate(-50%,-100%)|0.01';
     if (set === item.set) return;
     item.set = set;
@@ -1503,6 +1656,7 @@ function turn() {
   state.on = want; hear();
   root.toggleAttribute('data-live', want);
   if (!want) {
+    takeWheel(false); state.wheel = 0;
     state.riding = false; state.ride = 0; rideButton.textContent = 'Ride the train';
     cancelAnimationFrame(state.frame); state.frame = 0; state.last = 0;
     root.style.height = '';
@@ -1562,14 +1716,25 @@ if (start()) {
   }, { passive: true });
   view.addEventListener('pointerleave', () => { state.aim = false; });
   rideButton.addEventListener('click', () => board(!state.riding));
+  driveButton.addEventListener('click', () => takeWheel(!state.driving));
+  addEventListener('keydown', event => {
+    if (!state.driving || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'Escape') { takeWheel(false); return; }
+    // The arrow keys steer instead of scrolling the page.
+    if (KEYS[event.code]) { held.add(KEYS[event.code]); event.preventDefault(); }
+  });
+  addEventListener('keyup', event => { held.delete(KEYS[event.code]); });
+  addEventListener('blur', () => { held.clear(); state.hold = null; });
   cardButton.addEventListener('click', () => { state.photo = true; request(); });
   addEventListener('keydown', event => { if (event.key === 'Escape' && state.riding) board(false); });
   // Dragging sideways turns the opening view, or the passenger's head.
   canvas.addEventListener('pointerdown', event => {
     state.dragged = false;
+    if (state.driving && event.button === 0) { state.hold = [event.offsetX, event.offsetY]; canvas.setPointerCapture(event.pointerId); return; }
     if (event.button === 0 && (state.riding || state.t < legs[0].span * .5)) { state.drag = event.clientX; canvas.setPointerCapture(event.pointerId); }
   });
   canvas.addEventListener('pointermove', event => {
+    if (state.hold) { state.hold = [event.offsetX, event.offsetY]; return; }
     if (state.drag === null) return;
     const far = event.clientX - state.drag;
     if (!state.dragged && Math.abs(far) < 6) return;
@@ -1578,7 +1743,7 @@ if (start()) {
     // Kept within half a turn either way, so the walk always starts the short way round.
     else { state.spin -= far / state.wide * 3; state.spin -= Math.round(state.spin / (Math.PI * 2)) * Math.PI * 2; }
   });
-  for (const over of ['pointerup', 'pointercancel']) canvas.addEventListener(over, () => { state.drag = null; });
+  for (const over of ['pointerup', 'pointercancel']) canvas.addEventListener(over, () => { state.drag = state.hold = null; });
   canvas.addEventListener('click', event => {
     if (state.dragged) { state.dragged = false; return; }
     const box = canvas.getBoundingClientRect();
@@ -1587,7 +1752,7 @@ if (start()) {
     const gold = goldAt(state.mx, state.my, event.pointerType === 'mouse' ? 14 : 24);
     if (gold >= 0) collect(gold);
     else if (state.hover >= 0) visit(state.hover);
-    else if (state.night > .5) launchAt();
+    else if (state.night > .5 && !state.driving) launchAt();
   });
   nightButton.addEventListener('click', () => {
     state.choice = nightButton.getAttribute('aria-pressed') === 'true' ? 0 : 1;
