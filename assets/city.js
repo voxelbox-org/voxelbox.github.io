@@ -345,6 +345,35 @@ function drive(time, step) {
     if (car.at > EDGE) car.at -= EDGE * 2;
   }
 }
+// A raised railway follows the waterfront all the way round the town, clear of
+// everywhere the camera goes, with a station halfway along each side. Two trains share it, half a lap apart.
+const RAIL = SHORE - 4.4, DECK = 5.2, LAP = RAIL * 8;
+for (const side of [-1, 1]) for (const along of [true, false]) {
+  const put = (far, y, across, long, tall, wide, color, kind) => along ? box(still, far, y, side * RAIL + across, long, tall, wide, color, kind) : box(still, side * RAIL + across, y, far, wide, tall, long, color, kind);
+  put(0, DECK - .45, 0, RAIL * 2 + (along ? 1.9 : -1.9), .45, 1.9, '#b9b2a2');
+  for (const rail of [-.45, .45]) put(0, DECK, rail, RAIL * 2 + (along ? 1 : -1), .08, .12, '#565c65');
+  for (let i = -REACH; i <= REACH; i++) for (const step of [-3, 3]) { put(i * PITCH + step, 0, 0, .5, DECK - .45, .5, '#cfc8b8'); put(i * PITCH + step, DECK - .8, 0, .8, .35, 1.6, '#cfc8b8'); }
+  for (const edge of [-1, 1]) {
+    put(0, DECK - .2, edge * 1.45, 9, .5, .9, '#e6e3da'); put(0, DECK + .3, edge * 1.08, 9, .04, .12, '#f0b429');
+    for (const step of [-3.6, 0, 3.6]) put(step, DECK + .3, edge * 1.6, .14, 1.9, .14, '#3b3c38');
+    put(0, DECK + 2.2, edge * 1.5, 8.4, .16, 1.1, '#ff6225'); put(0, DECK + 2.08, edge * 1.5, 7.6, .1, .3, '#fff1c4', 3);
+  }
+}
+const trains = ['#3f6fd0', '#ff6225'].map((color, n) => ({ start: n * 2, cars: Array.from({ length: 12 }, (_, i) => ({
+  back: i * 1.36 + Math.floor(i / 4) * .3,
+  body: box(moving, 0, 0, 0, 1, 1, 1, '#f4f1ea'), belt: box(moving, 0, 0, 0, 1, 1, 1, color),
+  glass: box(moving, 0, 0, 0, 1, 1, 1, i ? '#ffe9b8' : '#2b3a48', i ? 3 : 2), roof: box(moving, 0, 0, 0, 1, 1, 1, '#cfccc2'),
+})) }));
+// Where on the loop a train's nose is: it eases between stations and waits.
+function ride(time, start) {
+  const leg = time / 23 + start, whole = Math.floor(leg);
+  return (whole + smooth(.18, 1, leg - whole)) * LAP / 4 + RAIL + 8;
+}
+function onLoop(far) {
+  const run = ((far % LAP) + LAP) % LAP, side = Math.floor(run / (LAP / 4)), at = run % (LAP / 4) - RAIL;
+  // Each side is measured from its middle, where the station is.
+  return side === 0 ? [at, -RAIL] : side === 1 ? [RAIL, at] : side === 2 ? [-at, RAIL] : [-RAIL, -at];
+}
 // Boats pass along the shore.
 const boats = [];
 for (const [lane, along, way, speed, hull, sail] of [[-86, true, 1, 1.6, '#f4f1ea', '#ff6225'], [88, false, -1, 1.3, '#c9483b', '#f4f1ea'], [-84, false, 1, 1.5, '#24384f', '#f0b429'], [84, true, -1, 1.2, '#f4f1ea', '#3f6fd0'], [-98, true, -1, 2.2, '#24384f', null]]) {
@@ -400,6 +429,29 @@ if (festive) {
   for (const [dx, dz, color] of [[-2, 1.6, '#3f6fd0'], [2.1, 1.3, '#ff6225'], [1.4, 2.3, '#f4f1ea']]) { box(still, x + dx, SLAB, z + dz, .9, .7, .9, color); box(still, x + dx, SLAB, z + dz, .22, .74, .94, '#ffd36b'); }
 }
 
+// Visitors can finish the building the walk ends at, a floor at a time and
+// then the roof. The browser remembers how far they got.
+const PAINT = ['#f0b429', '#58a79b', '#e87fa8', '#3f6fd0', '#c9483b', '#8fc073'];
+const tower = { done: 0, color: Math.floor(Math.random() * PAINT.length), parts: [] };
+{
+  const [x, , z] = WORKS.at;
+  for (let floor = 0; floor < 3; floor++) tower.parts.push({ floor, x: x - 1.6, y: SLAB + 2.6 + floor * 1.9, z, wide: 4.9, tall: 1.7, deep: 4.9, id: box(moving, 0, -50, 0, 0, 0, 0, '#ffffff', 1.25) });
+  for (const [dx, dy, dz, wide, tall, deep, color, kind] of [[0, 0, 0, 4.7, .16, 4.7, '#8fc073', 2.25], [-1.3, .16, -1.2, 1.3, 1, 1.3, '#5c9a50', 2.25], [1.4, .16, 1.3, .9, .7, .9, '#6fae5c', 2.25],
+    [1.3, .16, -1.3, 1.5, .9, 1.4, '#f4f1ea', 2.25], [-1.4, .16, 1.4, .1, 1.7, .1, '#3b3c38', 2.25], [-1, 1.2, 1.4, .8, .6, .08, '#ff6225', 3]])
+    tower.parts.push({ floor: 3, x: x - 1.6 + dx, y: SLAB + 8.3 + dy, z: z + dz, wide, tall, deep, id: box(moving, 0, -50, 0, 0, 0, 0, color, kind) });
+  for (const part of tower.parts) part.up = 0;
+}
+// A new floor comes down from the crane as a small block and opens out.
+function raise(step) {
+  for (const part of tower.parts) {
+    const want = part.floor < tower.done ? 1 : 0;
+    part.up = want ? Math.min(1, part.up + step / .9) : 0;
+    const t = part.up, size = t ? mix(.38, 1, smooth(.45, .85, t)) + Math.sin(clamp((t - .85) / .15) * Math.PI) * .03 : 0;
+    place(part.id, part.x, t ? mix(WORKS.at[1] + 11.6, part.y, smooth(0, .6, t)) : -50, part.z, part.wide * size, part.tall * size, part.deep * size);
+    if (part.floor < 3) movingData.set(hex(PAINT[(tower.color + part.floor) % PAINT.length]), part.id * 11 + 6);
+  }
+}
+
 // ---- The route ---------------------------------------------------------
 const order = cards.map(card => card.dataset.site).filter(name => SITES[name]);
 const keys = [{ eye: [0, 46, 88], at: [0, 1, 0] }];
@@ -444,6 +496,7 @@ const SUN = [-.501, .601, .622];
 const RISE = `uniform float uRise;
 // On arrival the town grows out of the ground, block by block from the middle.
 float grown(vec2 at) {
+  if (uRise > 9.) return 1.;
   vec2 block = floor((at + ${PITCH / 2}.) / ${PITCH}.);
   float t = clamp((uRise - .15 - length(block) * .17 - fract(sin(dot(block, vec2(12.9, 78.2))) * 437.5) * .3) / .75, 0., 1.) - 1.;
   return max(0., 1. + 2.3 * t * t * t + 1.3 * t * t);
@@ -465,7 +518,7 @@ void main() {
   vec3 at = iPos + aPos * iSize;
   vAt = at; vIn = aPos + .5; vNor = aNor; vCol = iCol; vKind = iKind; vSize = iSize; vBase = iPos.y - iSize.y * .5;
   vShade = (uSun * vec4(at + aNor * .07, 1.)).xyz * .5 + .5;
-  vStill = step(float(gl_InstanceID), uStill);
+  vStill = uStill;
   if (at.y > .16 && iKind.x != 6.) at.y = .16 + (at.y - .16) * grown(iPos.xz);
   gl_Position = uCam * vec4(at, 1.);
   gl_Position.xy += uShift * gl_Position.w;
@@ -649,6 +702,32 @@ void main() {
 }`;
 const SNOW_FRAGMENT = `#version 300 es
 precision mediump float; in float vFade; out vec4 color; void main() { color = vec4(1., 1., 1., vFade * .85); }`;
+// A firework climbs as a short trail, then bursts into falling squares.
+const SPARK_VERTEX = `#version 300 es
+uniform mat4 uCam; uniform vec2 uShift; uniform vec3 uFrom; uniform float uAge; uniform float uSeed; uniform float uScale;
+out float vFade;
+float hash(float n) { return fract(sin(n * 91.345 + uSeed) * 47453.5453); }
+void main() {
+  float id = float(gl_VertexID), size = .34, after = uAge - 1.;
+  vec3 at = uFrom;
+  if (after < 0.) {
+    float t = clamp(uAge - id * .012, 0., 1.);
+    at.y = mix(0., uFrom.y, 1. - (1. - t) * (1. - t)); at.x += sin(id + uAge * 9.) * .12;
+    vFade = id < 16. ? 1. - id / 16. : 0.;
+  } else {
+    float turn = hash(id + 1.) * 6.2832, high = hash(id + 3.) * 2. - 1.;
+    vec3 way = vec3(cos(turn) * sqrt(1. - high * high), high, sin(turn) * sqrt(1. - high * high));
+    at += way * (11. + 4. * hash(id + 5.)) * (1. - exp(-1.9 * after)) / 1.9;
+    at.y -= .9 * after * after;
+    vFade = (1. - smoothstep(.9, 2.4, after)) * (.6 + .4 * sin(after * 9. + id)) * mix(.12, 1., smoothstep(0., .4, after));
+    size = mix(.6, .28, clamp(after, 0., 1.));
+  }
+  gl_Position = uCam * vec4(at, 1.);
+  gl_Position.xy += uShift * gl_Position.w;
+  gl_PointSize = vFade > .01 ? clamp(uScale * size / gl_Position.w, 1.5, 16.) : 0.;
+}`;
+const SPARK_FRAGMENT = `#version 300 es
+precision mediump float; in float vFade; uniform vec3 uTint; out vec4 color; void main() { color = vec4(uTint, vFade); }`;
 const SHADE_FRAGMENT = `#version 300 es
 precision mediump float; out vec4 color; void main() { color = vec4(1.); }`;
 
@@ -673,7 +752,8 @@ function multiply(out, a, b) {
   }
 }
 
-let gl = null, city = null, sky = null, buffer = null, beamBuffer = null, movingData = null, cityArray = null, beamArray = null, skyArray = null, snow = null;
+let gl = null, city = null, sky = null, buffer = null, beamBuffer = null, movingData = null, cityArray = null, beamArray = null, skyArray = null, snow = null, spark = null;
+const blocks = [];
 const proj = new Float32Array(16), look = new Float32Array(16), both = new Float32Array(16), fromSun = new Float32Array(16);
 const beamData = new Float32Array(beams);
 function build(vertex, fragment) {
@@ -702,9 +782,9 @@ function start() {
   gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return false;
   let shade;
-  const wanted = [[VERTEX, FRAGMENT], [SKY_VERTEX, SKY_FRAGMENT], [VERTEX, SHADE_FRAGMENT]];
+  const wanted = [[VERTEX, FRAGMENT], [SKY_VERTEX, SKY_FRAGMENT], [VERTEX, SHADE_FRAGMENT], [SPARK_VERTEX, SPARK_FRAGMENT]];
   if (winter) wanted.push([SNOW_VERTEX, SNOW_FRAGMENT]);
-  [city, sky, shade, snow] = wanted.map(pair => build(...pair)).map(done => done());
+  [city, sky, shade, spark, snow] = wanted.map(pair => build(...pair)).map(done => done());
   if (!city || !sky || !shade) { gl = null; return false; }
   // A cube: six faces, each with its own flat normal.
   const cube = [];
@@ -717,23 +797,55 @@ function start() {
   const shape = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, shape);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cube), gl.STATIC_DRAW);
-  const boxes = data => {
-    const array = gl.createVertexArray(), store = gl.createBuffer();
-    gl.bindVertexArray(array);
+  const read = (store, start) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, shape);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
     gl.bindBuffer(gl.ARRAY_BUFFER, store);
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
     [[2, 3, 0], [3, 3, 12], [4, 3, 24], [5, 2, 36]].forEach(([at, size, offset]) => {
-      gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, 44, offset); gl.vertexAttribDivisor(at, 1);
+      gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, 44, start + offset); gl.vertexAttribDivisor(at, 1);
     });
+  };
+  const boxes = data => {
+    const array = gl.createVertexArray(), store = gl.createBuffer();
+    gl.bindVertexArray(array);
+    gl.bindBuffer(gl.ARRAY_BUFFER, store);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+    read(store, 0);
     return [array, store];
   };
   movingData = new Float32Array(moving);
-  const all = new Float32Array(still.length + moving.length);
-  all.set(still); all.set(movingData, still.length);
-  [cityArray, buffer] = boxes(all);
+  [cityArray, buffer] = boxes(movingData);
+  // What stands still is sorted by block, so only the blocks in view need
+  // drawing. The ground and the sea are kept apart, to be drawn last.
+  const groups = new Map();
+  for (let at = 0; at < still.length; at += 11) {
+    const cell = n => clamp(Math.round(n / PITCH), -REACH - 1, REACH + 1);
+    const name = still[at + 3] > 99 ? 'ground' : key(cell(still[at]), cell(still[at + 2]));
+    if (!groups.has(name)) groups.set(name, { low: [1e9, 1e9, 1e9], high: [-1e9, -1e9, -1e9], from: [] });
+    const group = groups.get(name);
+    group.from.push(at);
+    for (let k = 0; k < 3; k++) {
+      group.low[k] = Math.min(group.low[k], still[at + k] - still[at + 3 + k] / 2);
+      group.high[k] = Math.max(group.high[k], still[at + k] + still[at + 3 + k] / 2);
+    }
+  }
+  const sorted = new Float32Array(still.length);
+  let filled = 0;
+  for (const [name, group] of groups) {
+    group.first = filled / 11; group.count = group.from.length; group.last = name === 'ground';
+    // Blocks spring up a little past their full height on arrival.
+    group.high[1] *= 1.15;
+    for (const at of group.from) for (let k = 0; k < 11; k++) sorted[filled++] = still[at + k];
+    delete group.from;
+  }
+  const [stillArray, stillStore] = boxes(sorted);
+  for (const group of groups.values()) {
+    group.array = gl.createVertexArray();
+    gl.bindVertexArray(group.array);
+    read(stillStore, group.first * 44);
+    blocks.push(group);
+  }
   [beamArray, beamBuffer] = boxes(beamData);
   skyArray = gl.createVertexArray();
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.depthFunc(gl.LEQUAL);
@@ -758,7 +870,7 @@ function start() {
   gl.useProgram(shade.program);
   gl.uniformMatrix4fv(shade.uCam, false, fromSun); gl.uniform1f(shade.uRise, 99);
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
-  gl.bindVertexArray(cityArray);
+  gl.bindVertexArray(stillArray);
   gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, still.length / 11);
   gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -766,7 +878,7 @@ function start() {
   gl.useProgram(city.program);
   gl.uniformMatrix4fv(city.uSun, false, fromSun);
   gl.uniform1i(city.uShade, 0); gl.uniform1f(city.uSoft, 1.3 / fine);
-  gl.uniform1f(city.uSnow, winter ? 1 : 0); gl.uniform1f(city.uStill, still.length / 11 - .5);
+  gl.uniform1f(city.uSnow, winter ? 1 : 0);
   return true;
 }
 
@@ -797,6 +909,15 @@ function stir(time, step) {
     const reach = Math.min(5, Math.max(.1, EDGE - run - 1));
     put(car.beam, long / 2 + reach / 2, .16, reach, .02, 2.6, beamData);
   }
+  for (const train of trains) {
+    const nose = ride(time, train.start);
+    for (const car of train.cars) {
+      const [x, z] = onLoop(nose - car.back);
+      place(car.body, x, DECK + .16, z, 1.3, 1.25, 1.3); place(car.belt, x, DECK + .3, z, 1.33, .24, 1.33);
+      place(car.glass, x, DECK + .76, z, 1.34, .4, 1.34); place(car.roof, x, DECK + 1.41, z, 1.12, .12, 1.12);
+    }
+  }
+  raise(step);
   for (const boat of boats) {
     const far = (((boat.start + time * boat.speed) % 300) - 150) * boat.way, roll = Math.sin(time * .9 + boat.start) * .1;
     for (const part of boat.parts) boat.along ? place(part.id, far + part.far, part.y + roll, boat.lane, part.l, part.t, part.w) : place(part.id, boat.lane, part.y + roll, far + part.far, part.w, part.t, part.l);
@@ -855,7 +976,7 @@ const tags = order.map((name, i) => {
   route.append(dot);
   return { name, card, tag, dot, shown: -1, set: '' };
 });
-const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: 0, choice: null, sharp: 1, best: 0, settled: false, hover: -1, mx: 0, my: 0, aim: false, arrive: false, px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
+const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: 0, choice: null, sharp: 1, best: 0, settled: false, hover: -1, mx: 0, my: 0, aim: false, arrive: false, shows: 0, nextShow: 0, eye: [0, 0, 0], shift: [0, 0], px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
 
 function visit(i) {
   const site = SITES[order[i]];
@@ -912,6 +1033,23 @@ function pace(gap) {
   measure();
 }
 
+// Whether any of a block could be on screen: it isn't when all eight of its
+// corners are past the same edge.
+function inView({ low, high }, shiftX, shiftY) {
+  const past = [0, 0, 0, 0, 0];
+  for (let i = 0; i < 8; i++) {
+    const x = i & 1 ? low[0] : high[0], y = i & 2 ? low[1] : high[1], z = i & 4 ? low[2] : high[2];
+    const w = both[3] * x + both[7] * y + both[11] * z + both[15];
+    const sx = both[0] * x + both[4] * y + both[8] * z + both[12] + shiftX * w, sy = both[1] * x + both[5] * y + both[9] * z + both[13] + shiftY * w;
+    if (w < 0) past[0]++;
+    if (sx > w) past[1]++;
+    if (sx < -w) past[2]++;
+    if (sy > w) past[3]++;
+    if (sy < -w) past[4]++;
+  }
+  return !past.includes(8);
+}
+
 // Which project's building is under the pointer, if any.
 const ray = { right: [0, 0, 0], up: [0, 0, 0], ahead: [0, 0, 0] };
 function point(eye, shiftX, shiftY, free) {
@@ -932,6 +1070,18 @@ function point(eye, shiftX, shiftY, free) {
   if (found === state.hover) return;
   state.hover = found;
   canvas.style.cursor = found < 0 ? '' : 'pointer';
+}
+
+const sparks = [];
+function launch(from = [endX - 22 + Math.random() * 44, 12 + Math.random() * 7, endZ - 30 - Math.random() * 24]) {
+  if (sparks.length < 7) sparks.push({ from, born: state.time, seed: Math.random() * 9, tint: hex(['#ff7a3d', '#ffd36b', '#7ff0ea', '#ff8fc0', '#9db8ff'][Math.floor(Math.random() * 5)]) });
+}
+// After dark, a click on open sky or street sends one up from there.
+function launchAt() {
+  const x = state.mx / state.wide * 2 - 1 - state.shift[0], y = 1 - state.my / state.tall * 2 - state.shift[1];
+  const way = [0, 1, 2].map(i => ray.ahead[i] + ray.right[i] * x + ray.up[i] * y), far = 60 / Math.hypot(...way);
+  const [a, b, c] = way.map((n, i) => state.eye[i] + n * far);
+  launch([a, clamp(b, 14, 60), c]);
 }
 
 function draw(now) {
@@ -1005,7 +1155,7 @@ function draw(now) {
 
   stir(state.time, step);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferSubData(gl.ARRAY_BUFFER, still.length * 4, movingData);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, movingData);
   // Between day and night the horizon burns orange for a moment.
   const n = state.night, glow = Math.pow(4 * n * (1 - n), 1.4) * .8;
   const tint = [[.935, .085, 1], [.948, .10, .60], [.935, .19, .38]].map(([day, dark, dusk]) => mix(mix(day, dark, n), dusk, glow));
@@ -1019,8 +1169,16 @@ function draw(now) {
   gl.uniform1f(city.uNight, n); gl.uniform1f(city.uDusk, glow);
   gl.uniform1f(city.uRise, state.arrive ? state.time : 99);
   gl.uniform1f(city.uTime, state.time);
+  gl.uniform1f(city.uStill, 0);
   gl.bindVertexArray(cityArray);
-  gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, (still.length + moving.length) / 11);
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, moving.length / 11);
+  // Nearest first, so whatever they hide costs next to nothing.
+  gl.uniform1f(city.uStill, 1);
+  for (const one of blocks) one.far = one.last ? 1e9 : Math.hypot((one.low[0] + one.high[0]) / 2 - eye[0], (one.low[2] + one.high[2]) / 2 - eye[2]);
+  for (const one of blocks.sort((a, b) => a.far - b.far)) if (inView(one, shiftX, shiftY)) {
+    gl.bindVertexArray(one.array);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, one.count);
+  }
   // The sky fills in behind whatever has been drawn.
   gl.useProgram(sky.program);
   ray.right = [look[0] * lens * aspect, look[4] * lens * aspect, look[8] * lens * aspect];
@@ -1051,6 +1209,23 @@ function draw(now) {
     gl.drawArrays(gl.POINTS, 0, narrow ? 700 : 1500);
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
+  // Fireworks go up over the finished walk: a short show, then now and again.
+  if (closing > .6 && n > .6) {
+    if (state.time > state.nextShow) { launch(); state.shows++; state.nextShow = state.time + (state.shows < 8 ? .5 + Math.random() : 6 + Math.random() * 4); }
+  } else if (closing < .1) { state.shows = 0; state.nextShow = 0; }
+  while (sparks.length && state.time - sparks[0].born > 3.4) sparks.shift();
+  if (spark && sparks.length) {
+    gl.useProgram(spark.program);
+    gl.uniformMatrix4fv(spark.uCam, false, both); gl.uniform2f(spark.uShift, shiftX, shiftY); gl.uniform1f(spark.uScale, canvas.height / lens);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
+    gl.bindVertexArray(skyArray);
+    for (const one of sparks) {
+      gl.uniform3fv(spark.uFrom, one.from); gl.uniform1f(spark.uAge, state.time - one.born); gl.uniform1f(spark.uSeed, one.seed); gl.uniform3fv(spark.uTint, one.tint);
+      gl.drawArrays(gl.POINTS, 0, 110);
+    }
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+  state.eye = eye; state.shift = [shiftX, shiftY];
   point(eye, shiftX, shiftY, open < .1 && closing < .1);
 
   // A name floats over each project's building until its card is open.
@@ -1113,6 +1288,24 @@ function playing() {
   busy.textContent = worlds.length + (worlds.length === 1 ? ' world' : ' worlds') + ' online' + (players ? ' · ' + players + ' playing now' : '');
 }
 if (busy) { addEventListener('voxelbox-worlds', playing); playing(); }
+// The button beside the closing words adds the next floor.
+const builder = root.querySelector('.city-build');
+function named() { builder.textContent = ['Add a floor', 'Add another floor', 'Add the top floor', 'Add the roof', 'Start again'][tower.done]; }
+if (builder) {
+  try {
+    const [done, color] = (localStorage.getItem('voxelbox-tower') || '').split(',').map(Number);
+    if (done > 0 && done <= 4 && color >= 0 && color < PAINT.length) { tower.done = done; tower.color = color; }
+  } catch { /* Nothing is remembered where storage is turned off. */ }
+  builder.addEventListener('click', () => {
+    if (tower.done < 4) tower.done++;
+    else { tower.done = 0; tower.color = (tower.color + 1) % PAINT.length; }
+    // The finished building is worth celebrating.
+    if (tower.done === 4) { state.shows = 0; state.nextShow = state.time + .9; }
+    named();
+    try { localStorage.setItem('voxelbox-tower', tower.done + ',' + tower.color); } catch { /* As above. */ }
+  });
+  named();
+}
 if (start()) {
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', measure);
@@ -1127,7 +1320,12 @@ if (start()) {
     state.mx = event.clientX - box.left; state.my = event.clientY - box.top; state.aim = event.target === canvas;
   }, { passive: true });
   view.addEventListener('pointerleave', () => { state.aim = false; });
-  canvas.addEventListener('click', () => { if (state.hover >= 0) visit(state.hover); });
+  canvas.addEventListener('click', event => {
+    const box = canvas.getBoundingClientRect();
+    state.mx = event.clientX - box.left; state.my = event.clientY - box.top;
+    if (state.hover >= 0) visit(state.hover);
+    else if (state.night > .5) launchAt();
+  });
   nightButton.addEventListener('click', () => {
     state.choice = nightButton.getAttribute('aria-pressed') === 'true' ? 0 : 1;
     label(!!state.choice);

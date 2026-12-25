@@ -3,7 +3,7 @@
    voxel city the page scrolls through. */
 .city { --city-top: var(--vb-bar); position: relative; }
 .city-view { padding: clamp(40px, 6vw, 90px) var(--vb-gutter); display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
-.city canvas, .city-tags, .city-route, .city-night, .city-hint { display: none; }
+.city canvas, .city-tags, .city-route, .city-night, .city-hint, .city-build { display: none; }
 .city-intro, .city-outro { grid-column: 1 / -1; max-width: 760px; }
 .city-intro h1, .city-outro h2 { font-size: clamp(40px, 5.6vw, 84px); line-height: 1; letter-spacing: -.055em; margin: 0 0 24px; }
 .city-intro h1 span, .city-outro h2 span { color: var(--vb-orange); }
@@ -63,6 +63,11 @@
 }
 .city-night:hover { background: var(--vb-black); color: #fff; }
 
+.city[data-live] .city-build { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.city-build::before { content: ""; width: 14px; height: 14px; background: var(--vb-orange); box-shadow: inset 0 0 0 3px #fff6; transition: transform .2s; }
+.city-build:hover { text-decoration: underline; text-underline-offset: 4px; }
+.city-build:hover::before { transform: translateY(-3px); }
+
 /* A soft wash of sky behind the words keeps them readable over the rooftops. */
 .city[data-live] :is(.city-intro, .city-outro)::before {
   content: ""; position: absolute; inset: -90px -160px -90px -220px; z-index: -1; pointer-events: none;
@@ -93,6 +98,9 @@
   /* The closing links stop short of the markers. */
   .city[data-live] .city-more { padding-right: 26px; }
   .city[data-live] .city-intro::before { inset: -80px -60px -100px; }
+  .city[data-live] .city-outro .actions { gap: 4px 26px; }
+  .city[data-live] .city-build { font-size: 16px; }
+  .city[data-live] .city-more { margin-top: 6px !important; }
   .city-route span { display: none; }
   .city[data-live] .city-night { right: 14px; top: 12px; padding: 8px 12px; }
   .city-tag { font-size: 11px; padding: 6px 9px 6px 8px; }
@@ -116,6 +124,8 @@
   .city[data-live] .city-intro h1, .city[data-live] .city-outro h2 { font-size: 34px; margin-bottom: 10px; }
   .city[data-live] :is(.city-intro, .city-outro) p:not(.eyebrow) { font-size: 15px; line-height: 1.45; margin-bottom: 12px; }
   .city[data-live] .city-hint { display: none; }
+  .city[data-live] .city-outro .actions { gap: 0 22px; }
+  .city[data-live] .city-more { margin-top: 2px !important; }
   .city[data-live] .city-night { top: 12px; right: calc(var(--vb-gutter) + 46vw + 12px); padding: 8px 12px; }
   .city[data-live] .city-route { gap: 0; }
 }
