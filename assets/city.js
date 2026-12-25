@@ -374,6 +374,32 @@ function onLoop(far) {
   // Each side is measured from its middle, where the station is.
   return side === 0 ? [at, -RAIL] : side === 1 ? [RAIL, at] : side === 2 ? [-at, RAIL] : [-RAIL, -at];
 }
+// The passenger's view: above the train, a little behind its nose, turned in
+// toward the town. Averaging along the track rounds off the corners.
+function aboard(time, tall) {
+  // A tall screen sees less to each side, so it looks further along the track.
+  const inward = tall ? .97 : .9;
+  const nose = ride(time, trains[0].start), eye = [0, DECK + 3.7, 0], ahead = [0, DECK + 1.4, 0];
+  for (let i = -5; i <= 5; i++) {
+    const [x, z] = onLoop(nose - 9 + i), [u, w] = onLoop(nose + 10 + i * 1.6);
+    eye[0] += x / 11; eye[2] += z / 11; ahead[0] += u / 11 * inward; ahead[2] += w / 11 * inward;
+  }
+  return { eye, ahead };
+}
+// Now and then a whale comes up off the north or the south shore.
+const WHALE = 34;
+const whale = [[0, 0, 5.4, 1.9, 2.4, '#3d5a78'], [.3, -.35, 4.6, .5, 2.1, '#c9d6dc'], [-3.5, .25, 1.9, 1, 1.2, '#3d5a78'], [-4.9, .75, 1, .35, 3, '#34506c'], [-.6, 1.9, 1, .7, .3, '#34506c'], [1.9, .75, .2, .2, 2.46, '#15161a']]
+  .map(([far, y, long, tall, wide, color]) => ({ far, y, long, tall, wide, id: box(moving, 0, -50, 0, 0, 0, 0, color) }));
+const spout = Array.from({ length: 9 }, () => box(moving, 0, -50, 0, 0, 0, 0, '#ffffff'));
+function surface(time) {
+  const turn = Math.floor(time / WHALE), t = (time % WHALE) / 9, up = t < 1, side = turn & 1 ? 1 : -1, way = turn & 2 ? 1 : -1;
+  const x = way * (-14 + t * 26) + (turn % 3) * 12, y = -4.6 + Math.sin(Math.PI * t) * 4.1, z = side * (SHORE + 12);
+  for (const part of whale) place(part.id, x + part.far * way, up ? y + part.y : -50, z, part.long, part.tall, part.wide);
+  spout.forEach((id, i) => {
+    const age = (t - .42) * 9 - i * .09, on = up && age > 0 && age < 1.5, size = on ? .5 - age * .2 : 0;
+    place(id, x + (1.2 + Math.sin(i * 2.4) * age * .7) * way, on ? y + 1.9 + age * 4.4 - age * age * 2.9 : -50, z + Math.cos(i * 2.4) * age * .7, size, size, size);
+  });
+}
 // Boats pass along the shore.
 const boats = [];
 for (const [lane, along, way, speed, hull, sail] of [[-86, true, 1, 1.6, '#f4f1ea', '#ff6225'], [88, false, -1, 1.3, '#c9483b', '#f4f1ea'], [-84, false, 1, 1.5, '#24384f', '#f0b429'], [84, true, -1, 1.2, '#f4f1ea', '#3f6fd0'], [-98, true, -1, 2.2, '#24384f', null]]) {
@@ -647,6 +673,12 @@ void main() {
     day = vCol * (.86 + .1 * beat + .1 * sun);
     dark = vCol * 1.12 * beat;
   }
+  if (uNight > .01) {
+    // The lighthouse sweeps its beam over the water and the rooftops.
+    vec2 out_ = vAt.xz - vec2(${SHORE + 13}., -30.);
+    float reach = length(out_), turn = uTime * .55;
+    dark += vec3(1., .88, .62) * smoothstep(.975, .998, abs(dot(out_ / max(reach, .01), vec2(cos(turn), sin(turn))))) * exp(-reach * .018) * smoothstep(3., 9., reach) * (kind == 5. ? .5 : .2);
+  }
   vec3 seen = mix(day, dark, uNight);
   float haze = 1. - exp(-far * far * .000034);
   color = vec4(mix(seen, uSky, haze), 1.);
@@ -918,6 +950,7 @@ function stir(time, step) {
     }
   }
   raise(step);
+  surface(time);
   for (const boat of boats) {
     const far = (((boat.start + time * boat.speed) % 300) - 150) * boat.way, roll = Math.sin(time * .9 + boat.start) * .1;
     for (const part of boat.parts) boat.along ? place(part.id, far + part.far, part.y + roll, boat.lane, part.l, part.t, part.w) : place(part.id, boat.lane, part.y + roll, far + part.far, part.w, part.t, part.l);
@@ -976,7 +1009,17 @@ const tags = order.map((name, i) => {
   route.append(dot);
   return { name, card, tag, dot, shown: -1, set: '' };
 });
-const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: 0, choice: null, sharp: 1, best: 0, settled: false, hover: -1, mx: 0, my: 0, aim: false, arrive: false, shows: 0, nextShow: 0, eye: [0, 0, 0], shift: [0, 0], px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
+const state = { on: false, time: 0, last: 0, t: 0, want: 0, night: 0, choice: null, sharp: 1, best: 0, settled: false, hover: -1, mx: 0, my: 0, aim: false, arrive: false, shows: 0, nextShow: 0, riding: false, boarded: 0, ride: 0, look: 0, spin: 0, drag: null, dragged: false, eye: [0, 0, 0], shift: [0, 0], px: 0, py: 0, tx: 0, ty: 0, frame: 0, top: 0, room: 1, wide: 1, tall: 1, seen: true, now: -2 };
+
+// Anyone can ride the train round the town. Scrolling on gets off again.
+const rideButton = document.createElement('button');
+rideButton.type = 'button'; rideButton.className = 'city-ride'; rideButton.textContent = 'Ride the train';
+nightButton.after(rideButton);
+function board(on) {
+  state.riding = on; state.boarded = scrollY; state.look = 0;
+  rideButton.textContent = on ? 'Get off' : 'Ride the train';
+  request();
+}
 
 function visit(i) {
   const site = SITES[order[i]];
@@ -1097,11 +1140,22 @@ function draw(now) {
   state.px += (state.tx - state.px) * (1 - Math.exp(-step / .3));
   state.py += (state.ty - state.py) * (1 - Math.exp(-step / .3));
 
-  // The opening view circles slowly on its own.
-  const turn = .35 + Math.sin(state.time * .06) * .3;
+  // The opening view circles slowly on its own, and can be dragged round.
+  const away = smooth(0, legs[0].span * .7, state.t);
+  const turn = .35 + Math.sin(state.time * .06) * .3 + state.spin * (1 - away);
   keys[0].eye[0] = Math.sin(turn) * 88; keys[0].eye[2] = Math.cos(turn) * 88;
   const { leg, e } = shoot(state.t);
   const index = legs.indexOf(leg), lastLeg = index === legs.length - 1;
+  if (state.riding && Math.abs(scrollY - state.boarded) > 80) board(false);
+  state.ride = clamp(state.ride + (state.riding ? step : -step) / 2.2);
+  const riding = ease(state.ride), afoot = 1 - smooth(0, .4, state.ride);
+  if (riding) {
+    // The way on and off rises over the rooftops.
+    const { eye, ahead } = aboard(state.time, state.wide < state.tall), dx = ahead[0] - eye[0], dz = ahead[2] - eye[2], c = Math.cos(state.look), s = Math.sin(state.look);
+    const at = [eye[0] + dx * c - dz * s, ahead[1], eye[2] + dx * s + dz * c];
+    for (let i = 0; i < 3; i++) { cam.eye[i] = mix(cam.eye[i], eye[i], riding); cam.at[i] = mix(cam.at[i], at[i], riding); }
+    cam.eye[1] += Math.sin(Math.PI * riding) * 14;
+  }
 
   // How open each card is.
   // For its first moments every card, name and the closing words are drawn
@@ -1113,13 +1167,16 @@ function draw(now) {
     let amount = 0;
     if (index === site.leg) amount = smooth(.56, .9, e);
     else if (index === site.leg + 1) amount = 1 - smooth(0, .2, e);
+    amount *= afoot;
     if (amount > open) open = amount;
     if (amount > .5) current = i;
     amount = Math.max(amount, warm);
     if (amount !== item.shown) { item.shown = amount; show(item.card, amount); }
   });
-  const opening = index === 0 ? 1 - smooth(.05, .4, e) : 0, closing = lastLeg ? smooth(.55, .9, e) : 0;
+  const opening = index === 0 ? (1 - smooth(.05, .4, e)) * afoot : 0, closing = lastLeg ? smooth(.55, .9, e) * afoot : 0;
   show(intro, opening);
+  // Between stops there is room for the train's button; a card needs the space.
+  rideButton.hidden = open > .05;
   show(outro, Math.max(closing, warm));
   // Names stay out of the way of any words on screen.
   const quiet = Math.max(open / .6, opening, closing);
@@ -1228,6 +1285,18 @@ function draw(now) {
   state.eye = eye; state.shift = [shiftX, shiftY];
   point(eye, shiftX, shiftY, open < .1 && closing < .1);
 
+  // From the train the buildings line up, so a name behind another is left out.
+  const clear = new Set();
+  if (riding) {
+    const placed = [];
+    tags.map((item, i) => {
+      const [x, y, z] = SITES[item.name].at, w = both[3] * x + both[7] * y + both[11] * z + both[15];
+      return { i, w, x: (both[0] * x + both[4] * y + both[8] * z + both[12]) / w * state.wide / 2 };
+    }).filter(one => one.w > 6).sort((a, b) => a.w - b.w).forEach(one => {
+      if (placed.some(x => Math.abs(x - one.x) < 150)) return;
+      placed.push(one.x); clear.add(one.i);
+    });
+  }
   // A name floats over each project's building until its card is open.
   tags.forEach((item, i) => {
     const site = SITES[item.name], x = site.at[0], y = site.at[1] + site.top + 1.6, z = site.at[2];
@@ -1235,7 +1304,7 @@ function draw(now) {
     let set = '';
     // On the opening view, names show beside the headline, not behind it.
     const over = state.hover === i, aside = opening > 0 && !narrow;
-    if (w > 6 && (quiet < 1 || over || aside)) {
+    if (w > 6 && (!riding || clear.has(i)) && (quiet < 1 || over || aside)) {
       const sx = ((both[0] * x + both[4] * y + both[8] * z + both[12]) / w + shiftX) * .5 + .5;
       const sy = .5 - ((both[1] * x + both[5] * y + both[9] * z + both[13]) / w + shiftY) * .5;
       const fade = over ? 1 : clamp((w - 6) / 10) * (aside ? smooth(.5, .56, sx) * (state.arrive ? smooth(1.7, 2.3, state.time) : 1) : 1 - quiet) * (1 - smooth(130, 180, w));
@@ -1263,6 +1332,7 @@ function turn() {
   state.on = want;
   root.toggleAttribute('data-live', want);
   if (!want) {
+    state.riding = false; state.ride = 0; rideButton.textContent = 'Ride the train';
     cancelAnimationFrame(state.frame); state.frame = 0; state.last = 0;
     root.style.height = '';
     for (const el of [intro, outro, ...cards]) { el.inert = false; el.style.opacity = el.style.visibility = el.style.transform = ''; delete el.dataset.set; }
@@ -1320,7 +1390,25 @@ if (start()) {
     state.mx = event.clientX - box.left; state.my = event.clientY - box.top; state.aim = event.target === canvas;
   }, { passive: true });
   view.addEventListener('pointerleave', () => { state.aim = false; });
+  rideButton.addEventListener('click', () => board(!state.riding));
+  addEventListener('keydown', event => { if (event.key === 'Escape' && state.riding) board(false); });
+  // Dragging sideways turns the opening view, or the passenger's head.
+  canvas.addEventListener('pointerdown', event => {
+    state.dragged = false;
+    if (event.button === 0 && (state.riding || state.t < legs[0].span * .5)) { state.drag = event.clientX; canvas.setPointerCapture(event.pointerId); }
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (state.drag === null) return;
+    const far = event.clientX - state.drag;
+    if (!state.dragged && Math.abs(far) < 6) return;
+    state.dragged = true; state.drag = event.clientX;
+    if (state.riding) state.look = clamp(state.look - far / state.wide * 2.4, -2.6, 2.6);
+    // Kept within half a turn either way, so the walk always starts the short way round.
+    else { state.spin -= far / state.wide * 3; state.spin -= Math.round(state.spin / (Math.PI * 2)) * Math.PI * 2; }
+  });
+  for (const over of ['pointerup', 'pointercancel']) canvas.addEventListener(over, () => { state.drag = null; });
   canvas.addEventListener('click', event => {
+    if (state.dragged) { state.dragged = false; return; }
     const box = canvas.getBoundingClientRect();
     state.mx = event.clientX - box.left; state.my = event.clientY - box.top;
     if (state.hover >= 0) visit(state.hover);
